@@ -1,0 +1,22 @@
+// =================================================================================
+// Code generated and maintained by GoFrame CLI tool. DO NOT EDIT.
+// =================================================================================
+
+package do
+
+import (
+	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/os/gtime"
+)
+
+// BookSource is the golang structure of table book_source for DAO operations like Where/Data.
+type BookSource struct {
+	g.Meta       `orm:"table:book_source, do:true"`
+	Id           interface{} //
+	BookId       interface{} // book.id
+	CollectWebId interface{} // book_collect_web.id
+	Url          interface{} // 跳转连接
+	CreatedAt    *gtime.Time //
+	UpdatedAt    *gtime.Time //
+	DeletedAt    *gtime.Time //
+}

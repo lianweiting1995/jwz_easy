@@ -1,0 +1,19 @@
+// =================================================================================
+// Code generated and maintained by GoFrame CLI tool. DO NOT EDIT.
+// =================================================================================
+
+package entity
+
+import (
+	"github.com/gogf/gf/v2/os/gtime"
+)
+
+// CollectWeb is the golang structure for table collect_web.
+type CollectWeb struct {
+	Id        uint        `json:"id"         ` //
+	Domain    string      `json:"domain"     ` // 域名
+	Rule      string      `json:"rule"       ` // 采集规则
+	CreatedAt *gtime.Time `json:"created_at" ` //
+	UpdatedAt *gtime.Time `json:"updated_at" ` //
+	DeletedAt *gtime.Time `json:"deleted_at" ` //
+}

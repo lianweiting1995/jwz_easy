@@ -1,0 +1,21 @@
+// =================================================================================
+// Code generated and maintained by GoFrame CLI tool. DO NOT EDIT.
+// =================================================================================
+
+package do
+
+import (
+	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/os/gtime"
+)
+
+// CollectWeb is the golang structure of table collect_web for DAO operations like Where/Data.
+type CollectWeb struct {
+	g.Meta    `orm:"table:collect_web, do:true"`
+	Id        interface{} //
+	Domain    interface{} // 域名
+	Rule      interface{} // 采集规则
+	CreatedAt *gtime.Time //
+	UpdatedAt *gtime.Time //
+	DeletedAt *gtime.Time //
+}
