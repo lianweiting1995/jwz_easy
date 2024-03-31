@@ -14,6 +14,7 @@ type (
 	ICategory interface {
 		List(ctx context.Context, input model.CategoryListInput) ([]model.CategoryListOutput, error)
 		Save(ctx context.Context, input model.CategoryCreateInput) (*model.CategoryCreateOutput, error)
+		BatchSave(ctx context.Context, inputs []model.CategoryCreateInput) error
 	}
 )
 

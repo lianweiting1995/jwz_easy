@@ -58,4 +58,6 @@ func (s *sCategory) Save(ctx context.Context, input model.CategoryCreateInput) (
 	}, nil
 }
 
-func (s *sCategory)
+func (s *sCategory) BatchSave(ctx context.Context, inputs []model.CategoryCreateInput) error {
+	panic("wait")
+}
