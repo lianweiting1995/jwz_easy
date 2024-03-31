@@ -8,6 +8,8 @@ import (
 
 	"jwz_easy/app/api/internal/cmd"
 	_ "jwz_easy/app/api/internal/packed"
+
+	_ "github.com/gogf/gf/contrib/nosql/redis/v2"
 )
 
 func main() {
