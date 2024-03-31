@@ -2,12 +2,16 @@ package cmd
 
 import (
 	"context"
+	"os"
 
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/net/ghttp"
 	"github.com/gogf/gf/v2/os/gcmd"
+	"github.com/gogf/gf/v2/os/gcron"
+	"github.com/gogf/gf/v2/os/gproc"
 
 	"jwz_easy/app/api/internal/controller/book"
+	"jwz_easy/app/api/internal/cron"
 )
 
 var (
@@ -21,8 +25,28 @@ var (
 				group.Middleware(ghttp.MiddlewareHandlerResponse)
 				group.Bind(book.NewV1())
 			})
+			// 定时任务
+			go cronRun(ctx)
 			s.Run()
 			return nil
 		},
 	}
 )
+
+// cronRun 定时任务执行
+func cronRun(ctx context.Context) {
+	g.Log().Info(ctx, `cron job start`)
+
+	for _, handleStruct := range cron.Crons {
+		_, err := gcron.AddSingleton(ctx, handleStruct.RunTime, handleStruct.Cron.Handle)
+		if err != nil {
+			panic(err)
+		}
+	}
+	// Register shutdown handler.
+	gproc.AddSigHandlerShutdown(func(sig os.Signal) {
+		g.Log().Info(ctx, `cron job shutdown`)
+	})
+	// Block listening the shutdown signal.
+	g.Listen()
+}
