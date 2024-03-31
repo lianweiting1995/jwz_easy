@@ -13,6 +13,8 @@ import (
 type Category struct {
 	g.Meta    `orm:"table:category, do:true"`
 	Id        interface{} //
+	Pid       interface{} // 上级ID
+	Name      interface{} //
 	CreatedAt *gtime.Time //
 	UpdatedAt *gtime.Time //
 	DeletedAt *gtime.Time //

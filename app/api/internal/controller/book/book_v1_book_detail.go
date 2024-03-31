@@ -10,5 +10,5 @@ import (
 )
 
 func (c *ControllerV1) BookDetail(ctx context.Context, req *v1.BookDetailReq) (res *v1.BookDetailRes, err error) {
-	return nil, gerror.NewCode(gcode.CodeNotImplemented)
+	return nil, gerror.NewCode(gcode.CodeServerBusy)
 }

@@ -11,6 +11,8 @@ import (
 // Category is the golang structure for table category.
 type Category struct {
 	Id        uint        `json:"id"         ` //
+	Pid       int         `json:"pid"        ` // 上级ID
+	Name      string      `json:"name"       ` //
 	CreatedAt *gtime.Time `json:"created_at" ` //
 	UpdatedAt *gtime.Time `json:"updated_at" ` //
 	DeletedAt *gtime.Time `json:"deleted_at" ` //

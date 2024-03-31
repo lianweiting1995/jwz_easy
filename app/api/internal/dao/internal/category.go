@@ -21,6 +21,8 @@ type CategoryDao struct {
 // CategoryColumns defines and stores column names for table category.
 type CategoryColumns struct {
 	Id        string //
+	Pid       string // 上级ID
+	Name      string //
 	CreatedAt string //
 	UpdatedAt string //
 	DeletedAt string //
@@ -29,6 +31,8 @@ type CategoryColumns struct {
 // categoryColumns holds the columns for table category.
 var categoryColumns = CategoryColumns{
 	Id:        "id",
+	Pid:       "pid",
+	Name:      "name",
 	CreatedAt: "created_at",
 	UpdatedAt: "updated_at",
 	DeletedAt: "deleted_at",
