@@ -14,12 +14,14 @@ type CategoryListRes struct {
 }
 
 type Category struct {
-	ID       uint            `json:"id"`
-	Name     string          `json:"name"`
-	Children []CategoryChild `json:"children"`
+	ID        uint            `json:"id"`
+	Name      string          `json:"name"`
+	BookCount int             `json:"book_count"`
+	Children  []CategoryChild `json:"children"`
 }
 
 type CategoryChild struct {
-	ID   uint   `json:"id"`
-	Name string `json:"name"`
+	ID        uint   `json:"id"`
+	Name      string `json:"name"`
+	BookCount int    `json:"book_count"`
 }
