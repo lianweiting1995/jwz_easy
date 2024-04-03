@@ -10,8 +10,10 @@ import (
 	"github.com/gogf/gf/v2/os/gcron"
 	"github.com/gogf/gf/v2/os/gproc"
 
+	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/controller/book"
 	"jwz_easy/app/api/internal/cron"
+	"jwz_easy/app/api/internal/global"
 )
 
 var (
@@ -25,8 +27,16 @@ var (
 				group.Middleware(ghttp.MiddlewareHandlerResponse)
 				group.Bind(book.NewV1())
 			})
+
+			// 队列任务
+			global.Queue = queue.NewQueue(ctx)
+			if err = global.Queue.Init(ctx); err != nil {
+				return err
+			}
+
 			// 定时任务
 			go cronRun(ctx)
+
 			s.Run()
 			return nil
 		},
@@ -47,6 +57,7 @@ func cronRun(ctx context.Context) {
 	gproc.AddSigHandlerShutdown(func(sig os.Signal) {
 		g.Log().Info(ctx, `cron job shutdown`)
 	})
+
 	// Block listening the shutdown signal.
 	g.Listen()
 }
