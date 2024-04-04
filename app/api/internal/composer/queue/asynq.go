@@ -2,24 +2,21 @@ package queue
 
 import (
 	"context"
-	"fmt"
+	"jwz_easy/app/api/internal/job"
 	"time"
 
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/hibiken/asynq"
-
-	"jwz_easy/app/api/internal/job"
 )
 
 type AsynqCfg struct {
-	Address     string
-	Db          int
-	Pass        string
-	IdleTimeout int
+	Address string `json:"address"`
+	Db      int    `json:"db"`
+	Pass    string `json:"pass"`
 }
 
 type asynqQueue struct {
-	client *asynq.Client
+	c *asynq.Client
 }
 
 // Init 初始化
@@ -33,7 +30,6 @@ func (a asynqQueue) Init(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	fmt.Printf("cfg is : [%+v]", cfg)
 	opt := asynq.RedisClientOpt{
 		Addr:     cfg.Address,
 		DB:       cfg.Db,
@@ -52,23 +48,53 @@ func (a asynqQueue) Init(ctx context.Context) error {
 	for name, handle := range job.Jobs {
 		mux.HandleFunc(name, handle.Handle)
 	}
-	a.client = asynq.NewClient(opt)
 
 	return srv.Run(mux)
+}
+
+// client 获取客户端
+func (a asynqQueue) client(ctx context.Context) (*asynq.Client, error) {
+	if a.c != nil {
+		return a.c, nil
+	}
+	config, err := g.Cfg().Get(ctx, "asynq")
+	if err != nil {
+		panic(err)
+	}
+	var cfg AsynqCfg
+	err = config.Scan(&cfg)
+	if err != nil {
+		return nil, err
+	}
+	opt := asynq.RedisClientOpt{
+		Addr:     cfg.Address,
+		DB:       cfg.Db,
+		Password: cfg.Pass,
+	}
+
+	return asynq.NewClient(opt), nil
 }
 
 // SendJob 立刻投递处理
 func (a asynqQueue) SendJob(ctx context.Context, queueName string, data []byte) error {
 	task := asynq.NewTask(queueName, nil)
-	_, err := a.client.Enqueue(task)
+	c, err := a.client(ctx)
+	if err != nil {
+		return err
+	}
+	_, err = c.Enqueue(task)
 
 	return err
 }
 
 // SendDelayJob 延迟处理
 func (a asynqQueue) SendDelayJob(ctx context.Context, queueName string, data []byte, delay time.Duration) error {
+	c, err := a.client(ctx)
+	if err != nil {
+		return err
+	}
 	task := asynq.NewTask(queueName, nil)
-	_, err := a.client.Enqueue(task, asynq.ProcessIn(delay))
+	_, err = c.Enqueue(task, asynq.ProcessIn(delay))
 
 	return err
 }

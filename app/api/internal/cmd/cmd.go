@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"context"
+	"jwz_easy/app/api/internal/composer/queue"
 	"os"
 
 	"github.com/gogf/gf/v2/frame/g"
@@ -10,10 +11,8 @@ import (
 	"github.com/gogf/gf/v2/os/gcron"
 	"github.com/gogf/gf/v2/os/gproc"
 
-	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/controller/book"
 	"jwz_easy/app/api/internal/cron"
-	"jwz_easy/app/api/internal/global"
 )
 
 var (
@@ -28,11 +27,13 @@ var (
 				group.Bind(book.NewV1())
 			})
 
-			// 队列任务
-			global.Queue = queue.NewQueue(ctx)
-			if err = global.Queue.Init(ctx); err != nil {
-				return err
-			}
+			go func() {
+				// 队列任务
+				q := queue.NewQueue(ctx)
+				if err = q.Init(ctx); err != nil {
+					panic(err)
+				}
+			}()
 
 			// 定时任务
 			go cronRun(ctx)

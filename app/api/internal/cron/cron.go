@@ -23,9 +23,9 @@ var (
 		// 	RunTime: "*/5 * * * * *",
 		// 	Cron:    NewICollectCategoryCron(),
 		// },
-		{
-			RunTime: "*/10 * * * * *",
-			Cron:    NewIDemoCron(),
-		},
+		//{
+		//	RunTime: "*/10 * * * * *",
+		//	Cron:    NewIDemoCron(),
+		//},
 	}
 )
