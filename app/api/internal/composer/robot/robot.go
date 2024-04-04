@@ -18,6 +18,12 @@ const (
 	AcceptTypeGroup
 )
 
+// 消息格式
+const (
+	ModeHtml      = "HTML"
+	ModelMarkdown = "Markdown"
+)
+
 // 机器人类型
 const (
 	RobotTypeTG       = iota // TG机器人
