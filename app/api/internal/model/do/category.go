@@ -15,6 +15,7 @@ type Category struct {
 	Id        interface{} //
 	Pid       interface{} // 上级ID
 	Name      interface{} //
+	Icon      interface{} // 分类图标
 	CreatedAt *gtime.Time //
 	UpdatedAt *gtime.Time //
 	DeletedAt *gtime.Time //
