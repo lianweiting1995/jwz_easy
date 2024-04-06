@@ -12,6 +12,7 @@ import (
 type Category struct {
 	Id        uint        `json:"id"         ` //
 	Pid       int         `json:"pid"        ` // 上级ID
+	SourceId  uint        `json:"source_id"  ` // 来源ID
 	Name      string      `json:"name"       ` //
 	Icon      string      `json:"icon"       ` // 分类图标
 	Number    uint        `json:"number"     ` // 书籍数量

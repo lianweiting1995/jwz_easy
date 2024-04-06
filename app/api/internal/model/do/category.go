@@ -14,6 +14,7 @@ type Category struct {
 	g.Meta    `orm:"table:category, do:true"`
 	Id        interface{} //
 	Pid       interface{} // 上级ID
+	SourceId  interface{} // 来源ID
 	Name      interface{} //
 	Icon      interface{} // 分类图标
 	Number    interface{} // 书籍数量
