@@ -24,6 +24,7 @@ type CategoryColumns struct {
 	Pid       string // 上级ID
 	Name      string //
 	Icon      string // 分类图标
+	Number    string // 书籍数量
 	CreatedAt string //
 	UpdatedAt string //
 	DeletedAt string //
@@ -35,6 +36,7 @@ var categoryColumns = CategoryColumns{
 	Pid:       "pid",
 	Name:      "name",
 	Icon:      "icon",
+	Number:    "number",
 	CreatedAt: "created_at",
 	UpdatedAt: "updated_at",
 	DeletedAt: "deleted_at",

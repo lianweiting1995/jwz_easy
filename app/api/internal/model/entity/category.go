@@ -14,6 +14,7 @@ type Category struct {
 	Pid       int         `json:"pid"        ` // 上级ID
 	Name      string      `json:"name"       ` //
 	Icon      string      `json:"icon"       ` // 分类图标
+	Number    uint        `json:"number"     ` // 书籍数量
 	CreatedAt *gtime.Time `json:"created_at" ` //
 	UpdatedAt *gtime.Time `json:"updated_at" ` //
 	DeletedAt *gtime.Time `json:"deleted_at" ` //

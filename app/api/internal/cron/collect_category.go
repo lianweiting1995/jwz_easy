@@ -3,6 +3,7 @@ package cron
 import (
 	"context"
 	"fmt"
+
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/model/entity"
 
@@ -13,16 +14,16 @@ type CollectCategoryCron struct {
 }
 
 type cateList struct {
-	ID       uint   `json:"id"`
-	Name     string `json:"name"`
-	Icon     string `json:"icon"`
-	Children []cate `json:"children"`
+	ID    uint   `json:"id"`
+	Name  string `json:"name"`
+	Image string `json:"image"`
+	List  []cate `json:"list"`
 }
 
 type cate struct {
-	ID   uint   `json:"id"`
-	Name string `json:"name"`
-	Icon string `json:"icon"`
+	ID    uint   `json:"id"`
+	Name  string `json:"name"`
+	Image string `json:"image"`
 }
 
 func (c CollectCategoryCron) Handle(ctx context.Context) {
@@ -40,6 +41,10 @@ func (c CollectCategoryCron) Handle(ctx context.Context) {
 			Name: "二次元",
 			ID:   3,
 		},
+		{
+			Name: "劲松",
+			ID:   4,
+		},
 	}
 
 	parentRelation, err := saveParentCategory(ctx, sourceCates)
@@ -51,13 +56,13 @@ func (c CollectCategoryCron) Handle(ctx context.Context) {
 
 	// TODO:: 保存子类
 
-	//result, err := service.Category().Save(ctx, model.CategoryCreateInput{
+	// result, err := service.Category().Save(ctx, model.CategoryCreateInput{
 	//	Name: "男生",
-	//})
-	//if err != nil {
+	// })
+	// if err != nil {
 	//	g.Log().Errorf(ctx, "%+v", err)
-	//}
-	//g.Log().Infof(ctx, "%+v", result)
+	// }
+	// g.Log().Infof(ctx, "%+v", result)
 }
 
 // saveParentCategory 保存父类数据，存储新的分类
@@ -95,7 +100,7 @@ func saveParentCategory(ctx context.Context, sourceCates []cateList) (map[uint]u
 		if _, ok := parentCatesMap[sourceCateVal.Name]; !ok {
 			parentCreate = append(parentCreate, entity.Category{
 				Name: sourceCateVal.Name,
-				Icon: sourceCateVal.Icon,
+				Icon: sourceCateVal.Image,
 				Pid:  0,
 			})
 		}

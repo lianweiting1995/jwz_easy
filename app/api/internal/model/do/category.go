@@ -16,6 +16,7 @@ type Category struct {
 	Pid       interface{} // 上级ID
 	Name      interface{} //
 	Icon      interface{} // 分类图标
+	Number    interface{} // 书籍数量
 	CreatedAt *gtime.Time //
 	UpdatedAt *gtime.Time //
 	DeletedAt *gtime.Time //
