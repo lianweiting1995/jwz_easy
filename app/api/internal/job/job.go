@@ -2,6 +2,7 @@ package job
 
 import (
 	"context"
+
 	"github.com/hibiken/asynq"
 )
 
@@ -10,6 +11,7 @@ type Job interface {
 }
 
 var Jobs = map[string]any{
-	DemoJobName:  NewIDemoJob(),
-	RobotJobName: NewIRobotJob(),
+	DemoJobName:     NewIDemoJob(),
+	RobotJobName:    NewIRobotJob(),
+	CollectBookName: NewICollectBookJob(),
 }
