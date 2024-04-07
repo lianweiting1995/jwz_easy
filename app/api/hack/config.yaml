@@ -1,6 +1,0 @@
-gfcli:
-  gen:
-    dao:
-      - link: "mysql:root:@tcp(127.0.0.1:3306)/e_jwz_dev"
-        tables: "ad,ad_analysis,ad_user_log,author,book,book_category_relation,book_log,book_source,book_tag,book_tag_relation,category,collect_web,source_log,user, user_read_history"
-        jsonCase: "Snake"
