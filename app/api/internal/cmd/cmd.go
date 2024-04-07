@@ -3,6 +3,7 @@ package cmd
 import (
 	"context"
 	"jwz_easy/app/api/internal/composer/queue"
+	"jwz_easy/app/api/internal/job"
 	"os"
 
 	"github.com/gogf/gf/v2/frame/g"
@@ -29,8 +30,8 @@ var (
 
 			go func() {
 				// 队列任务
-				q := queue.NewQueue(ctx)
-				if err = q.Init(ctx); err != nil {
+				q := queue.NewQueue()
+				if err = q.Init(ctx, job.Jobs); err != nil {
 					panic(err)
 				}
 			}()

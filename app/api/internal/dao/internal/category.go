@@ -22,7 +22,10 @@ type CategoryDao struct {
 type CategoryColumns struct {
 	Id        string //
 	Pid       string // 上级ID
+	SourceId  string // 来源ID
 	Name      string //
+	Icon      string // 分类图标
+	Number    string // 书籍数量
 	CreatedAt string //
 	UpdatedAt string //
 	DeletedAt string //
@@ -32,7 +35,10 @@ type CategoryColumns struct {
 var categoryColumns = CategoryColumns{
 	Id:        "id",
 	Pid:       "pid",
+	SourceId:  "source_id",
 	Name:      "name",
+	Icon:      "icon",
+	Number:    "number",
 	CreatedAt: "created_at",
 	UpdatedAt: "updated_at",
 	DeletedAt: "deleted_at",

@@ -2,7 +2,7 @@ package queue
 
 import (
 	"context"
-	"jwz_easy/app/api/internal/job"
+	"encoding/json"
 	"time"
 
 	"github.com/gogf/gf/v2/frame/g"
@@ -19,8 +19,12 @@ type asynqQueue struct {
 	c *asynq.Client
 }
 
+type job interface {
+	Handle(context.Context, *asynq.Task) error
+}
+
 // Init 初始化
-func (a asynqQueue) Init(ctx context.Context) error {
+func (a asynqQueue) Init(ctx context.Context, jobs map[string]any) error {
 	config, err := g.Cfg().Get(ctx, "asynq")
 	if err != nil {
 		panic(err)
@@ -45,8 +49,10 @@ func (a asynqQueue) Init(ctx context.Context) error {
 	)
 
 	mux := asynq.NewServeMux()
-	for name, handle := range job.Jobs {
-		mux.HandleFunc(name, handle.Handle)
+	for name, handle := range jobs {
+		if handleJob, ok := handle.(job); ok {
+			mux.HandleFunc(name, handleJob.Handle)
+		}
 	}
 
 	return srv.Run(mux)
@@ -76,8 +82,21 @@ func (a asynqQueue) client(ctx context.Context) (*asynq.Client, error) {
 }
 
 // SendJob 立刻投递处理
-func (a asynqQueue) SendJob(ctx context.Context, queueName string, data []byte) error {
-	task := asynq.NewTask(queueName, nil)
+func (a asynqQueue) SendJob(ctx context.Context, queueName string, data any) error {
+	var (
+		task    *asynq.Task
+		payload []byte
+		ok      bool
+		err     error
+	)
+	if payload, ok = data.([]byte); !ok {
+		payload, err = json.Marshal(data)
+		if err != nil {
+			return err
+		}
+	}
+	task = asynq.NewTask(queueName, payload)
+
 	c, err := a.client(ctx)
 	if err != nil {
 		return err
@@ -88,18 +107,30 @@ func (a asynqQueue) SendJob(ctx context.Context, queueName string, data []byte) 
 }
 
 // SendDelayJob 延迟处理
-func (a asynqQueue) SendDelayJob(ctx context.Context, queueName string, data []byte, delay time.Duration) error {
+func (a asynqQueue) SendDelayJob(ctx context.Context, queueName string, data any, delay time.Duration) error {
 	c, err := a.client(ctx)
 	if err != nil {
 		return err
 	}
-	task := asynq.NewTask(queueName, nil)
+	var (
+		task    *asynq.Task
+		payload []byte
+		ok      bool
+	)
+	if payload, ok = data.([]byte); !ok {
+		payload, err = json.Marshal(data)
+		if err != nil {
+			return err
+		}
+	}
+	task = asynq.NewTask(queueName, payload)
+
 	_, err = c.Enqueue(task, asynq.ProcessIn(delay))
 
 	return err
 }
 
 // newAsynq 实例化
-func newAsynq(ctx context.Context) IQueue {
+func newAsynq() IQueue {
 	return asynqQueue{}
 }

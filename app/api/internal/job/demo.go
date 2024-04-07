@@ -3,7 +3,6 @@ package job
 import (
 	"context"
 	"encoding/json"
-
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/hibiken/asynq"
 )
