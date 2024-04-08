@@ -231,6 +231,7 @@ func saveChildCategory(ctx context.Context, sourceCates []cateList, parentRelati
 	return nil
 }
 
+// NewICollectCategoryCron 采集分类任务，定时采集，新增书籍分类
 func NewICollectCategoryCron() cron.ICron {
 	return CollectCategoryCron{}
 }

@@ -79,6 +79,7 @@ func (c CollectBookCron) Handle(ctx context.Context) {
 	}
 }
 
+// NewICollectBookCron 采集书籍任务，定时采集，检测任务是否异常没有执行
 func NewICollectBookCron() cron.ICron {
 	return CollectBookCron{}
 }
