@@ -1,0 +1,14 @@
+package user
+
+import (
+	"context"
+
+	"github.com/gogf/gf/v2/errors/gcode"
+	"github.com/gogf/gf/v2/errors/gerror"
+
+	"jwz_easy/app/api/api/user/v1"
+)
+
+func (c *ControllerV1) UserDetail(ctx context.Context, req *v1.UserDetailReq) (res *v1.UserDetailRes, err error) {
+	return nil, gerror.NewCode(gcode.CodeNotImplemented)
+}

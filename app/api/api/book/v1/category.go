@@ -5,7 +5,7 @@ import (
 )
 
 type CategoryListReq struct {
-	g.Meta `path:"/api/v1/category" method:"get" tags:"Category" summary:"get category list"`
+	g.Meta `path:"/book/category" method:"get" tags:"Category" summary:"get category list"`
 }
 
 type CategoryListRes struct {

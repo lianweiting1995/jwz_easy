@@ -6,33 +6,53 @@ import (
 )
 
 type BookListReq struct {
-	g.Meta     `path:"/api/v1/book" tags:"Book" method:"get" summary:"get book list"`
+	g.Meta     `path:"/book" tags:"Book" method:"get" summary:"get book list"`
 	CategoryId int
 	Keyword    string
 	Page       int
 }
 
 type BookListRes struct {
-	g.Meta     `mime:"application/json"`
+	g.Meta `mime:"application/json"`
+	Items  []BookListDetail `p:"items"`
+}
+
+type BookListDetail struct {
 	ID         uint `json:"id"`
 	Title      string
 	Desc       string
 	Icon       string
 	Author     string
-	LastUpdate time.Time `json:"last_update"`
+	Categorys  []BookCategory
+	Tags       []BookTag
+	LastUpdate time.Time `p:"last_update"`
+}
+
+type BookCategory struct {
+	ID   uint   `p:"id"`
+	Name string `p:"name"`
+}
+
+type BookTag struct {
+	ID   uint   `p:"id"`
+	Name string `p:"name"`
 }
 
 type BookDetailReq struct {
-	g.Meta `path:"/api/v1/book/:id" tags:"Book" method:"get" summary:"get book detail"`
+	g.Meta `path:"/book/:id" tags:"Book" method:"get" summary:"get book detail"`
+	ID     uint `p:"id"`
 }
 
 type BookDetailRes struct {
-	g.Meta `mime:"application/json"`
-	ID     uint `json:"id"`
-	Title  string
-	Desc   string
-	Icon   string
-	Author string
+	g.Meta     `mime:"application/json"`
+	ID         uint `p:"id"`
+	Title      string
+	Desc       string
+	Icon       string
+	Author     string
+	Sources    []Source
+	AuthorId   uint      `p:"author_id"`
+	LastUpdate time.Time `p:"last_update"`
 }
 
 type Source struct {

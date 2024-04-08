@@ -4,15 +4,14 @@ import (
 	"context"
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/job"
+	"jwz_easy/app/api/internal/route"
 	"os"
 
 	"github.com/gogf/gf/v2/frame/g"
-	"github.com/gogf/gf/v2/net/ghttp"
 	"github.com/gogf/gf/v2/os/gcmd"
 	"github.com/gogf/gf/v2/os/gcron"
 	"github.com/gogf/gf/v2/os/gproc"
 
-	"jwz_easy/app/api/internal/controller/book"
 	"jwz_easy/app/api/internal/cron"
 )
 
@@ -23,10 +22,10 @@ var (
 		Brief: "jwz_easy http server start",
 		Func: func(ctx context.Context, parser *gcmd.Parser) (err error) {
 			s := g.Server("")
-			s.Group("/", func(group *ghttp.RouterGroup) {
-				group.Middleware(ghttp.MiddlewareHandlerResponse)
-				group.Bind(book.NewV1())
-			})
+			// API 路由
+			route.ApiGroup(s)
+			// 后台路由
+			route.AdminGroup(s)
 
 			go func() {
 				// 队列任务
