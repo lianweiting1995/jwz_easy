@@ -1,8 +1,9 @@
-package cron
+package collect_book
 
 import (
 	"context"
 	"fmt"
+	"jwz_easy/app/api/internal/cron"
 	"strconv"
 	"time"
 
@@ -78,6 +79,6 @@ func (c CollectBookCron) Handle(ctx context.Context) {
 	}
 }
 
-func NewICollectBookCron() ICron {
+func NewICollectBookCron() cron.ICron {
 	return CollectBookCron{}
 }

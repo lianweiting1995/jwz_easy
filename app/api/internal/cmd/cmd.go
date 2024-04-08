@@ -3,7 +3,7 @@ package cmd
 import (
 	"context"
 	"jwz_easy/app/api/internal/composer/queue"
-	"jwz_easy/app/api/internal/job"
+	"jwz_easy/app/api/internal/conf"
 	"jwz_easy/app/api/internal/route"
 	"os"
 
@@ -11,8 +11,6 @@ import (
 	"github.com/gogf/gf/v2/os/gcmd"
 	"github.com/gogf/gf/v2/os/gcron"
 	"github.com/gogf/gf/v2/os/gproc"
-
-	"jwz_easy/app/api/internal/cron"
 )
 
 var (
@@ -30,7 +28,7 @@ var (
 			go func() {
 				// 队列任务
 				q := queue.NewQueue()
-				if err = q.Init(ctx, job.Jobs); err != nil {
+				if err = q.Init(ctx, conf.Jobs); err != nil {
 					panic(err)
 				}
 			}()
@@ -48,7 +46,7 @@ var (
 func cronRun(ctx context.Context) {
 	g.Log().Info(ctx, `cron job start`)
 
-	for _, handleStruct := range cron.Crons {
+	for _, handleStruct := range conf.Crons {
 		_, err := gcron.AddSingleton(ctx, handleStruct.RunTime, handleStruct.Cron.Handle)
 		if err != nil {
 			panic(err)

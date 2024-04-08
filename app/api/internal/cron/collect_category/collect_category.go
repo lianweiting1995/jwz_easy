@@ -1,10 +1,11 @@
-package cron
+package collect_category
 
 import (
 	"context"
 	"crypto/tls"
 	"encoding/json"
 	"io"
+	"jwz_easy/app/api/internal/cron"
 	"net/http"
 	"net/url"
 	"time"
@@ -230,6 +231,6 @@ func saveChildCategory(ctx context.Context, sourceCates []cateList, parentRelati
 	return nil
 }
 
-func NewICollectCategoryCron() ICron {
+func NewICollectCategoryCron() cron.ICron {
 	return CollectCategoryCron{}
 }

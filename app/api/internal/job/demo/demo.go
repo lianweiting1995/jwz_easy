@@ -1,10 +1,11 @@
-package job
+package demo
 
 import (
 	"context"
 	"encoding/json"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/hibiken/asynq"
+	"jwz_easy/app/api/internal/job"
 )
 
 // DemoJobName 投递的队列名
@@ -30,6 +31,6 @@ func (job DemoJob) Handle(ctx context.Context, t *asynq.Task) error {
 	return nil
 }
 
-func NewIDemoJob() Job {
+func NewIDemoJob() job.Job {
 	return DemoJob{}
 }

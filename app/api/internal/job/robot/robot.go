@@ -1,4 +1,4 @@
-package job
+package robot
 
 import (
 	"context"
@@ -7,6 +7,7 @@ import (
 	"github.com/hibiken/asynq"
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/composer/robot"
+	"jwz_easy/app/api/internal/job"
 	"time"
 )
 
@@ -77,6 +78,6 @@ type RobotPayload struct {
 	Msg robot.Msg
 }
 
-func NewIRobotJob() Job {
+func NewIRobotJob() job.Job {
 	return RobotJob{}
 }

@@ -1,4 +1,4 @@
-package job_test
+package robot_test
 
 import (
 	"context"
@@ -7,12 +7,12 @@ import (
 	"github.com/hibiken/asynq"
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/composer/robot"
-	"jwz_easy/app/api/internal/job"
+	robot2 "jwz_easy/app/api/internal/job/robot"
 	"testing"
 )
 
 func TestRobotJob_Handle(t *testing.T) {
-	payload := job.RobotPayload{
+	payload := robot2.RobotPayload{
 		Msg: robot.Msg{
 			Type:    robot.MsgTypeText,
 			Content: "hello world",
@@ -24,8 +24,8 @@ func TestRobotJob_Handle(t *testing.T) {
 		panic(err)
 	}
 	ctx := context.TODO()
-	j := job.NewIRobotJob()
-	task := asynq.NewTask(job.RobotJobName, data)
+	j := robot2.NewIRobotJob()
+	task := asynq.NewTask(robot2.RobotJobName, data)
 	err = j.Handle(ctx, task)
 	if err != nil {
 		panic(err)
@@ -36,14 +36,14 @@ func TestRobotJob_Handle2(t *testing.T) {
 	ctx := context.TODO()
 	q := queue.NewQueue()
 	for i := 0; i < 30; i++ {
-		payload := job.RobotPayload{
+		payload := robot2.RobotPayload{
 			Msg: robot.Msg{
 				Type:    robot.MsgTypeText,
 				Content: fmt.Sprintf("hello world %d", i),
 				Mode:    robot.ModeHtml,
 			},
 		}
-		err := q.SendJob(ctx, job.RobotJobName, payload)
+		err := q.SendJob(ctx, robot2.RobotJobName, payload)
 		if err != nil {
 			panic(err)
 		}
