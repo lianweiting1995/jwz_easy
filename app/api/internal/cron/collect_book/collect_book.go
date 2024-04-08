@@ -32,7 +32,7 @@ func (c CollectBookCron) Handle(ctx context.Context) {
 	}
 
 	for _, cateVal := range cates {
-		key := fmt.Sprintf("collect_book:%d", cateVal.SourceId)
+		key := fmt.Sprintf("collect_category_book:%d", cateVal.SourceId)
 		v, err := g.Redis().HGetAll(ctx, key)
 		if err != nil {
 			g.Log().Error(ctx, err)
