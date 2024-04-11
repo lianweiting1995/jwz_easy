@@ -60,9 +60,9 @@ func (c CollectCategoryBookJob) Handle(ctx context.Context, task *asynq.Task) er
 	if err != nil {
 		return err
 	}
-	fmt.Printf("%+v", result)
+	err = saveData(ctx, result.Data, payload.CategorySourceId)
 
-	return nil
+	return err
 }
 
 // collectRequest 采集请求
@@ -129,59 +129,104 @@ func saveData(ctx context.Context, collectData []collectData, cid int) error {
 		return err
 	}
 
-	var (
-		authorNameArr []string
-		authors       []entity.Author
-		insertAuthor  []model.AuthorInput
-	)
-	authorNameMap := map[string]int{}
+	authorNames := []string{}
+	bookNames := []string{}
 
 	for _, val := range collectData {
-		authorNameArr = append(authorNameArr, val.BookAuthor)
-		authorNameMap[val.BookAuthor]++
+		authorNames = append(authorNames, val.BookAuthor)
+		bookNames = append(bookNames, val.BookName)
 	}
-	authorRecord, err := dao.Author.Ctx(ctx).WhereIn("name", authors).All()
-	if err == nil {
-		err = authorRecord.Structs(&authors)
+
+	type (
+		authorIdMapType   map[string]uint
+		authorNameMapType map[uint]string
+		bookIdMapType     map[string]uint
+	)
+
+	abFn := func(authorNames []string, bookNames []string) (authorIdMap authorIdMapType, authorNameMap authorNameMapType, bookIdMap bookIdMapType, err error) {
+		authors := []entity.Author{}
+		books := []entity.Book{}
+		// 获取已有的作者
+		authorRecord, err := dao.Author.Ctx(ctx).WhereIn("name", authorNames).Fields("id", "name").All()
+		if err == nil {
+			err = authorRecord.Structs(&authors)
+		}
+		if err != nil {
+			return
+		}
+		for _, authorVal := range authors {
+			authorIdMap[authorVal.Name] = authorVal.Id
+			authorNameMap[authorVal.Id] = authorVal.Name
+		}
+
+		// 获取已有的书籍
+		bookRecords, err := dao.Book.Ctx(ctx).WhereIn("title", bookNames).Fields("id", "title", "authorId").All()
+		if err == nil {
+			err = bookRecords.Structs(books)
+		}
+		if err != nil {
+			return
+		}
+		for _, bookVal := range books {
+			bookIdMap[bookVal.Title] = bookVal.AuthorId
+		}
+
+		return
 	}
+
+	authorIdMap, _, bookIdMap, err := abFn(authorNames, bookNames)
 	if err != nil {
 		return err
 	}
-	for _, val := range authors {
-		if _, ok := authorNameMap[val.Name]; !ok {
-			insertAuthor = append(insertAuthor, model.AuthorInput{
-				Name: val.Name,
-			})
+
+	var (
+		insertBook   []model.BookInput
+		insertAuthor []model.AuthorInput
+	)
+
+	bookAuthorMap := map[string]string{}
+
+	// 获取要插入的书籍和作者
+	for _, val := range collectData {
+		bookAuthorMap[val.BookName] = val.BookAuthor
+		var (
+			authorId uint
+			ok       bool
+		)
+		if authorId, ok = bookIdMap[val.BookName]; ok {
+			// 作者不存在或者作者不一致时，进行新增
+			if curAuthorId, ok := authorIdMap[val.BookAuthor]; !ok || curAuthorId != authorId {
+				insertBook = append(insertBook, model.BookInput{
+					Title: val.BookName,
+				})
+				insertAuthor = append(insertAuthor, model.AuthorInput{
+					Name: val.BookAuthor,
+				})
+			}
 		}
 	}
 
 	err = g.DB().Transaction(ctx, func(ctx context.Context, tx gdb.TX) error {
-		// 插入作者
 		if len(insertAuthor) > 0 {
-			_, err := tx.Model("author").Save(insertAuthor)
+			_, err := tx.Model("author").Insert(insertAuthor)
 			if err != nil {
 				return err
 			}
 		}
 
-		// 获取当前已有的作者数据
-		var (
-			authors    []entity.Author
-			authorsMap map[string]uint
-		)
-		authorRecords, err := tx.Ctx(ctx).Model("author").WhereIn("name", authorNameArr).All()
-		if err == nil {
-			err = authorRecords.Structs(authors)
+		if len(insertBook) > 0 {
+			_, err := tx.Model("book").Insert(insertBook)
+			if err != nil {
+				return err
+			}
 		}
+
+		authorIdMap, authorNameMap, bookIdMap, err := abFn(authorNames, bookNames)
 		if err != nil {
 			return err
 		}
-		for _, val := range authors {
-			authorsMap[val.Name] = val.Id
-		}
 
-		// 获取已有书籍
-		// bookRecords, err :=
+		// 建立关联
 
 		return nil
 	})
