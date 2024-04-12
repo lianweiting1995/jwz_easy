@@ -3,7 +3,9 @@ package collect_book
 import (
 	"context"
 	"fmt"
+	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/cron"
+	"jwz_easy/app/api/internal/job/collect_category_book"
 	"strconv"
 	"time"
 
@@ -66,8 +68,7 @@ func (c CollectBookCron) Handle(ctx context.Context) {
 			}
 		}
 
-		fmt.Printf("page is [%d] \n", page)
-
+		// 添加下一次投递采集的时间
 		_, err = g.Redis().HSet(ctx, key, map[string]interface{}{
 			"time": time.Now().Add(10 * time.Minute).Unix(),
 			"page": page,
@@ -75,6 +76,15 @@ func (c CollectBookCron) Handle(ctx context.Context) {
 		if err != nil {
 			g.Log().Error(ctx, err)
 			continue
+		}
+		q := queue.NewQueue()
+		err = q.SendJob(ctx, collect_category_book.CollectCategoryBookName, collect_category_book.CollectCategoryBookPayload{
+			CategorySourceId: int(cateVal.SourceId),
+			Page:             page,
+		})
+		if err != nil {
+			g.Log().Error(ctx, err)
+			return
 		}
 	}
 }

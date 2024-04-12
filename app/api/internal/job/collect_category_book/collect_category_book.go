@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"jwz_easy/app/api/internal/composer/queue"
 	"net/http"
 	"net/url"
 	"time"
@@ -60,7 +61,48 @@ func (c CollectCategoryBookJob) Handle(ctx context.Context, task *asynq.Task) er
 	if err != nil {
 		return err
 	}
-	err = saveData(ctx, result.Data, payload.CategorySourceId)
+	var insertBookCount int
+	if len(result.Data) > 0 {
+		insertBookCount, err = saveData(ctx, result.Data, payload.CategorySourceId)
+	}
+
+	// 定时任务的阻断以及下次采集的任务的投递
+	var (
+		nextPage        int
+		nextCollectTime time.Duration
+		cronWaitTime    time.Duration
+	)
+	if result.Code != 1 {
+		nextCollectTime = time.Hour
+		nextPage = payload.Page
+		cronWaitTime = time.Hour + 30*time.Minute
+	} else if insertBookCount == 0 {
+		nextCollectTime = time.Hour
+		nextPage = 0
+		cronWaitTime = time.Hour + 30*time.Minute
+	} else {
+		nextCollectTime = 5 * time.Second
+		nextPage = payload.Page + 1
+		cronWaitTime = 10 * time.Minute
+	}
+	// 添加采集键值，限制阻断定时任务的投递
+	key := fmt.Sprintf("collect_category_book:%d", payload.CategorySourceId)
+	_, err = g.Redis().HSet(ctx, key, map[string]interface{}{
+		"time": time.Now().Add(cronWaitTime).Unix(),
+		"page": payload.Page,
+	})
+	if err != nil {
+		return err
+	}
+	q := queue.NewQueue()
+	// 6s后进行下一次采集
+	err = q.SendDelayJob(ctx, CollectCategoryBookName, CollectCategoryBookPayload{
+		CategorySourceId: payload.CategorySourceId,
+		Page:             nextPage,
+	}, nextCollectTime)
+	if err != nil {
+		return err
+	}
 
 	return err
 }
@@ -87,20 +129,24 @@ func collectRequest(ctx context.Context, cid int, page int) (*collectResult, err
 		Timeout:   time.Second,
 	}
 
-	params := fmt.Sprintf(`{
-  "action": "category",
-  "cid": %d,
-  "page": %d,
-  "size": 30,
-  "sort": "allvisit",
-  "status": 0,
-  "page_size": 1
-}`, cid, page)
-	paramsByte := bytes.NewBufferString(params)
-	req, err := http.NewRequestWithContext(ctx, "POST", collectCategoryBookUrl, paramsByte)
+	params := map[string]any{
+		"action":    "category",
+		"cid":       cid,
+		"page":      page,
+		"size":      30,
+		"sort":      "allvisit",
+		"status":    0,
+		"page_size": 1,
+	}
+	paramsData, err := json.Marshal(params)
 	if err != nil {
 		return nil, err
 	}
+	req, err := http.NewRequestWithContext(ctx, "POST", collectCategoryBookUrl, bytes.NewBuffer(paramsData))
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Content-Type", "application/json")
 	resp, err := client.Do(req)
 	if err != nil {
 		return nil, err
@@ -118,15 +164,15 @@ func collectRequest(ctx context.Context, cid int, page int) (*collectResult, err
 }
 
 // saveData 数据保存
-func saveData(ctx context.Context, collects []collectData, cid int) error {
+func saveData(ctx context.Context, collects []collectData, cid int) (int, error) {
 	record, err := dao.Category.Ctx(ctx).Where("source_id = ?", cid).One()
 	if err != nil {
-		return err
+		return 0, err
 	}
 	var cate entity.Category
 	err = record.Struct(&cate)
 	if err != nil {
-		return err
+		return 0, err
 	}
 
 	authorNames := []string{}
@@ -186,7 +232,7 @@ func saveData(ctx context.Context, collects []collectData, cid int) error {
 
 	authorIdMap, bookMap, _, err := abFn(authorNames, bookNames)
 	if err != nil {
-		return err
+		return 0, err
 	}
 
 	bookIds := []uint{}
@@ -195,14 +241,14 @@ func saveData(ctx context.Context, collects []collectData, cid int) error {
 	}
 
 	// 获取已有的书籍分类
-	bookCategoryRelationRecords, err := dao.BookCategoryRelation.Ctx(ctx).WhereIn("book_id", bookIds).All()
+	bookCategoryRelationRecords, err := dao.BookCategoryRelation.Ctx(ctx).WhereIn("book_id", bookIds).Where("category_id = ?", cate.Id).All()
 	if err != nil {
-		return err
+		return 0, err
 	}
 	var bookCateRelation []entity.BookCategoryRelation
 	err = bookCategoryRelationRecords.Structs(&bookCateRelation)
 	if err != nil {
-		return err
+		return 0, err
 	}
 
 	bookCateIdMap := map[uint]uint{}
@@ -217,12 +263,11 @@ func saveData(ctx context.Context, collects []collectData, cid int) error {
 	// 获取要插入的书籍和作者
 	for _, val := range collects {
 		var (
-			curAuthorId   uint
-			curBookCateId uint
-			bookMapData   bookIdMapStruct
-			authorOk      bool
-			bookOk        bool
-			bookCateOk    bool
+			curAuthorId uint
+			bookMapData bookIdMapStruct
+			authorOk    bool
+			bookOk      bool
+			bookCateOk  bool
 		)
 
 		// 判断作者是否存在
@@ -238,7 +283,7 @@ func saveData(ctx context.Context, collects []collectData, cid int) error {
 		}
 
 		if bookOk {
-			if curBookCateId, bookCateOk = bookCateIdMap[bookMapData.bookId]; !bookCateOk || curBookCateId != cate.Id { // 判断书籍分类是否存在
+			if _, bookCateOk = bookCateIdMap[bookMapData.bookId]; !bookCateOk { // 判断书籍分类是否存在
 				waitInsertBookCategory[val.BookName] = cate.Id
 			}
 			if bookMapData.authorId != curAuthorId { // 作者不一致时，进行新增
@@ -277,7 +322,6 @@ func saveData(ctx context.Context, collects []collectData, cid int) error {
 				insertBook = append(insertBook, model.BookInput{
 					AuthorId:      authorId,
 					Title:         bookName,
-					Description:   collectVal.BookDesc,
 					Cover:         collectVal.BookPic,
 					CollectBookId: collectVal.BookId,
 				})
@@ -316,7 +360,7 @@ func saveData(ctx context.Context, collects []collectData, cid int) error {
 		return err
 	})
 
-	return err
+	return len(waitInsertBook), err
 }
 
 // CollectCategoryBookName 采集不同分类下的书籍
