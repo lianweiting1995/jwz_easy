@@ -150,6 +150,9 @@ func saveData(ctx context.Context, collects []collectData, cid int) error {
 	abFn := func(authorNames []string, bookNames []string) (authorIdMap authorIdMapType, bookMap bookMapType, authorNameMap authorNameMapType, err error) {
 		var authors []entity.Author
 		var books []entity.Book
+		authorIdMap = authorIdMapType{}
+		bookMap = bookMapType{}
+		authorNameMap = authorNameMapType{}
 		// 获取已有的作者
 		authorRecord, err := dao.Author.Ctx(ctx).WhereIn("name", authorNames).Fields("id", "name").All()
 		if err == nil {
@@ -166,7 +169,7 @@ func saveData(ctx context.Context, collects []collectData, cid int) error {
 		// 获取已有的书籍
 		bookRecords, err := dao.Book.Ctx(ctx).WhereIn("title", bookNames).Fields("id", "title", "authorId").All()
 		if err == nil {
-			err = bookRecords.Structs(books)
+			err = bookRecords.Structs(&books)
 		}
 		if err != nil {
 			return
@@ -258,7 +261,7 @@ func saveData(ctx context.Context, collects []collectData, cid int) error {
 			return err
 		}
 		var authors []entity.Author
-		err = authorRecords.Structs(authors)
+		err = authorRecords.Structs(&authors)
 		if err != nil {
 			return err
 		}
@@ -289,7 +292,7 @@ func saveData(ctx context.Context, collects []collectData, cid int) error {
 		if err != nil {
 			return err
 		}
-		err = bookRecord.Structs(books)
+		err = bookRecord.Structs(&books)
 		if err != nil {
 			return err
 		}

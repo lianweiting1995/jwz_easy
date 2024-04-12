@@ -3,6 +3,7 @@ package collect_category_book_test
 import (
 	"context"
 	"encoding/json"
+	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
 	"github.com/hibiken/asynq"
 	"jwz_easy/app/api/internal/job/collect_category_book"
 	"testing"
@@ -10,7 +11,7 @@ import (
 
 func TestCollectCategoryBookJob_Handle(t *testing.T) {
 	payload := collect_category_book.CollectCategoryBookPayload{
-		CategorySourceId: 4,
+		CategorySourceId: 41,
 		Page:             1,
 	}
 	data, _ := json.Marshal(payload)
