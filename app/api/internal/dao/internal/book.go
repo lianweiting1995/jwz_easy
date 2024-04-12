@@ -20,26 +20,28 @@ type BookDao struct {
 
 // BookColumns defines and stores column names for table book.
 type BookColumns struct {
-	Id          string //
-	AuthorId    string // author.id
-	Title       string // 标题
-	Description string // 简介
-	Cover       string // 封面
-	CreatedAt   string //
-	UpdatedAt   string //
-	DeletedAt   string //
+	Id            string //
+	AuthorId      string // author.id
+	CollectBookId string // 采集目标在源站ID
+	Title         string // 标题
+	Description   string // 简介
+	Cover         string // 封面
+	CreatedAt     string //
+	UpdatedAt     string //
+	DeletedAt     string //
 }
 
 // bookColumns holds the columns for table book.
 var bookColumns = BookColumns{
-	Id:          "id",
-	AuthorId:    "author_id",
-	Title:       "title",
-	Description: "description",
-	Cover:       "cover",
-	CreatedAt:   "created_at",
-	UpdatedAt:   "updated_at",
-	DeletedAt:   "deleted_at",
+	Id:            "id",
+	AuthorId:      "author_id",
+	CollectBookId: "collect_book_id",
+	Title:         "title",
+	Description:   "description",
+	Cover:         "cover",
+	CreatedAt:     "created_at",
+	UpdatedAt:     "updated_at",
+	DeletedAt:     "deleted_at",
 }
 
 // NewBookDao creates and returns a new DAO object for table data access.

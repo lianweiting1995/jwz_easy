@@ -118,7 +118,7 @@ func collectRequest(ctx context.Context, cid int, page int) (*collectResult, err
 }
 
 // saveData 数据保存
-func saveData(ctx context.Context, collectData []collectData, cid int) error {
+func saveData(ctx context.Context, collects []collectData, cid int) error {
 	record, err := dao.Category.Ctx(ctx).Where("source_id = ?", cid).One()
 	if err != nil {
 		return err
@@ -132,7 +132,7 @@ func saveData(ctx context.Context, collectData []collectData, cid int) error {
 	authorNames := []string{}
 	bookNames := []string{}
 
-	for _, val := range collectData {
+	for _, val := range collects {
 		authorNames = append(authorNames, val.BookAuthor)
 		bookNames = append(bookNames, val.BookName)
 	}
@@ -140,12 +140,16 @@ func saveData(ctx context.Context, collectData []collectData, cid int) error {
 	type (
 		authorIdMapType   map[string]uint
 		authorNameMapType map[uint]string
-		bookIdMapType     map[string]uint
+		bookIdMapStruct   struct {
+			authorId uint
+			bookId   uint
+		}
+		bookMapType map[string]bookIdMapStruct
 	)
 
-	abFn := func(authorNames []string, bookNames []string) (authorIdMap authorIdMapType, authorNameMap authorNameMapType, bookIdMap bookIdMapType, err error) {
-		authors := []entity.Author{}
-		books := []entity.Book{}
+	abFn := func(authorNames []string, bookNames []string) (authorIdMap authorIdMapType, bookMap bookMapType, authorNameMap authorNameMapType, err error) {
+		var authors []entity.Author
+		var books []entity.Book
 		// 获取已有的作者
 		authorRecord, err := dao.Author.Ctx(ctx).WhereIn("name", authorNames).Fields("id", "name").All()
 		if err == nil {
@@ -168,67 +172,145 @@ func saveData(ctx context.Context, collectData []collectData, cid int) error {
 			return
 		}
 		for _, bookVal := range books {
-			bookIdMap[bookVal.Title] = bookVal.AuthorId
+			bookMap[bookVal.Title] = bookIdMapStruct{
+				bookId:   bookVal.Id,
+				authorId: bookVal.AuthorId,
+			}
 		}
 
 		return
 	}
 
-	authorIdMap, _, bookIdMap, err := abFn(authorNames, bookNames)
+	authorIdMap, bookMap, _, err := abFn(authorNames, bookNames)
 	if err != nil {
 		return err
 	}
 
-	var (
-		insertBook   []model.BookInput
-		insertAuthor []model.AuthorInput
-	)
+	bookIds := []uint{}
+	for _, bookVal := range bookMap {
+		bookIds = append(bookIds, bookVal.bookId)
+	}
 
-	bookAuthorMap := map[string]string{}
+	// 获取已有的书籍分类
+	bookCategoryRelationRecords, err := dao.BookCategoryRelation.Ctx(ctx).WhereIn("book_id", bookIds).All()
+	if err != nil {
+		return err
+	}
+	var bookCateRelation []entity.BookCategoryRelation
+	err = bookCategoryRelationRecords.Structs(&bookCateRelation)
+	if err != nil {
+		return err
+	}
+
+	bookCateIdMap := map[uint]uint{}
+	for _, bookCateVal := range bookCateRelation {
+		bookCateIdMap[bookCateVal.BookId] = bookCateVal.CategoryId
+	}
+
+	var insertAuthor []model.AuthorInput
+	waitInsertBook := map[string]collectData{}
+	waitInsertBookCategory := map[string]uint{}
 
 	// 获取要插入的书籍和作者
-	for _, val := range collectData {
-		bookAuthorMap[val.BookName] = val.BookAuthor
+	for _, val := range collects {
 		var (
-			authorId uint
-			ok       bool
+			curAuthorId   uint
+			curBookCateId uint
+			bookMapData   bookIdMapStruct
+			authorOk      bool
+			bookOk        bool
+			bookCateOk    bool
 		)
-		if authorId, ok = bookIdMap[val.BookName]; ok {
-			// 作者不存在或者作者不一致时，进行新增
-			if curAuthorId, ok := authorIdMap[val.BookAuthor]; !ok || curAuthorId != authorId {
-				insertBook = append(insertBook, model.BookInput{
-					Title: val.BookName,
-				})
-				insertAuthor = append(insertAuthor, model.AuthorInput{
-					Name: val.BookAuthor,
-				})
+
+		// 判断作者是否存在
+		if curAuthorId, authorOk = authorIdMap[val.BookAuthor]; !authorOk {
+			insertAuthor = append(insertAuthor, model.AuthorInput{
+				Name: val.BookAuthor,
+			})
+		}
+
+		if bookMapData, bookOk = bookMap[val.BookName]; !bookOk || !authorOk { // 书籍或者作者不存在时，进行新增
+			waitInsertBook[val.BookName] = val
+			waitInsertBookCategory[val.BookName] = cate.Id
+		}
+
+		if bookOk {
+			if curBookCateId, bookCateOk = bookCateIdMap[bookMapData.bookId]; !bookCateOk || curBookCateId != cate.Id { // 判断书籍分类是否存在
+				waitInsertBookCategory[val.BookName] = cate.Id
+			}
+			if bookMapData.authorId != curAuthorId { // 作者不一致时，进行新增
+				waitInsertBook[val.BookName] = val
+				waitInsertBookCategory[val.BookName] = cate.Id
 			}
 		}
 	}
 
 	err = g.DB().Transaction(ctx, func(ctx context.Context, tx gdb.TX) error {
+		var err error
 		if len(insertAuthor) > 0 {
-			_, err := tx.Model("author").Insert(insertAuthor)
+			_, err = tx.Model("author").Ctx(ctx).Insert(insertAuthor)
 			if err != nil {
 				return err
 			}
 		}
-
-		if len(insertBook) > 0 {
-			_, err := tx.Model("book").Insert(insertBook)
-			if err != nil {
-				return err
-			}
-		}
-
-		authorIdMap, authorNameMap, bookIdMap, err := abFn(authorNames, bookNames)
+		authorRecords, err := dao.Author.Ctx(ctx).WhereIn("name", authorNames).All()
 		if err != nil {
 			return err
 		}
+		var authors []entity.Author
+		err = authorRecords.Structs(authors)
+		if err != nil {
+			return err
+		}
+		authorIdMap := map[string]uint{}
+		for _, authorVal := range authors {
+			authorIdMap[authorVal.Name] = authorVal.Id
+		}
 
-		// 建立关联
+		if len(waitInsertBook) > 0 {
+			var insertBook []model.BookInput
+			for bookName, collectVal := range waitInsertBook {
+				authorId := authorIdMap[collectVal.BookAuthor]
+				insertBook = append(insertBook, model.BookInput{
+					AuthorId:      authorId,
+					Title:         bookName,
+					Description:   collectVal.BookDesc,
+					Cover:         collectVal.BookPic,
+					CollectBookId: collectVal.BookId,
+				})
+			}
+			_, err = tx.Model("book").Ctx(ctx).Insert(insertBook)
+			if err != nil {
+				return err
+			}
+		}
+		var books []entity.Book
+		bookRecord, err := dao.Book.Ctx(ctx).WhereIn("title", bookNames).All()
+		if err != nil {
+			return err
+		}
+		err = bookRecord.Structs(books)
+		if err != nil {
+			return err
+		}
+		bookIdMap := map[string]uint{}
+		for _, bookVal := range books {
+			bookIdMap[bookVal.Title] = bookVal.Id
+		}
 
-		return nil
+		if len(waitInsertBookCategory) > 0 {
+			var insertBookCategory []model.BookCategoryRelationInput
+			for bookName, cateId := range waitInsertBookCategory {
+				bookId := bookIdMap[bookName]
+				insertBookCategory = append(insertBookCategory, model.BookCategoryRelationInput{
+					BookId:     bookId,
+					CategoryId: cateId,
+				})
+			}
+			_, err = tx.Model("book_category_relation").Ctx(ctx).Insert(insertBookCategory)
+		}
+
+		return err
 	})
 
 	return err
