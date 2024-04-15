@@ -20,24 +20,32 @@ type BookSourceDao struct {
 
 // BookSourceColumns defines and stores column names for table book_source.
 type BookSourceColumns struct {
-	Id           string //
-	BookId       string // book.id
-	CollectWebId string // book_collect_web.id
-	Url          string // 跳转连接
-	CreatedAt    string //
-	UpdatedAt    string //
-	DeletedAt    string //
+	Id              string //
+	BookId          string // book.id
+	CollectWebId    string // book_collect_web.id
+	Url             string // 跳转链接
+	ChapterNumber   string // 章节数
+	LastChapterName string // 最后的章节名称
+	LastUpdateAt    string // 最后的更新时间
+	LastCollectAt   string // 最后的采集时间
+	CreatedAt       string //
+	UpdatedAt       string //
+	DeletedAt       string //
 }
 
 // bookSourceColumns holds the columns for table book_source.
 var bookSourceColumns = BookSourceColumns{
-	Id:           "id",
-	BookId:       "book_id",
-	CollectWebId: "collect_web_id",
-	Url:          "url",
-	CreatedAt:    "created_at",
-	UpdatedAt:    "updated_at",
-	DeletedAt:    "deleted_at",
+	Id:              "id",
+	BookId:          "book_id",
+	CollectWebId:    "collect_web_id",
+	Url:             "url",
+	ChapterNumber:   "chapter_number",
+	LastChapterName: "last_chapter_name",
+	LastUpdateAt:    "last_update_at",
+	LastCollectAt:   "last_collect_at",
+	CreatedAt:       "created_at",
+	UpdatedAt:       "updated_at",
+	DeletedAt:       "deleted_at",
 }
 
 // NewBookSourceDao creates and returns a new DAO object for table data access.

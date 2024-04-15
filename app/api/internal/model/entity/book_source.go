@@ -10,11 +10,15 @@ import (
 
 // BookSource is the golang structure for table book_source.
 type BookSource struct {
-	Id           uint        `json:"id"             ` //
-	BookId       uint        `json:"book_id"        ` // book.id
-	CollectWebId uint        `json:"collect_web_id" ` // book_collect_web.id
-	Url          string      `json:"url"            ` // 跳转连接
-	CreatedAt    *gtime.Time `json:"created_at"     ` //
-	UpdatedAt    *gtime.Time `json:"updated_at"     ` //
-	DeletedAt    *gtime.Time `json:"deleted_at"     ` //
+	Id              uint        `json:"id"                ` //
+	BookId          uint        `json:"book_id"           ` // book.id
+	CollectWebId    uint        `json:"collect_web_id"    ` // book_collect_web.id
+	Url             string      `json:"url"               ` // 跳转链接
+	ChapterNumber   int         `json:"chapter_number"    ` // 章节数
+	LastChapterName string      `json:"last_chapter_name" ` // 最后的章节名称
+	LastUpdateAt    int         `json:"last_update_at"    ` // 最后的更新时间
+	LastCollectAt   *gtime.Time `json:"last_collect_at"   ` // 最后的采集时间
+	CreatedAt       *gtime.Time `json:"created_at"        ` //
+	UpdatedAt       *gtime.Time `json:"updated_at"        ` //
+	DeletedAt       *gtime.Time `json:"deleted_at"        ` //
 }

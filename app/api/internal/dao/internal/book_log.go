@@ -20,26 +20,30 @@ type BookLogDao struct {
 
 // BookLogColumns defines and stores column names for table book_log.
 type BookLogColumns struct {
-	Id        string //
-	BookId    string // book_id
-	Pv        string // 点击率
-	Date      string // 日期
-	Hour      string // 时
-	CreatedAt string //
-	UpdatedAt string //
-	DeletedAt string //
+	Id          string //
+	BookId      string // book_id
+	Pv          string // 点击率
+	Date        string // 日期
+	Hour        string // 时
+	Source      string // 来源：1=本站,2=外站
+	AnalysisUrl string // 统计来源
+	CreatedAt   string //
+	UpdatedAt   string //
+	DeletedAt   string //
 }
 
 // bookLogColumns holds the columns for table book_log.
 var bookLogColumns = BookLogColumns{
-	Id:        "id",
-	BookId:    "book_id",
-	Pv:        "pv",
-	Date:      "date",
-	Hour:      "hour",
-	CreatedAt: "created_at",
-	UpdatedAt: "updated_at",
-	DeletedAt: "deleted_at",
+	Id:          "id",
+	BookId:      "book_id",
+	Pv:          "pv",
+	Date:        "date",
+	Hour:        "hour",
+	Source:      "source",
+	AnalysisUrl: "analysis_url",
+	CreatedAt:   "created_at",
+	UpdatedAt:   "updated_at",
+	DeletedAt:   "deleted_at",
 }
 
 // NewBookLogDao creates and returns a new DAO object for table data access.
