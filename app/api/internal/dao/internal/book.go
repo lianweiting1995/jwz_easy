@@ -26,6 +26,7 @@ type BookColumns struct {
 	Title         string // 标题
 	Description   string // 简介
 	Cover         string // 封面
+	IsFinsh       string // 是否完结：1=完结,2=连载中
 	CreatedAt     string //
 	UpdatedAt     string //
 	DeletedAt     string //
@@ -39,6 +40,7 @@ var bookColumns = BookColumns{
 	Title:         "title",
 	Description:   "description",
 	Cover:         "cover",
+	IsFinsh:       "is_finsh",
 	CreatedAt:     "created_at",
 	UpdatedAt:     "updated_at",
 	DeletedAt:     "deleted_at",

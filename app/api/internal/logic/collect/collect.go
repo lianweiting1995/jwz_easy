@@ -7,8 +7,11 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/model"
+	"jwz_easy/app/api/internal/model/do"
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
+	"net/url"
+	"strings"
 )
 
 type sCollect struct {
@@ -51,6 +54,189 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 	data := input.Data
 	var bookresp *BookResp
 	err := json.Unmarshal(data, &bookresp)
+	if err != nil {
+		return err
+	}
+	respBookInfo := bookresp.Data.Info
+	respResources := bookresp.Data.Resources
+
+	domains := []string{}
+	domainRules := map[string]interface{}{}
+	// 提取多个源站数据
+	for _, resourceVal := range respResources {
+		urlParse, err := url.Parse(resourceVal.ChapterPageUrl)
+		if err != nil {
+			return err
+		}
+		domain := urlParse.Hostname()
+		domains = append(domains, domain)
+		domainRules[domain] = map[string]interface{}{
+			"chapter_page":      resourceVal.ChapterPage,
+			"chapter_page_beat": resourceVal.ChapterPageBeat,
+			"chapter_url":       resourceVal.ChapterUrl,
+			"chapter_name":      resourceVal.ChapterName,
+			"chapter_text":      resourceVal.ChapterText,
+			"chapter_vip":       resourceVal.ChapterVip,
+			"encoded":           resourceVal.Encoded,
+		}
+	}
+
+	// 获取源站ID
+	collectWebRecord, err := dao.CollectWeb.Ctx(ctx).WhereIn("domain", domains).Fields("id").One()
+	var collectWebs []entity.CollectWeb
+	if err == nil {
+		err = collectWebRecord.Struct(&collectWebs)
+	}
+	if err != nil {
+		return err
+	}
+	collectWebMap := map[string]uint{}
+	var webSourceIds []uint
+	for _, collectWebVal := range collectWebs {
+		collectWebMap[collectWebVal.Domain] = collectWebVal.Id
+		webSourceIds = append(webSourceIds, collectWebVal.Id)
+	}
+
+	// 获取书籍日志
+	var bookLog entity.BookLog
+	logRecord, err := dao.BookLog.Ctx(ctx).Where("book_id = ?", input.BookId).One()
+	if err == nil {
+		err = logRecord.Struct(&bookLog)
+	}
+	if err != nil {
+		return err
+	}
+
+	// 书籍的标签
+	keywords := strings.Split(respBookInfo.BookKeywords, " ")
+
+	err = g.DB().Transaction(ctx, func(ctx context.Context, tx gdb.TX) error {
+		var err error
+
+		// 判断加入源站
+		insertDomain := []interface{}{}
+		for _, domain := range domains {
+			if _, ok := collectWebMap[domain]; !ok {
+				insertDomain = append(insertDomain, do.CollectWeb{
+					Domain: domain,
+					//Rule:
+				})
+			}
+		}
+		if len(insertDomain) > 0 {
+			_, err = tx.Model("collect_web").Ctx(ctx).Data(insertDomain).Insert()
+			if err != nil {
+				return err
+			}
+			collectWebRecords, err := tx.Model("collect_web").Ctx(ctx).WhereIn("domain", domains).Fields("id", "domain").All()
+			if err == nil {
+				err = collectWebRecords.Structs(&collectWebs)
+			}
+			if err != nil {
+				return err
+			}
+			webSourceIds = nil
+			for _, collectWebVal := range collectWebs {
+				collectWebMap[collectWebVal.Domain] = collectWebVal.Id
+				webSourceIds = append(webSourceIds, collectWebVal.Id)
+			}
+		}
+
+		// 判断加入书籍浏览日志
+		if bookLog.Id != 0 {
+			_, err = tx.Model("book_log").Ctx(ctx).Where("id = ?", bookLog.Id).Update(do.BookLog{
+				Pv: respBookInfo.BookAllVisit,
+			})
+		} else {
+			_, err = tx.Model("book_log").Ctx(ctx).Save(do.BookLog{
+				BookId:      input.BookId,
+				Pv:          respBookInfo.BookAllVisit,
+				Source:      input.Source,
+				AnalysisUrl: input.AnalysisUrl,
+			})
+		}
+		if err != nil {
+			return err
+		}
+
+		// 新增标签
+		if len(keywords) > 0 {
+			tagsDo := []entity.BookTag{}
+			for _, tag := range keywords {
+				tagsDo = append(tagsDo, entity.BookTag{
+					Name: tag,
+				})
+			}
+			_, err = tx.Model("book_tag").Ctx(ctx).Save(tagsDo)
+			if err != nil {
+				return err
+			}
+			tagRecord, err := tx.Model("book_tag").Ctx(ctx).WhereIn("name", keywords).All()
+			if err != nil {
+				return err
+			}
+			var tags []entity.BookTag
+			err = tagRecord.Structs(&tags)
+			if err != nil {
+				return err
+			}
+			tagsMap := map[string]uint{}
+			tagIds := []uint{}
+			for _, tag := range tags {
+				tagsMap[tag.Name] = tag.Id
+				tagIds = append(tagIds, tag.Id)
+			}
+
+			var tagsRelations []entity.BookTagRelation
+			bookTagRelationRecord, err := dao.BookTagRelation.Ctx(ctx).Where("book_id = ?", input.BookId).WhereIn("tag_id", tagIds).All()
+			if err != nil {
+				return err
+			}
+			err = bookTagRelationRecord.Structs(&tagsRelations)
+			if err != nil {
+				return err
+			}
+			tagRelationMap := map[uint]uint{}
+			for _, tagRelationVal := range tagsRelations {
+				tagRelationMap[tagRelationVal.TagId] = tagRelationVal.Id
+			}
+
+			// 添加标签关联
+			var insertTagRelation []do.BookTagRelation
+			for _, keyword := range keywords {
+				if tagId, ok := tagsMap[keyword]; ok {
+					// 判断是否已经存在关联
+					if _, ok := tagRelationMap[tagId]; !ok {
+						insertTagRelation = append(insertTagRelation, do.BookTagRelation{
+							BookId: input.BookId,
+							TagId:  tagId,
+						})
+					}
+				}
+			}
+			if len(insertTagRelation) > 0 {
+				_, err = tx.Model("book_tag_relation").Ctx(ctx).Data(insertTagRelation).Save()
+				if err != nil {
+					return err
+				}
+			}
+		}
+
+		// 判断书籍源是否存在
+		bookSourceRecords, err := tx.Model("book_source").Ctx(ctx).
+			Where("book_id = ?", input.BookId).
+			WhereIn("collect_web_id", webSourceIds).All()
+		if err == nil {
+			var bookSources []entity.BookSource
+			err = bookSourceRecords.Structs(&bookSources)
+			if err != nil {
+				return err
+			}
+			//for
+		}
+
+		return err
+	})
 
 	return err
 }

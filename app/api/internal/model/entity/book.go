@@ -16,6 +16,7 @@ type Book struct {
 	Title         string      `json:"title"           ` // 标题
 	Description   string      `json:"description"     ` // 简介
 	Cover         string      `json:"cover"           ` // 封面
+	IsFinsh       int         `json:"is_finsh"        ` // 是否完结：1=完结,2=连载中
 	CreatedAt     *gtime.Time `json:"created_at"      ` //
 	UpdatedAt     *gtime.Time `json:"updated_at"      ` //
 	DeletedAt     *gtime.Time `json:"deleted_at"      ` //

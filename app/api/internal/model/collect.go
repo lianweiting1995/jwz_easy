@@ -33,4 +33,6 @@ type SaveBookSourceInput struct {
 	Data         []byte
 	BookId       uint
 	BookSourceId uint
+	AnalysisUrl  string
+	Source       int
 }
