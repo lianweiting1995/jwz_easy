@@ -3,15 +3,19 @@ package collect
 import (
 	"context"
 	"encoding/json"
+	"net/url"
+	"slices"
+	"strings"
+
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/os/gtime"
+
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/do"
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
-	"net/url"
-	"strings"
 )
 
 type sCollect struct {
@@ -61,7 +65,10 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 	respResources := bookresp.Data.Resources
 
 	domains := []string{}
-	domainRules := map[string]interface{}{}
+	domainRules := map[string]struct {
+		Name string
+		Rule map[string]interface{}
+	}{}
 	// 提取多个源站数据
 	for _, resourceVal := range respResources {
 		urlParse, err := url.Parse(resourceVal.ChapterPageUrl)
@@ -70,15 +77,20 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 		}
 		domain := urlParse.Hostname()
 		domains = append(domains, domain)
-		domainRules[domain] = map[string]interface{}{
-			"chapter_page":      resourceVal.ChapterPage,
-			"chapter_page_beat": resourceVal.ChapterPageBeat,
-			"chapter_url":       resourceVal.ChapterUrl,
-			"chapter_name":      resourceVal.ChapterName,
-			"chapter_text":      resourceVal.ChapterText,
-			"chapter_vip":       resourceVal.ChapterVip,
-			"encoded":           resourceVal.Encoded,
-		}
+		domainRules[domain] = struct {
+			Name string
+			Rule map[string]interface{}
+		}{
+			Name: resourceVal.SourceDesc,
+			Rule: map[string]interface{}{
+				"chapter_page":      resourceVal.ChapterPage,
+				"chapter_page_beat": resourceVal.ChapterPageBeat,
+				"chapter_url":       resourceVal.ChapterUrl,
+				"chapter_name":      resourceVal.ChapterName,
+				"chapter_text":      resourceVal.ChapterText,
+				"chapter_vip":       resourceVal.ChapterVip,
+				"encoded":           resourceVal.Encoded,
+			}}
 	}
 
 	// 获取源站ID
@@ -119,12 +131,13 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 			if _, ok := collectWebMap[domain]; !ok {
 				insertDomain = append(insertDomain, do.CollectWeb{
 					Domain: domain,
-					//Rule:
+					Rule:   domainRules[domain].Rule,
+					Name:   domainRules[domain].Name,
 				})
 			}
 		}
 		if len(insertDomain) > 0 {
-			_, err = tx.Model("collect_web").Ctx(ctx).Data(insertDomain).Insert()
+			_, err = tx.Model("collect_web").Ctx(ctx).Data(insertDomain...).Insert()
 			if err != nil {
 				return err
 			}
@@ -232,7 +245,41 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 			if err != nil {
 				return err
 			}
-			//for
+			var bookSourceUrls []string
+			for _, bookSourceVal := range bookSources {
+				slices.Contains[[]string, string](bookSourceUrls, bookSourceVal.Url)
+			}
+			insertBookSource := []interface{}{}
+			// 排序
+			slices.Sort[[]string, string](bookSourceUrls)
+			for _, resource := range respResources {
+				// 当前源不存在的话
+				if _, ok := slices.BinarySearch[[]string, string](bookSourceUrls, resource.ChapterPageUrl); !ok {
+					u, err := url.Parse(resource.ChapterPageUrl)
+					if err != nil {
+						continue
+					}
+					var cwId uint = 0
+					if collectWebId, ok := collectWebMap[u.Hostname()]; ok {
+						cwId = collectWebId
+					}
+					if err != nil {
+						return err
+					}
+					insertBookSource = append(insertBookSource, do.BookSource{
+						BookId:          input.BookId,
+						CollectWebId:    cwId,
+						Url:             resource.ChapterPageUrl,
+						ChapterNumber:   resource.SourceChapterNum,
+						LastChapterName: resource.SourceLastChapter,
+						LastUpdateAt:    resource.SourceLastChapterUpdate,
+						LastCollectAt:   gtime.New(),
+					})
+				}
+			}
+			if len(insertBookSource) > 0 {
+				_, err = tx.Model("book_source").Ctx(ctx).Data(insertBookSource...).Insert()
+			}
 		}
 
 		return err

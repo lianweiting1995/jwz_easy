@@ -11,6 +11,7 @@ import (
 // CollectWeb is the golang structure for table collect_web.
 type CollectWeb struct {
 	Id        uint        `json:"id"         ` //
+	Name      string      `json:"name"       ` // 站址名称
 	Domain    string      `json:"domain"     ` // 域名
 	Rule      string      `json:"rule"       ` // 采集规则
 	CreatedAt *gtime.Time `json:"created_at" ` //

@@ -21,6 +21,7 @@ type CollectWebDao struct {
 // CollectWebColumns defines and stores column names for table collect_web.
 type CollectWebColumns struct {
 	Id        string //
+	Name      string // 站址名称
 	Domain    string // 域名
 	Rule      string // 采集规则
 	CreatedAt string //
@@ -31,6 +32,7 @@ type CollectWebColumns struct {
 // collectWebColumns holds the columns for table collect_web.
 var collectWebColumns = CollectWebColumns{
 	Id:        "id",
+	Name:      "name",
 	Domain:    "domain",
 	Rule:      "rule",
 	CreatedAt: "created_at",

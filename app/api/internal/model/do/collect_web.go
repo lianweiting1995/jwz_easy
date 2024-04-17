@@ -13,6 +13,7 @@ import (
 type CollectWeb struct {
 	g.Meta    `orm:"table:collect_web, do:true"`
 	Id        interface{} //
+	Name      interface{} // 站址名称
 	Domain    interface{} // 域名
 	Rule      interface{} // 采集规则
 	CreatedAt *gtime.Time //
