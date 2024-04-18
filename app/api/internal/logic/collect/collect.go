@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/frame/g"
@@ -94,10 +95,11 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 	}
 
 	// 获取源站ID
-	collectWebRecord, err := dao.CollectWeb.Ctx(ctx).WhereIn("domain", domains).Fields("id").One()
+	collectWebRecord, err := dao.CollectWeb.Ctx(ctx).WhereIn("domain", domains).Fields("id", "domain").All()
 	var collectWebs []entity.CollectWeb
-	if err == nil {
-		err = collectWebRecord.Struct(&collectWebs)
+
+	if err == nil && !collectWebRecord.IsEmpty() {
+		err = collectWebRecord.Structs(&collectWebs)
 	}
 	if err != nil {
 		return err
@@ -112,7 +114,7 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 	// 获取书籍日志
 	var bookLog entity.BookLog
 	logRecord, err := dao.BookLog.Ctx(ctx).Where("book_id = ?", input.BookId).One()
-	if err == nil {
+	if err == nil && !logRecord.IsEmpty() {
 		err = logRecord.Struct(&bookLog)
 	}
 	if err != nil {
@@ -120,13 +122,16 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 	}
 
 	// 书籍的标签
-	keywords := strings.Split(respBookInfo.BookKeywords, " ")
+	keywords := []string{}
+	if respBookInfo.BookKeywords != "" {
+		keywords = strings.Split(respBookInfo.BookKeywords, ",")
+	}
 
 	err = g.DB().Transaction(ctx, func(ctx context.Context, tx gdb.TX) error {
 		var err error
 
 		// 判断加入源站
-		insertDomain := []interface{}{}
+		var insertDomain []do.CollectWeb
 		for _, domain := range domains {
 			if _, ok := collectWebMap[domain]; !ok {
 				insertDomain = append(insertDomain, do.CollectWeb{
@@ -137,12 +142,12 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 			}
 		}
 		if len(insertDomain) > 0 {
-			_, err = tx.Model("collect_web").Ctx(ctx).Data(insertDomain...).Insert()
+			_, err = tx.Model("collect_web").Ctx(ctx).Data(insertDomain).Insert()
 			if err != nil {
 				return err
 			}
 			collectWebRecords, err := tx.Model("collect_web").Ctx(ctx).WhereIn("domain", domains).Fields("id", "domain").All()
-			if err == nil {
+			if err == nil && !collectWebRecords.IsEmpty() {
 				err = collectWebRecords.Structs(&collectWebs)
 			}
 			if err != nil {
@@ -174,9 +179,9 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 
 		// 新增标签
 		if len(keywords) > 0 {
-			tagsDo := []entity.BookTag{}
+			tagsDo := []do.BookTag{}
 			for _, tag := range keywords {
-				tagsDo = append(tagsDo, entity.BookTag{
+				tagsDo = append(tagsDo, do.BookTag{
 					Name: tag,
 				})
 			}
@@ -215,7 +220,7 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 			}
 
 			// 添加标签关联
-			var insertTagRelation []do.BookTagRelation
+			var insertTagRelation []interface{}
 			for _, keyword := range keywords {
 				if tagId, ok := tagsMap[keyword]; ok {
 					// 判断是否已经存在关联
@@ -247,9 +252,9 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 			}
 			var bookSourceUrls []string
 			for _, bookSourceVal := range bookSources {
-				slices.Contains[[]string, string](bookSourceUrls, bookSourceVal.Url)
+				bookSourceUrls = append(bookSourceUrls, bookSourceVal.Url)
 			}
-			insertBookSource := []interface{}{}
+			var insertBookSource []interface{}
 			// 排序
 			slices.Sort[[]string, string](bookSourceUrls)
 			for _, resource := range respResources {
@@ -272,13 +277,12 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 						Url:             resource.ChapterPageUrl,
 						ChapterNumber:   resource.SourceChapterNum,
 						LastChapterName: resource.SourceLastChapter,
-						LastUpdateAt:    resource.SourceLastChapterUpdate,
-						LastCollectAt:   gtime.New(),
+						LastCollectAt:   gtime.New(time.Now()),
 					})
 				}
 			}
 			if len(insertBookSource) > 0 {
-				_, err = tx.Model("book_source").Ctx(ctx).Data(insertBookSource...).Insert()
+				_, err = tx.Model("book_source").Ctx(ctx).Data(insertBookSource).Insert()
 			}
 		}
 

@@ -18,7 +18,7 @@ type BookSource struct {
 	Url             interface{} // 跳转链接
 	ChapterNumber   interface{} // 章节数
 	LastChapterName interface{} // 最后的章节名称
-	LastUpdateAt    interface{} // 最后的更新时间
+	LastUpdateAt    *gtime.Time // 最后的更新时间
 	LastCollectAt   *gtime.Time // 最后的采集时间
 	CreatedAt       *gtime.Time //
 	UpdatedAt       *gtime.Time //

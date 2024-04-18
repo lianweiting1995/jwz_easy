@@ -29,7 +29,8 @@ func (c CollectBookSourceJob) Handle(ctx context.Context, task *asynq.Task) erro
 		return err
 	}
 	err = service.Collect().SaveBookSource(ctx, model.SaveBookSourceInput{
-		Data: resp.Data,
+		Data:   resp.Data,
+		BookId: payload.BookId,
 	})
 
 	return err

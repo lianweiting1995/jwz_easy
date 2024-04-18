@@ -26,7 +26,7 @@ type BookColumns struct {
 	Title         string // 标题
 	Description   string // 简介
 	Cover         string // 封面
-	IsFinsh       string // 是否完结：1=完结,2=连载中
+	IsFinsh       string // 是否完结：1=完结,2=连载中,3=已断更
 	CreatedAt     string //
 	UpdatedAt     string //
 	DeletedAt     string //

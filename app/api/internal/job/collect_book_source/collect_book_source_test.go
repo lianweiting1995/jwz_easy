@@ -13,8 +13,8 @@ import (
 func TestCollectBookSourceJob_Handle(t *testing.T) {
 	job := collect_book_source.NewICollectBookSourceJob()
 	payload := collect_book_source.CollectBookSourcePayload{
-		CollectSourceId: 3714,
-		BookId:          1,
+		CollectSourceId: 70004,
+		BookId:          70,
 	}
 	taskData, _ := json.Marshal(payload)
 	taskParams := asynq.NewTask(collect_book_source.CollectBookSourceName, taskData)
