@@ -76,6 +76,11 @@ type BookData struct {
 	Resources []BookResource `json:"resources"`
 }
 
+type BookRespTmp struct {
+	Msg  string `json:"msg"`
+	Code int    `json:"code"`
+}
+
 type BookResp struct {
 	Msg  string   `json:"msg"`
 	Code int      `json:"code"`

@@ -19,6 +19,8 @@ type Book struct {
 	Description   interface{} // 简介
 	Cover         interface{} // 封面
 	IsFinsh       interface{} // 是否完结：1=完结,2=连载中,3=已断更
+	AddAt         *gtime.Time // 加入时间
+	LastUpdateAt  *gtime.Time // 书籍的最近更新时间
 	CreatedAt     *gtime.Time //
 	UpdatedAt     *gtime.Time //
 	DeletedAt     *gtime.Time //

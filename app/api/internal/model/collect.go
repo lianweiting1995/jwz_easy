@@ -26,12 +26,12 @@ type GetBookSourceInput struct {
 }
 
 type GetBookSourceOutput struct {
-	Data []byte
+	Status int
+	Data   []byte
 }
 
 type SaveBookSourceInput struct {
 	Data         []byte
-	BookId       uint
 	BookSourceId uint
 	AnalysisUrl  string
 	Source       int

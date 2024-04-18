@@ -14,6 +14,7 @@ type CollectWeb struct {
 	Name      string      `json:"name"       ` // 站址名称
 	Domain    string      `json:"domain"     ` // 域名
 	Rule      string      `json:"rule"       ` // 采集规则
+	Status    int         `json:"status"     ` // 站点状态：1=正常使用,2=已停用,
 	CreatedAt *gtime.Time `json:"created_at" ` //
 	UpdatedAt *gtime.Time `json:"updated_at" ` //
 	DeletedAt *gtime.Time `json:"deleted_at" ` //

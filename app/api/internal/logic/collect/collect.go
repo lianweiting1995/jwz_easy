@@ -3,6 +3,10 @@ package collect
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	book2 "jwz_easy/app/api/internal/const/book"
+	"jwz_easy/app/api/internal/const/book_log"
+	err2 "jwz_easy/app/api/internal/err"
 	"net/url"
 	"slices"
 	"strings"
@@ -44,21 +48,30 @@ func (s *sCollect) GetBookSource(ctx context.Context, input model.GetBookSourceI
 	if err != nil {
 		return nil, err
 	}
-	resp, _, err := requestData(ctx, "POST", collectSourceUrl, paramsData)
+	resp, code, err := requestData(ctx, "POST", collectSourceUrl, paramsData)
 	if err != nil {
 		return nil, err
 	}
 
 	return &model.GetBookSourceOutput{
-		Data: resp,
+		Status: code,
+		Data:   resp,
 	}, nil
 }
 
 // SaveBookSource 保存书籍源数据
 func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourceInput) error {
 	data := input.Data
+	var bookrespTmp BookRespTmp
+	err := json.Unmarshal(data, &bookrespTmp)
+	if err != nil {
+		return err
+	}
+	if bookrespTmp.Code == -1 {
+		return err2.CollectNotExistsErr
+	}
 	var bookresp *BookResp
-	err := json.Unmarshal(data, &bookresp)
+	err = json.Unmarshal(data, &bookresp)
 	if err != nil {
 		return err
 	}
@@ -94,6 +107,44 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 			}}
 	}
 
+	// 获取分类信息
+	var category entity.Category
+	categoryRecord, err := dao.Category.Ctx(ctx).Where("source_id", respBookInfo.BookCID).One()
+	if err == nil {
+		if categoryRecord.IsEmpty() {
+			return errors.New("category is empty")
+		}
+		err = categoryRecord.Struct(&category)
+	}
+	if err != nil {
+		return err
+	}
+
+	// 获取作者信息
+	var author entity.Author
+	authorRecord, err := dao.Author.Ctx(ctx).Where("name", respBookInfo.BookAuthor).One()
+	if err == nil && !authorRecord.IsEmpty() {
+		err = authorRecord.Struct(&author)
+	}
+	if err != nil {
+		return err
+	}
+
+	// 获取书籍信息
+	var book entity.Book
+	if author.Id != 0 {
+		bookRecord, err := dao.Book.Ctx(ctx).
+			Where("title", respBookInfo.BookName).
+			Where("author_id", author.Id).
+			One()
+		if err == nil && !bookRecord.IsEmpty() {
+			err = bookRecord.Struct(&book)
+		}
+		if err != nil {
+			return err
+		}
+	}
+
 	// 获取源站ID
 	collectWebRecord, err := dao.CollectWeb.Ctx(ctx).WhereIn("domain", domains).Fields("id", "domain").All()
 	var collectWebs []entity.CollectWeb
@@ -113,22 +164,107 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 
 	// 获取书籍日志
 	var bookLog entity.BookLog
-	logRecord, err := dao.BookLog.Ctx(ctx).Where("book_id = ?", input.BookId).One()
-	if err == nil && !logRecord.IsEmpty() {
-		err = logRecord.Struct(&bookLog)
-	}
-	if err != nil {
-		return err
+	if book.Id != 0 {
+		logRecord, err := dao.BookLog.Ctx(ctx).Where("book_id = ?", book.Id).
+			Where("source = ?", book_log.SourceForeign).
+			Where("analysis_url = ?", collectSourceUrl).
+			One()
+		if err == nil && !logRecord.IsEmpty() {
+			err = logRecord.Struct(&bookLog)
+		}
+		if err != nil {
+			return err
+		}
 	}
 
 	// 书籍的标签
 	keywords := []string{}
 	if respBookInfo.BookKeywords != "" {
-		keywords = strings.Split(respBookInfo.BookKeywords, ",")
+		if strings.Index(respBookInfo.BookKeywords, ",") != -1 {
+			keywords = strings.Split(respBookInfo.BookKeywords, ",")
+		} else {
+			keywords = strings.Split(respBookInfo.BookKeywords, " ")
+		}
+	}
+
+	// 获取书籍的状态
+	var bookIsFinish int
+	if respBookInfo.BookFinish == 1 {
+		bookIsFinish = book2.FinishEnd
+	} else {
+		if book.Id == 0 {
+			bookIsFinish = book2.FinishLoading
+		} else {
+			bookIsFinish = book.IsFinsh
+		}
+		if respBookInfo.BookFinish == 0 && bookIsFinish != book2.FinishEnd { // 判断是否断更
+			for _, resource := range respResources {
+				monthIndex := strings.Index(resource.SourceLastChapterUpdate, "月")
+				yearIndex := strings.Index(resource.SourceLastChapterUpdate, "年")
+				if monthIndex != -1 || yearIndex != -1 {
+					bookIsFinish = book2.FinishBreakUpdate
+				}
+			}
+		}
 	}
 
 	err = g.DB().Transaction(ctx, func(ctx context.Context, tx gdb.TX) error {
 		var err error
+
+		// 保存作者
+		if author.Id == 0 {
+			authorResult, err := tx.Model("author").Ctx(ctx).Data(do.Author{
+				Name: respBookInfo.BookAuthor,
+			}).Insert()
+			var authorId int64
+			if err == nil {
+				authorId, err = authorResult.LastInsertId()
+				author.Id = uint(authorId)
+			}
+			if err != nil {
+				return err
+			}
+		}
+
+		// 保存书籍
+		if book.Id == 0 {
+			var err error
+			bookResult, err := tx.Model("book").Ctx(ctx).Data(do.Book{
+				AuthorId:      author.Id,
+				CollectBookId: input.BookSourceId,
+				Title:         respBookInfo.BookName,
+				Description:   respBookInfo.BookIntro,
+				Cover:         respBookInfo.BookPic,
+				IsFinsh:       bookIsFinish,
+				AddAt:         gtime.New(respBookInfo.BookAddTime),
+				LastUpdateAt:  gtime.New(respBookInfo.BookUptime),
+			}).Insert()
+			if err == nil {
+				bookId, err := bookResult.LastInsertId()
+				if err == nil {
+					book.Id = uint(bookId)
+					book.IsFinsh = bookIsFinish
+				}
+			}
+			// 添加分类关联
+			if err == nil {
+				_, err = tx.Model("book_category_relation").Ctx(ctx).Data(do.BookCategoryRelation{
+					BookId:     book.Id,
+					CategoryId: category.Id,
+				}).Insert()
+			}
+			if err != nil {
+				return err
+			}
+		} else {
+			_, err = tx.Model("book").Ctx(ctx).Where("id", book.Id).Update(do.Book{
+				LastUpdateAt: gtime.New(respBookInfo.BookUptime),
+				IsFinsh:      bookIsFinish,
+			})
+			if err != nil {
+				return err
+			}
+		}
 
 		// 判断加入源站
 		var insertDomain []do.CollectWeb
@@ -167,10 +303,10 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 			})
 		} else {
 			_, err = tx.Model("book_log").Ctx(ctx).Save(do.BookLog{
-				BookId:      input.BookId,
+				BookId:      book.Id,
 				Pv:          respBookInfo.BookAllVisit,
-				Source:      input.Source,
-				AnalysisUrl: input.AnalysisUrl,
+				Source:      book_log.SourceForeign,
+				AnalysisUrl: collectSourceUrl,
 			})
 		}
 		if err != nil {
@@ -206,7 +342,7 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 			}
 
 			var tagsRelations []entity.BookTagRelation
-			bookTagRelationRecord, err := dao.BookTagRelation.Ctx(ctx).Where("book_id = ?", input.BookId).WhereIn("tag_id", tagIds).All()
+			bookTagRelationRecord, err := dao.BookTagRelation.Ctx(ctx).Where("book_id = ?", book.Id).WhereIn("tag_id", tagIds).All()
 			if err != nil {
 				return err
 			}
@@ -226,7 +362,7 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 					// 判断是否已经存在关联
 					if _, ok := tagRelationMap[tagId]; !ok {
 						insertTagRelation = append(insertTagRelation, do.BookTagRelation{
-							BookId: input.BookId,
+							BookId: book.Id,
 							TagId:  tagId,
 						})
 					}
@@ -242,7 +378,7 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 
 		// 判断书籍源是否存在
 		bookSourceRecords, err := tx.Model("book_source").Ctx(ctx).
-			Where("book_id = ?", input.BookId).
+			Where("book_id = ?", book.Id).
 			WhereIn("collect_web_id", webSourceIds).All()
 		if err == nil {
 			var bookSources []entity.BookSource
@@ -272,7 +408,7 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 						return err
 					}
 					insertBookSource = append(insertBookSource, do.BookSource{
-						BookId:          input.BookId,
+						BookId:          book.Id,
 						CollectWebId:    cwId,
 						Url:             resource.ChapterPageUrl,
 						ChapterNumber:   resource.SourceChapterNum,

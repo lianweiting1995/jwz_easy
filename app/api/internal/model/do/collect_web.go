@@ -16,6 +16,7 @@ type CollectWeb struct {
 	Name      interface{} // 站址名称
 	Domain    interface{} // 域名
 	Rule      interface{} // 采集规则
+	Status    interface{} // 站点状态：1=正常使用,2=已停用,
 	CreatedAt *gtime.Time //
 	UpdatedAt *gtime.Time //
 	DeletedAt *gtime.Time //

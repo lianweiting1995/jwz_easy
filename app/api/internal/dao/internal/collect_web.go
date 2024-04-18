@@ -24,6 +24,7 @@ type CollectWebColumns struct {
 	Name      string // 站址名称
 	Domain    string // 域名
 	Rule      string // 采集规则
+	Status    string // 站点状态：1=正常使用,2=已停用,
 	CreatedAt string //
 	UpdatedAt string //
 	DeletedAt string //
@@ -35,6 +36,7 @@ var collectWebColumns = CollectWebColumns{
 	Name:      "name",
 	Domain:    "domain",
 	Rule:      "rule",
+	Status:    "status",
 	CreatedAt: "created_at",
 	UpdatedAt: "updated_at",
 	DeletedAt: "deleted_at",
