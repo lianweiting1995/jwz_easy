@@ -5,87 +5,77 @@ import (
 	"fmt"
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/cron"
-	"jwz_easy/app/api/internal/job/collect_category_book"
+	"jwz_easy/app/api/internal/job/collect_book_source"
 	"strconv"
 	"time"
 
 	"github.com/gogf/gf/v2/frame/g"
-
-	"jwz_easy/app/api/internal/dao"
-	"jwz_easy/app/api/internal/model/entity"
 )
 
 type CollectBookCron struct {
 }
 
+const maxId = 1536007
+
 func (c CollectBookCron) Handle(ctx context.Context) {
-	result, err := dao.Category.Ctx(ctx).Where("pid > 0").All()
+	key := fmt.Sprintf("collect_book")
+	v, err := g.Redis().HGetAll(ctx, key)
 	if err != nil {
 		g.Log().Error(ctx, err)
 		return
 	}
-
-	var cates []entity.Category
-	err = result.Structs(&cates)
-
-	if err != nil {
-		g.Log().Error(ctx, err)
+	// 起始爬取点
+	id := 2681
+	if v.Val() != nil {
+		data := v.Map()
+		// 获取下一次采集时间
+		if now, ok := data["time"]; ok {
+			if t, ok := now.(string); ok {
+				ts, err := strconv.Atoi(t)
+				if err != nil {
+					g.Log().Error(ctx, err)
+					return
+				}
+				if int64(ts) > time.Now().Unix() {
+					tt := time.Unix(int64(ts), 0)
+					g.Log().Infof(ctx, "【collect book cron 】 wait exec, next exec is %s", tt.Format(time.DateTime))
+					return
+				}
+			}
+		}
+		if vId, ok := data["id"]; ok {
+			if idS, ok := vId.(string); ok {
+				vIdInt, err := strconv.Atoi(idS)
+				if err != nil {
+					g.Log().Error(ctx, err)
+					return
+				}
+				id = vIdInt
+			}
+		}
+	}
+	if id >= maxId {
+		g.Log().Warning(ctx, "collect id is max")
 		return
 	}
-
-	for _, cateVal := range cates {
-		key := fmt.Sprintf("collect_category_book:%d", cateVal.SourceId)
-		v, err := g.Redis().HGetAll(ctx, key)
-		if err != nil {
-			g.Log().Error(ctx, err)
-			continue
-		}
-		page := 1
-		if v.Val() != nil {
-			data := v.Map()
-			// 获取下一次采集时间
-			if now, ok := data["time"]; ok {
-				if t, ok := now.(string); ok {
-					ts, err := strconv.Atoi(t)
-					if err != nil {
-						g.Log().Error(ctx, err)
-						continue
-					}
-					if int64(ts) > time.Now().Unix() {
-						continue
-					}
-				}
-			}
-			if p, ok := data["page"]; ok {
-				if pi, ok := p.(string); ok {
-					p, err := strconv.Atoi(pi)
-					if err != nil {
-						g.Log().Error(ctx, err)
-						continue
-					}
-					page = p
-				}
-			}
-		}
-
-		// 添加下一次投递采集的时间
-		_, err = g.Redis().HSet(ctx, key, map[string]interface{}{
-			"time": time.Now().Add(10 * time.Minute).Unix(),
-			"page": page,
-		})
-		if err != nil {
-			g.Log().Error(ctx, err)
-			continue
-		}
+	limit := 500
+	for i := id; i < id+limit; i++ {
 		q := queue.NewQueue()
-		err = q.SendJob(ctx, collect_category_book.CollectCategoryBookName, collect_category_book.CollectCategoryBookPayload{
-			CategorySourceId: int(cateVal.SourceId),
-			Page:             page,
+		err = q.SendJob(ctx, collect_book_source.CollectBookSourceName, collect_book_source.CollectBookSourcePayload{
+			CollectSourceId: uint(i),
 		})
 		if err != nil {
 			g.Log().Error(ctx, err)
 			return
 		}
+	}
+	// 添加下一次投递采集的时间
+	_, err = g.Redis().HSet(ctx, key, map[string]interface{}{
+		"time": time.Now().Add(2 * time.Minute).Unix(),
+		"page": id + limit,
+	})
+	if err != nil {
+		g.Log().Error(ctx, err)
 	}
 }
 

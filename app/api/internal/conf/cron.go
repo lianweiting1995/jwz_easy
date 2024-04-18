@@ -2,6 +2,8 @@ package conf
 
 import (
 	"jwz_easy/app/api/internal/cron"
+	"jwz_easy/app/api/internal/cron/collect_book"
+	"jwz_easy/app/api/internal/cron/collect_category"
 )
 
 type CronParams struct {
@@ -11,14 +13,14 @@ type CronParams struct {
 
 var (
 	Crons = []CronParams{
-		// {
-		// 	RunTime: "*/5 * * * * *",
-		// 	Cron:    NewICollectBookCron(),
-		// },
-		// {
-		// 	RunTime: "*/5 * * * * *",
-		// 	Cron:    NewICollectCategoryCron(),
-		// },
+		{
+			RunTime: "*/3 * * * * *",
+			Cron:    collect_book.NewICollectBookCron(),
+		},
+		{
+			RunTime: "*/20 * * * * *",
+			Cron:    collect_category.NewICollectCategoryCron(),
+		},
 		//{
 		//	RunTime: "*/10 * * * * *",
 		//	Cron:    demo.NewIDemoCron(),
