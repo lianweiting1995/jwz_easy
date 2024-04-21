@@ -1,7 +1,6 @@
 package book
 
 import (
-	"github.com/go-ego/gse"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/model"
@@ -44,11 +43,11 @@ func (s *sBook) List(ctx context.Context, input model.BookListInput) (model.Book
 }
 
 func splitWord() {
-	seg := gse.Segmenter{}
-	newGse, _ := gse.New("zh,testdata/test_dict3.txt", "alpha")
-	seg.LoadDict()
-
-	segNew, _ = gse.New("zh,testdata/test_dict3.txt", "alpha")
+	//seg := gse.Segmenter{}
+	//newGse, _ := gse.New("zh,testdata/test_dict3.txt", "alpha")
+	//seg.LoadDict()
+	//
+	//segNew, _ = gse.New("zh,testdata/test_dict3.txt", "alpha")
 }
 
 func (s *sBook) Delete(ctx context.Context, input model.BookDelInput) error {

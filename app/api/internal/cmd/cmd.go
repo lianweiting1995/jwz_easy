@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"context"
+	"github.com/sea-team/gofound/core"
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/conf"
 	"jwz_easy/app/api/internal/route"
@@ -35,6 +36,11 @@ var (
 
 			// 定时任务
 			go cronRun(ctx)
+
+			// 开启检索
+			go func() {
+				core.Initialize()
+			}()
 
 			s.Run()
 			return nil
