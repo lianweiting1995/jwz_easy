@@ -2,7 +2,9 @@ package cmd
 
 import (
 	"context"
-	"github.com/sea-team/gofound/core"
+	"fmt"
+	"github.com/sea-team/gofound/global"
+	"jwz_easy/app/api/internal/composer/gofund"
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/conf"
 	"jwz_easy/app/api/internal/route"
@@ -37,9 +39,12 @@ var (
 			// 定时任务
 			go cronRun(ctx)
 
-			// 开启检索
+			// 初始化检索
 			go func() {
-				core.Initialize()
+				err := initGoFund(ctx)
+				if err != nil {
+					panic(err)
+				}
 			}()
 
 			s.Run()
@@ -65,4 +70,38 @@ func cronRun(ctx context.Context) {
 
 	// Block listening the shutdown signal.
 	g.Listen()
+}
+
+func initGoFund(ctx context.Context) error {
+	g.Log().Info(ctx, "init go fund composer")
+
+	cfg, err := g.Cfg().Get(ctx, "gofund")
+
+	var goFundCfg global.Config
+	if err == nil {
+		err = cfg.Scan(&goFundCfg)
+	}
+	if err != nil {
+		return err
+	}
+
+	goFund := gofund.NewGoFund()
+	goFund.Init(ctx, goFundCfg)
+
+	var dbs []string
+	cfg2, err := g.Cfg().Get(ctx, "gofund.db")
+	if err == nil {
+		err = cfg2.Scan(&dbs)
+	}
+	if err != nil {
+		panic(err)
+	}
+	for _, dbVal := range dbs {
+		fmt.Println(dbVal)
+		if result := goFund.DBHas(ctx, dbVal); !result {
+			goFund.DBCreate(ctx, dbVal)
+		}
+	}
+
+	return nil
 }

@@ -2,5 +2,5 @@ package config
 
 import _ "embed"
 
-//go:embed gofund.yaml
-var GofundConfig []byte
+//go:embed config.yaml
+var Config []byte
