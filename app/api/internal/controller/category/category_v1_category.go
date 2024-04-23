@@ -15,7 +15,7 @@ import (
 func (c *ControllerV1) Category(ctx context.Context, req *v1.CategoryReq) (res *v1.CategoryRes, err error) {
 	result, err := service.Category().List(ctx, model.CategoryListInput{})
 	if err != nil {
-		return nil, gerror.NewCode(gcode.CodeInternalError, err.Error())
+		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
 	}
 	var pItems []v1.Item
 	for _, val := range result {
