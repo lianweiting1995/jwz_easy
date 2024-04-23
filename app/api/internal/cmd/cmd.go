@@ -2,11 +2,11 @@ package cmd
 
 import (
 	"context"
-	"fmt"
 	"github.com/sea-team/gofound/global"
 	"jwz_easy/app/api/internal/composer/gofund"
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/conf"
+	global2 "jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/route"
 	"os"
 
@@ -97,11 +97,12 @@ func initGoFund(ctx context.Context) error {
 		panic(err)
 	}
 	for _, dbVal := range dbs {
-		fmt.Println(dbVal)
 		if result := goFund.DBHas(ctx, dbVal); !result {
 			goFund.DBCreate(ctx, dbVal)
 		}
 	}
+
+	global2.ComposerGoFund = goFund
 
 	return nil
 }

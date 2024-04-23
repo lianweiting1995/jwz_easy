@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"context"
 	"crypto/tls"
+	"github.com/gogf/gf/v2/frame/g"
 	"io"
 	"net/http"
+	"net/url"
 	"time"
 
 	"jwz_easy/app/api/internal/composer/storage"
@@ -28,7 +30,7 @@ type sSource struct {
 func (s *sSource) Download(ctx context.Context, input model.DownloadInput) error {
 	local := storage.NewILocal()
 
-	resp, _, err := requestData(ctx, "GET", input.SourcePath, nil)
+	resp, _, err := requestData(ctx, "GET", input.SourcePath, input.IsProxy, nil)
 	if err != nil {
 		return err
 	}
@@ -40,29 +42,33 @@ func (s *sSource) Download(ctx context.Context, input model.DownloadInput) error
 // method 请求参数，POST 或者 GET
 // requestUrl 采集链接 \n
 // body 请求提
-func requestData(ctx context.Context, method string, requestUrl string, body []byte) ([]byte, int, error) {
+func requestData(ctx context.Context, method string, requestUrl string, isProxy bool, body []byte) ([]byte, int, error) {
 	var err error
 	transports := &http.Transport{
 		Proxy: nil,
 		// 跳过 https 验证
 		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
 	}
-	// cfg, err := g.Cfg().Get(ctx, "proxy.url")
-	// if err != nil {
-	// 	return nil, 0, err
-	// }
-	// proxyUrl := cfg.String()
-	// if proxyUrl != "" {
-	// 	urlProxy, err := url.Parse(proxyUrl)
-	// 	if err != nil {
-	// 		return nil, 0, err
-	// 	}
-	// 	transports.Proxy = http.ProxyURL(urlProxy)
-	// }
+
+	// 是否开启代理
+	if isProxy {
+		cfg, err := g.Cfg().Get(ctx, "proxy.url")
+		if err != nil {
+			return nil, 0, err
+		}
+		proxyUrl := cfg.String()
+		if proxyUrl != "" {
+			urlProxy, err := url.Parse(proxyUrl)
+			if err != nil {
+				return nil, 0, err
+			}
+			transports.Proxy = http.ProxyURL(urlProxy)
+		}
+	}
 
 	client := http.Client{
 		Transport: transports,
-		Timeout:   time.Second,
+		Timeout:   3 * time.Second,
 	}
 
 	var request *http.Request

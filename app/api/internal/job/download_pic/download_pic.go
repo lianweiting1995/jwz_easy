@@ -3,10 +3,9 @@ package download_pic
 import (
 	"context"
 	"encoding/json"
-
 	"github.com/hibiken/asynq"
-
 	"jwz_easy/app/api/internal/job"
+	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
 )
 
@@ -21,9 +20,11 @@ func (d DownloadPicJob) Handle(ctx context.Context, task *asynq.Task) error {
 	if err != nil {
 		return err
 	}
-	return service.Source().DownloadCover(ctx)
-
-	return nil
+	return service.Source().Download(ctx, model.DownloadInput{
+		SourcePath: payload.SourcePic,
+		SavePath:   payload.SavePic,
+		IsProxy:    false,
+	})
 }
 
 type DownloadPicPayload struct {

@@ -6,18 +6,26 @@ import (
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/hibiken/asynq"
+	"github.com/sea-team/gofound/global"
+	"jwz_easy/app/api/internal/composer/gofund"
+	global2 "jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/job/collect_book_source"
 	_ "jwz_easy/app/api/internal/logic"
 	"sync"
 	"testing"
+	"time"
 )
 
 func TestCollectBookSourceJob_Handle(t *testing.T) {
+	err := initGoFund(context.TODO())
+	if err != nil {
+		panic(err)
+	}
 	job := collect_book_source.NewICollectBookSourceJob()
 	// 起始采集点 2681
 	ch := make(chan int, 20)
 	wg := sync.WaitGroup{}
-	for i := 3681; i < 4681; i++ {
+	for i := 5681; i < 7681; i++ {
 		ch <- 1
 		wg.Add(1)
 		go func() {
@@ -40,4 +48,45 @@ func TestCollectBookSourceJob_Handle(t *testing.T) {
 	}
 	wg.Wait()
 
+	g.Log().Info(context.TODO(), "等待数据录入 goFund")
+	time.Sleep(10 * time.Second)
+	g.Log().Info(context.TODO(), "结束")
+}
+
+func initGoFund(ctx context.Context) error {
+	g.Log().Info(ctx, "init go fund composer")
+
+	cfg, err := g.Cfg().Get(ctx, "gofund")
+
+	var goFundCfg global.Config
+	if err == nil {
+		err = cfg.Scan(&goFundCfg)
+	}
+	if err != nil {
+		return err
+	}
+
+	goFund := gofund.NewGoFund()
+	goFund.Init(ctx, goFundCfg)
+
+	var dbs []string
+	cfg2, err := g.Cfg().Get(ctx, "gofund.db")
+	if err == nil {
+		err = cfg2.Scan(&dbs)
+	}
+	if err != nil {
+		panic(err)
+	}
+	for _, dbVal := range dbs {
+		if result := goFund.DBHas(ctx, dbVal); !result {
+			goFund.DBCreate(ctx, dbVal)
+		}
+	}
+
+	global2.ComposerGoFund = goFund
+
+	g.Log().Info(ctx, "稍等片刻，初始化 goFund")
+	time.Sleep(2 * time.Second)
+
+	return nil
 }

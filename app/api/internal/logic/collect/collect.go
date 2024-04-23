@@ -4,24 +4,26 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"net/url"
-	"slices"
-	"strings"
-	"time"
-
-	book2 "jwz_easy/app/api/internal/const/book"
-	"jwz_easy/app/api/internal/const/book_log"
-	err2 "jwz_easy/app/api/internal/err"
-
+	"fmt"
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gtime"
-
+	model2 "github.com/sea-team/gofound/searcher/model"
+	"jwz_easy/app/api/internal/composer/queue"
+	book2 "jwz_easy/app/api/internal/const/book"
+	"jwz_easy/app/api/internal/const/book_log"
 	"jwz_easy/app/api/internal/dao"
+	err2 "jwz_easy/app/api/internal/err"
+	"jwz_easy/app/api/internal/global"
+	"jwz_easy/app/api/internal/job/download_pic"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/do"
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
+	"net/url"
+	"slices"
+	"strings"
+	"time"
 )
 
 type sCollect struct {
@@ -68,6 +70,7 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 	if err != nil {
 		return err
 	}
+
 	if bookrespTmp.Code == -1 {
 		return err2.CollectNotExistsErr
 	}
@@ -106,6 +109,22 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 				"chapter_vip":       resourceVal.ChapterVip,
 				"encoded":           resourceVal.Encoded,
 			}}
+	}
+
+	// 获取图片存放路径
+	picCfgVar, err := g.Cfg().Get(ctx, "server.coverPath")
+	if err != nil {
+		return err
+	}
+	saveCoverPath := picCfgVar.String()
+	bookPicU, err := url.Parse(respBookInfo.BookPic)
+	if err != nil {
+		return err
+	}
+	path := bookPicU.EscapedPath()
+	saveCover := saveCoverPath + path
+	if index := strings.Index(saveCover, "noCover"); index != -1 {
+		saveCover = ""
 	}
 
 	// 获取分类信息
@@ -235,7 +254,7 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 				CollectBookId: input.BookSourceId,
 				Title:         respBookInfo.BookName,
 				Description:   respBookInfo.BookIntro,
-				Cover:         respBookInfo.BookPic,
+				Cover:         saveCover,
 				IsFinsh:       bookIsFinish,
 				AddAt:         gtime.New(respBookInfo.BookAddTime),
 				LastUpdateAt:  gtime.New(respBookInfo.BookUptime),
@@ -424,6 +443,29 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 		}
 
 		return err
+	})
+
+	// 投递书籍封面采集
+	if saveCover != "" && err == nil {
+		q := queue.NewQueue()
+		err = q.SendJob(ctx, download_pic.DownloadPicJobName, download_pic.DownloadPicPayload{
+			SourcePic: respBookInfo.BookPic,
+			SavePic:   saveCover,
+		})
+		if err != nil {
+			return err
+		}
+	}
+
+	// 添加到goFund检索中
+	err = global.ComposerGoFund.AddIndex(ctx, "book", &model2.IndexDoc{
+		Id:   uint32(book.Id),
+		Text: fmt.Sprintf("%s+%s+%s", respBookInfo.BookAuthor, respBookInfo.BookName, respBookInfo.BookIntro),
+		Document: map[string]interface{}{
+			"cover":     saveCover,
+			"tag":       keywords,
+			"author_id": author.Id,
+		},
 	})
 
 	return err

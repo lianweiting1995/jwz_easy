@@ -2,6 +2,7 @@ package gofund_test
 
 import (
 	"fmt"
+	"github.com/gogf/gf/v2/frame/g"
 	"github.com/sea-team/gofound/global"
 	"github.com/sea-team/gofound/searcher/model"
 	"golang.org/x/net/context"
@@ -11,17 +12,19 @@ import (
 	"time"
 )
 
-var cfg = global.Config{
-	Addr:        "127.0.0.1:11221",
-	Data:        "./data",
-	Dictionary:  "./data/dictionary.txt",
-	Gomaxprocs:  2,
-	EnableAdmin: false,
-	Shard:       2,
-	EnableGzip:  true,
-	Timeout:     600,
-	BufferNum:   1000,
-	Debug:       true,
+var cfg global.Config
+
+func init() {
+	c, err := g.Cfg().Get(context.TODO(), "gofund")
+
+	var goFundCfg global.Config
+	if err == nil {
+		err = c.Scan(&goFundCfg)
+	}
+	if err != nil {
+		panic(err)
+	}
+	cfg = goFundCfg
 }
 
 func TestGoFund_AddIndex(t *testing.T) {
@@ -63,15 +66,22 @@ func TestGoFund_Query(t *testing.T) {
 	ctx := context.TODO()
 	goFund := gofund.NewGoFund()
 	goFund.Init(ctx, cfg)
-	time.Sleep(time.Second * 5)
-	result, err := goFund.Query(ctx, "default", gofund.SearchInput{
+	fmt.Println("等待 3s goFund 初始化")
+	time.Sleep(time.Second * 3)
+	result, err := goFund.Query(ctx, "book", gofund.SearchInput{
 		Order: "desc",
-		Query: "猪",
+		Query: "六月观主",
 		Page:  1,
-		Limit: 20,
+		Limit: 3,
+		Highlight: &model.Highlight{
+			PreTag:  "<pre class='high_light'>",
+			PostTag: "</pre>",
+		},
 	})
 	if err != nil {
 		panic(err)
 	}
-	fmt.Printf("%+v", result)
+	for _, val := range result.Documents {
+		fmt.Printf("id: %+v \n Text: %+v \n Documents: %+v \n keys: %+v \n ----------------------------- \n", val.Id, val.Text, val.Document, val.Keys)
+	}
 }
