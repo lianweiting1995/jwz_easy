@@ -1,16 +1,18 @@
 package v1
 
 import (
-	"github.com/gogf/gf/v2/frame/g"
 	"time"
+
+	"github.com/gogf/gf/v2/frame/g"
 )
 
 type BookListReq struct {
 	g.Meta     `path:"/book" tags:"Book" method:"get" summary:"get book list"`
 	CategoryId int
+	TagId      int
 	Keyword    string
-	LastId     uint
-	Limit      uint
+	LastId     uint `p:"last_id" v:"required#input id"`
+	Limit      uint `v:"required|between:1,20#input limit|overwrite number"`
 }
 
 type BookListRes struct {
