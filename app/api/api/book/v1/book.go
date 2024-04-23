@@ -9,7 +9,8 @@ type BookListReq struct {
 	g.Meta     `path:"/book" tags:"Book" method:"get" summary:"get book list"`
 	CategoryId int
 	Keyword    string
-	Page       int
+	LastId     uint
+	Limit      uint
 }
 
 type BookListRes struct {
