@@ -28,16 +28,11 @@ var (
 			// 后台路由
 			route.AdminGroup(s)
 
-			go func() {
-				// 队列任务
-				q := queue.NewQueue()
-				if err = q.Init(ctx, conf.Jobs); err != nil {
-					panic(err)
-				}
-			}()
+			// 队列任务
+			go initQueueRun(ctx)
 
 			// 定时任务
-			go cronRun(ctx)
+			go initCronRun(ctx)
 
 			// 初始化检索
 			go func() {
@@ -53,8 +48,32 @@ var (
 	}
 )
 
-// cronRun 定时任务执行
-func cronRun(ctx context.Context) {
+// initQueueRun 初始化队列
+func initQueueRun(ctx context.Context) {
+	switchVal, err := g.Cfg().Get(ctx, "server.job_switch")
+	if err != nil {
+		panic(err)
+	}
+	if !switchVal.Bool() {
+		return
+	}
+	g.Log().Info(ctx, `queue start`)
+	// 队列任务
+	q := queue.NewQueue()
+	if err = q.Init(ctx, conf.Jobs); err != nil {
+		panic(err)
+	}
+}
+
+// initCronRun 定时任务执行
+func initCronRun(ctx context.Context) {
+	switchVal, err := g.Cfg().Get(ctx, "server.cron_switch")
+	if err != nil {
+		panic(err)
+	}
+	if !switchVal.Bool() {
+		return
+	}
 	g.Log().Info(ctx, `cron job start`)
 
 	for _, handleStruct := range conf.Crons {

@@ -12,7 +12,16 @@ type CategoryRes struct {
 }
 
 type Item struct {
-	Number int
+	Id       uint
+	Number   uint
+	Icon     string
+	Name     string
+	Children []ItemChild
+}
+
+type ItemChild struct {
+	Id     uint
+	Number uint
 	Icon   string
 	Name   string
 }

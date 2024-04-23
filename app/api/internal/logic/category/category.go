@@ -23,13 +23,45 @@ func New() service.ICategory {
 type sCategory struct {
 }
 
-func (s *sCategory) List(ctx context.Context, input model.CategoryListInput) ([]model.CategoryListOutput, error) {
+// List 获取分类列表
+func (s *sCategory) List(ctx context.Context, input model.CategoryListInput) (map[uint]model.CategoryListOutput, error) {
 	var categorys []entity.Category
-	err := dao.Category.Ctx(ctx).Scan(&categorys, do.Category{
-		Name: "3",
-	})
+	err := dao.Category.Ctx(ctx).Scan(&categorys)
 
-	return nil, err
+	outputs := map[uint]model.CategoryListOutput{}
+	for _, cVal := range categorys {
+		if cVal.Pid > 0 {
+			var parent model.CategoryListOutput
+			if val, ok := outputs[uint(cVal.Pid)]; ok {
+				parent = val
+			} else {
+				parent = model.CategoryListOutput{}
+			}
+			children := parent.Children
+			parent.Children = append(children, model.Category{
+				ID:     cVal.Id,
+				Name:   cVal.Name,
+				Icon:   cVal.Icon,
+				Number: cVal.Number,
+			})
+			outputs[uint(cVal.Pid)] = parent
+		} else {
+			var children []model.Category
+			if val, ok := outputs[cVal.Id]; ok {
+				children = val.Children
+			}
+			outputs[cVal.Id] = model.CategoryListOutput{
+				ID:       cVal.Id,
+				Name:     cVal.Name,
+				Icon:     cVal.Icon,
+				Number:   cVal.Number,
+				Children: children,
+			}
+
+		}
+	}
+
+	return outputs, err
 }
 
 func (s *sCategory) Save(ctx context.Context, input model.CategoryCreateInput) (*model.CategoryCreateOutput, error) {
