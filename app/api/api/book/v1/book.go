@@ -11,13 +11,15 @@ type BookListReq struct {
 	CategoryId int
 	TagId      int
 	Keyword    string
-	LastId     uint `p:"last_id" v:"required#input id"`
-	Limit      uint `v:"required|between:1,20#input limit|overwrite number"`
+	LastId     int `p:"last_id" v:"required#input id"`
+	PageSize   int `p:"page_size" v:"required|between:1,20#input limit|overwrite number"`
+	Page       int `v:"required|min:1#page is empty|invalid page"`
 }
 
 type BookListRes struct {
 	g.Meta `mime:"application/json"`
 	Items  []BookListDetail `p:"items"`
+	Total  int
 }
 
 type BookListDetail struct {

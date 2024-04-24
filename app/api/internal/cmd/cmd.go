@@ -91,6 +91,7 @@ func initCronRun(ctx context.Context) {
 	g.Listen()
 }
 
+// initGoFund 初始化任务
 func initGoFund(ctx context.Context) error {
 	g.Log().Info(ctx, "init go fund composer")
 

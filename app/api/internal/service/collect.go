@@ -16,10 +16,6 @@ type (
 		GetBookSource(ctx context.Context, input model.GetBookSourceInput) (*model.GetBookSourceOutput, error)
 		// SaveBookSource 保存书籍源数据
 		SaveBookSource(ctx context.Context, input model.SaveBookSourceInput) error
-		// GetBooksWithCategoryId 根据书籍ID获取书籍列表
-		GetBooksWithCategoryId(ctx context.Context, input model.GetBooksInput) (*model.GetBooksOutput, error)
-		// SaveBooks 保存书籍数据
-		SaveBooks(ctx context.Context, input model.SaveBooksInput) (*model.SaveBooksOutput, error)
 	}
 )
 

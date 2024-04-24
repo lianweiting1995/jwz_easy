@@ -14,8 +14,9 @@ type BookListInput struct {
 	CategoryId int
 	Keyword    string
 	TagId      int
-	Limit      int
+	PageSize   int
 	LastId     int
+	Page       int
 }
 
 type BookListOutput struct {
@@ -30,7 +31,13 @@ type Book struct {
 	Cover       string
 	Description string
 	LastUpdate  time.Time
+	Tags        []BookTag
 	Sources     []Source
+}
+
+type BookTag struct {
+	Id   uint
+	Name string
 }
 
 type Source struct {
