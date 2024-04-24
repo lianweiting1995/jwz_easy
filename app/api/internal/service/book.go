@@ -14,6 +14,7 @@ import (
 type (
 	IBook interface {
 		List(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error)
+		Detail(ctx context.Context, input model.BookDetailInput) (*model.Book, error)
 		Delete(ctx context.Context, input model.BookDelInput) error
 	}
 )

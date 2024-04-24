@@ -33,6 +33,12 @@ type Book struct {
 	LastUpdate  time.Time
 	Tags        []BookTag
 	Sources     []Source
+	Cates       []BookCate
+}
+
+type BookCate struct {
+	ID   uint
+	Name string
 }
 
 type BookTag struct {
@@ -77,4 +83,8 @@ type SourceRule struct {
 
 type BookDelInput struct {
 	Id int
+}
+
+type BookDetailInput struct {
+	ID int
 }

@@ -1,9 +1,11 @@
 package book
 
 import (
+	"encoding/json"
 	model2 "github.com/sea-team/gofound/searcher/model"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/composer/gofund"
+	err2 "jwz_easy/app/api/internal/err"
 	"jwz_easy/app/api/internal/global"
 	"strings"
 
@@ -168,6 +170,119 @@ func search(ctx context.Context, input model.BookListInput) (*model.BookListOutp
 	return &model.BookListOutput{
 		Count: count,
 		Books: books,
+	}, err
+}
+
+func (s *sBook) Detail(ctx context.Context, input model.BookDetailInput) (*model.Book, error) {
+	var (
+		book         entity.Book
+		author       entity.Author
+		tagRelation  []entity.BookTagRelation
+		tags         []entity.BookTag
+		cateRelation []entity.BookCategoryRelation
+		cates        []entity.Category
+		sources      []entity.BookSource
+		webs         []entity.CollectWeb
+	)
+
+	err := dao.Book.Ctx(ctx).Where("id = ?", input.ID).Scan(&book)
+	if err != nil {
+		return nil, err
+	}
+	if book.Id == 0 {
+		return nil, err2.RecordNotExistsErr
+	}
+
+	// 获取作者
+	err = dao.Author.Ctx(ctx).Where("id=?", book.AuthorId).Scan(&author)
+
+	// 获取分类
+	if err == nil {
+		err = dao.BookCategoryRelation.Ctx(ctx).Where("book_id=?", book.Id).Scan(&cateRelation)
+	}
+	if err == nil && len(cateRelation) > 0 {
+		cateIds := make([]uint, len(cateRelation))
+		for index, val := range cateRelation {
+			cateIds[index] = val.Id
+		}
+		err = dao.Category.Ctx(ctx).WhereIn("id", cateIds).OrderAsc("pid").Scan(&cates)
+	}
+
+	// 获取标签
+	if err == nil {
+		err = dao.BookTagRelation.Ctx(ctx).Where("book_id = ?", book.Id).Scan(&tagRelation)
+	}
+	if err == nil && len(tagRelation) > 0 {
+		tagIds := make([]uint, len(tagRelation))
+		for index, val := range tagRelation {
+			tagIds[index] = val.TagId
+		}
+		err = dao.BookTag.Ctx(ctx).WhereIn("id", tagIds).Scan(&tags)
+	}
+
+	// 获取资源
+	if err == nil {
+		err = dao.BookSource.Ctx(ctx).Where("book_id = ?", book.Id).Scan(&sources)
+	}
+	if err == nil && len(sources) > 0 {
+		var webIds []uint
+		for _, val := range sources {
+			webIds = append(webIds, val.CollectWebId)
+		}
+		err = dao.CollectWeb.Ctx(ctx).WhereIn("id", webIds).Scan(&webs)
+	}
+
+	reTags := make([]model.BookTag, len(tags))
+	reCates := make([]model.BookCate, len(cates))
+	reSources := make([]model.Source, len(sources))
+
+	if len(tags) > 0 {
+		for index, tVal := range tags {
+			reTags[index] = model.BookTag{
+				Id:   tVal.Id,
+				Name: tVal.Name,
+			}
+		}
+	}
+
+	if len(cates) > 0 {
+		for index, cVal := range cates {
+			reCates[index] = model.BookCate{
+				ID:   cVal.Id,
+				Name: cVal.Name,
+			}
+		}
+	}
+
+	if len(sources) > 0 {
+		websMap := map[uint]entity.CollectWeb{}
+		if len(webs) > 0 {
+			for _, val := range webs {
+				websMap[val.Id] = val
+			}
+		}
+		for index, sVal := range sources {
+			webName := ""
+			var rule model.SourceRule
+			if web, ok := websMap[sVal.CollectWebId]; ok {
+				webName = web.Name
+				err = json.Unmarshal([]byte(web.Rule), &rule)
+				if err != nil {
+					return nil, err
+				}
+			}
+			reSources[index] = model.Source{
+				Url:           sVal.Url,
+				ChapterNumber: sVal.ChapterNumber,
+				LastUpdate:    sVal.LastUpdateAt.Time,
+				WebName:       webName,
+				Rule:          rule,
+			}
+		}
+	}
+
+	return &model.Book{
+		Author: author.Name,
 	}, err
 }
 

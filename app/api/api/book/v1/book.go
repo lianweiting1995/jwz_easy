@@ -23,14 +23,12 @@ type BookListRes struct {
 }
 
 type BookListDetail struct {
-	ID         uint `json:"id"`
-	Title      string
-	Desc       string
-	Icon       string
-	Author     string
-	Categorys  []BookCategory
-	Tags       []BookTag
-	LastUpdate time.Time `p:"last_update"`
+	ID     uint `json:"id"`
+	Title  string
+	Desc   string
+	Icon   string
+	Author string
+	Tags   []BookTag
 }
 
 type BookCategory struct {
@@ -49,15 +47,16 @@ type BookDetailReq struct {
 }
 
 type BookDetailRes struct {
-	g.Meta     `mime:"application/json"`
-	ID         uint `p:"id"`
-	Title      string
-	Desc       string
-	Icon       string
-	Author     string
-	Sources    []Source
-	AuthorId   uint      `p:"author_id"`
-	LastUpdate time.Time `p:"last_update"`
+	g.Meta      `mime:"application/json"`
+	ID          uint `p:"id"`
+	Title       string
+	Desc        string
+	Icon        string
+	Author      string
+	Sources     []Source
+	AuthorId    uint      `p:"author_id"`
+	LastUpdate  time.Time `p:"last_update"`
+	LastChapter string    `p:"last_chapter"`
 }
 
 type Source struct {

@@ -64,3 +64,15 @@ func TestSBook_List(t *testing.T) {
 	}
 	fmt.Printf("%+v\n", result)
 }
+
+func TestSBook_Detail(t *testing.T) {
+	lb := book.New()
+	ctx := context.TODO()
+	result, err := lb.Detail(ctx, model.BookDetailInput{
+		ID: 2,
+	})
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("%+v\n", result)
+}

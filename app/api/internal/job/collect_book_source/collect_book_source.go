@@ -5,11 +5,13 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/hibiken/asynq"
+	"jwz_easy/app/api/internal/composer/queue"
 	err2 "jwz_easy/app/api/internal/err"
 	"jwz_easy/app/api/internal/job"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
 	"net/http"
+	"time"
 )
 
 // CollectBookSourceName 采集书籍源数据
@@ -32,7 +34,12 @@ func (c CollectBookSourceJob) Handle(ctx context.Context, task *asynq.Task) erro
 		return err
 	}
 	if resp.Status != http.StatusOK {
-
+		q := queue.NewQueue()
+		err := q.SendDelayJob(ctx, CollectBookSourceName, payload, time.Hour)
+		if err != nil {
+			return err
+		}
+		return nil
 	}
 	err = service.Collect().SaveBookSource(ctx, model.SaveBookSourceInput{
 		Data:         resp.Data,
