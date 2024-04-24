@@ -2,16 +2,18 @@ package book_test
 
 import (
 	"fmt"
+	"testing"
+	"time"
+
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/sea-team/gofound/global"
 	"golang.org/x/net/context"
+
 	"jwz_easy/app/api/internal/composer/gofund"
 	global2 "jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/logic/book"
 	"jwz_easy/app/api/internal/model"
-	"testing"
-	"time"
 )
 
 func initGoFund() {

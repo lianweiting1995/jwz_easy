@@ -2,12 +2,15 @@ package book
 
 import (
 	"encoding/json"
+	"strings"
+	"time"
+
 	model2 "github.com/sea-team/gofound/searcher/model"
 	"golang.org/x/net/context"
+
 	"jwz_easy/app/api/internal/composer/gofund"
 	err2 "jwz_easy/app/api/internal/err"
 	"jwz_easy/app/api/internal/global"
-	"strings"
 
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/model"
@@ -264,18 +267,20 @@ func (s *sBook) Detail(ctx context.Context, input model.BookDetailInput) (*model
 		for index, sVal := range sources {
 			webName := ""
 			var rule model.SourceRule
-			if web, ok := websMap[sVal.CollectWebId]; ok {
-				webName = web.Name
-				err = json.Unmarshal([]byte(web.Rule), &rule)
-				if err != nil {
-					return nil, err
-				}
+			if v, ok := websMap[sVal.CollectWebId]; ok {
+				webName = v.Name
+				_ = json.Unmarshal([]byte(v.Rule), &rule)
 			}
+			var lastTime time.Time
+			if sVal.LastUpdateAt != nil {
+				lastTime = sVal.LastUpdateAt.Time
+			}
+
 			reSources[index] = model.Source{
 				Url:           sVal.Url,
-				ChapterNumber: sVal.ChapterNumber,
-				LastUpdate:    sVal.LastUpdateAt.Time,
 				WebName:       webName,
+				ChapterNumber: sVal.ChapterNumber,
+				LastUpdate:    lastTime,
 				Rule:          rule,
 			}
 		}
