@@ -3,6 +3,7 @@ package cmd
 import (
 	"context"
 	"github.com/sea-team/gofound/global"
+	"jwz_easy/app/api/internal/composer/event"
 	"jwz_easy/app/api/internal/composer/gofund"
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/conf"
@@ -41,6 +42,9 @@ var (
 					panic(err)
 				}
 			}()
+
+			// 注册事件
+			go registerListener(ctx)
 
 			s.Run()
 			return nil
@@ -125,4 +129,10 @@ func initGoFund(ctx context.Context) error {
 	global2.ComposerGoFund = goFund
 
 	return nil
+}
+
+// 监听器注册
+func registerListener(ctx context.Context) {
+	global2.Event = &event.Event{}
+	global2.Event.Init(conf.Listeners)
 }
