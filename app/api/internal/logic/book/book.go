@@ -1,7 +1,6 @@
 package book
 
 import (
-	"encoding/json"
 	"strings"
 	"time"
 
@@ -266,10 +265,10 @@ func (s *sBook) Detail(ctx context.Context, input model.BookDetailInput) (*model
 		}
 		for index, sVal := range sources {
 			webName := ""
-			var rule model.SourceRule
+			var rule []byte
 			if v, ok := websMap[sVal.CollectWebId]; ok {
+				rule = []byte(v.Rule)
 				webName = v.Name
-				_ = json.Unmarshal([]byte(v.Rule), &rule)
 			}
 			var lastTime time.Time
 			if sVal.LastUpdateAt != nil {
@@ -277,17 +276,25 @@ func (s *sBook) Detail(ctx context.Context, input model.BookDetailInput) (*model
 			}
 
 			reSources[index] = model.Source{
-				Url:           sVal.Url,
-				WebName:       webName,
-				ChapterNumber: sVal.ChapterNumber,
-				LastUpdate:    lastTime,
-				Rule:          rule,
+				Url:             sVal.Url,
+				WebName:         webName,
+				ChapterNumber:   sVal.ChapterNumber,
+				LastUpdate:      lastTime,
+				Rule:            rule,
+				LastChapterName: sVal.LastChapterName,
 			}
 		}
 	}
 
 	return &model.Book{
-		Author: author.Name,
+		Id:          book.Id,
+		Author:      author.Name,
+		Title:       book.Title,
+		Cover:       global.ImgDomain + book.Cover,
+		Description: strings.TrimLeft(book.Description, "\n"),
+		Tags:        reTags,
+		Sources:     reSources,
+		Cates:       reCates,
 	}, err
 }
 

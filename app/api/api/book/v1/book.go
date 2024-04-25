@@ -60,5 +60,35 @@ type BookDetailRes struct {
 }
 
 type Source struct {
-	Url string
+	Url         string
+	WebName     string
+	LastChapter string
+	Rule        Rule
+}
+
+type Rule struct {
+	Encoded    string `json:"encoded"`
+	ChapterUrl struct {
+		Rule    string `json:"rule"`
+		Replace string `json:"replace"`
+	} `json:"chapter_url"`
+	ChapterVip struct {
+		Rule string `json:"rule"`
+	} `json:"chapter_vip"`
+	ChapterName struct {
+		Rule    string `json:"rule"`
+		Replace string `json:"replace"`
+	} `json:"chapter_name"`
+	ChapterPage struct {
+		Rule    string `json:"rule"`
+		Replace string `json:"replace"`
+	} `json:"chapter_page"`
+	ChapterText struct {
+		Rule    string `json:"rule"`
+		Replace string `json:"replace"`
+	} `json:"chapter_text"`
+	ChapterPageBeat struct {
+		Rule    string `json:"rule"`
+		Replace string `json:"replace"`
+	} `json:"chapter_page_beat"`
 }
