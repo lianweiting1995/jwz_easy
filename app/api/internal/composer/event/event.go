@@ -2,6 +2,8 @@ package event
 
 import (
 	"encoding/json"
+	"errors"
+	"fmt"
 	"github.com/gogf/gf/v2/frame/g"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/err"
@@ -23,28 +25,46 @@ func (e *Event) Init(listeners []listener.IListener) {
 }
 
 // Process 异步调用执行
-func (e *Event) Process(ctx context.Context, event e1.EventType, payload any) error {
+//
+// asynq 是否同步执行
+func (e *Event) Process(ctx context.Context, event e1.EventType, payload any, asynq bool) error {
 	if _, ok := listenerMap[event]; !ok {
 		return err.EventNotFoundErr
 	}
 	if len(listenerMap[event]) == 0 {
 		return err.EventNotFoundErr
 	}
+
+	handleFn := func(listenerVal listener.IListener) error {
+		data, e := json.Marshal(payload)
+		if e != nil {
+			return errors.New("Format event data failed")
+		}
+		e = listenerVal.Handle(ctx, e1.Event{
+			Name:    event,
+			Payload: data,
+		})
+		if e != nil {
+			return errors.New(fmt.Sprintf("Event Handle failed! %+v", e))
+		}
+
+		return nil
+	}
+
 	for _, listenerVal := range listenerMap[event] {
-		go func() {
-			data, e := json.Marshal(payload)
+		if asynq {
+			e := handleFn(listenerVal)
 			if e != nil {
-				g.Log().Errorf(ctx, "Format event data failed")
-				return
+				return e
 			}
-			e = listenerVal.Handle(ctx, e1.Event{
-				Name:    event,
-				Payload: data,
-			})
-			if e != nil {
-				g.Log().Errorf(ctx, "Event Handle failed! %+v", e)
-			}
-		}()
+		} else {
+			go func(listenerVal listener.IListener) {
+				e := handleFn(listenerVal)
+				if e != nil {
+					g.Log().Error(ctx, e)
+				}
+			}(listenerVal)
+		}
 	}
 
 	return nil

@@ -38,8 +38,7 @@ func New() service.ICollect {
 }
 
 var (
-	collectSourceUrl       = "http://121.62.23.33:8898/api.php/Book/getResources"
-	collectCategoryBookUrl = "http://121.62.23.33:8898/api.php/Book/getList"
+	collectSourceUrl = "http://121.62.23.33:8898/api.php/Book/getResources"
 )
 
 // GetBookSource 获取书籍源数据

@@ -14,7 +14,7 @@ type UserReadHistory struct {
 	UserId           uint        `json:"user_id"            ` // user.id
 	BookId           uint        `json:"book_id"            ` // book_id
 	SourceId         uint        `json:"source_id"          ` // book_source.id
-	ReadUrl          uint        `json:"read_url"           ` // 阅读的采集站的链接
+	ReadUrl          string      `json:"read_url"           ` // 阅读的采集站的链接
 	ReadChapterIndex uint        `json:"read_chapter_index" ` // 阅读的章节位置
 	CreatedAt        *gtime.Time `json:"created_at"         ` //
 	UpdatedAt        *gtime.Time `json:"updated_at"         ` //

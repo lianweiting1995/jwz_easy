@@ -12,7 +12,7 @@ import (
 func TestDemoEvent(t *testing.T) {
 	e := event.Event{}
 	e.Init(conf.Listeners)
-	err := e.Process(context.TODO(), event2.DemoEvent, event2.DemoPayload{})
+	err := e.Process(context.TODO(), event2.DemoEvent, event2.DemoPayload{}, false)
 	if err != nil {
 		panic(err)
 	}
