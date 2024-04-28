@@ -1,0 +1,3 @@
+[submodule "app/api/resource/front"]
+	url = http://8.134.192.76:3000/lian/jwz_easy_front.git
+	path = app/api/resource/front
