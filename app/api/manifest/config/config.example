@@ -1,0 +1,52 @@
+server:
+  address: ":8010"
+  serverRoot: "/project/dir"
+  openapiPath: "/api.json"
+  swaggerPath: "/swagger"
+  coverPath: "/project/pic" # 图片存储路径
+  job_switch: false # 是否开启任务
+  cron_switch: false # 是否开启定时任务
+  img_domain: http://img.xxx.xxx # 图片域名
+  cros_domain: # 允许跨域的域名
+    - 127.0.0.1:8010
+database:
+  default:
+    link: "mysql:user:pwd@tcp(host:port)/db"
+    debug: true
+redis:
+  # 单实例配置示例1
+  default:
+    address: 127.0.0.1:6378
+    db: 0
+    pass:
+    idleTimeout: 600
+asynq:
+  address: 127.0.0.1:6378
+  db: 1
+  pass:
+logger:
+  level: "all"
+  stdout: true
+tg_robot:
+  is_proxy: true
+  proxy: http://127.0.0.1:7890
+  token: xxxx
+  log_group_id: xxxx
+proxy:
+  url: http://127.0.0.1:7890
+gofund:
+  db:
+    - default
+    - tag
+    - book
+  addr: 0.0.0.0:5678 #监听地址
+  data: /home/lian/GoProject/jwz_easy/app/api/data #数据目录
+  dictionary: /home/lian/GoProject/jwz_easy/app/api/data/dictionary.txt #词典目录
+  enableAdmin: true #是否启用admin
+  gomaxprocs: 4 # 最大线程数
+  #auth: admin:123456
+  auth: # admin 用户名和密码
+  enableGzip: true # 接口是否开启压缩
+  timeout: 600 # 数据库关闭超时时间
+  shard: 10 # 分片数量
+  bufferNum: 1000 # 分片缓冲数量
