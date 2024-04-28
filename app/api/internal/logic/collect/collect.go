@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gtime"
 	model2 "github.com/sea-team/gofound/searcher/model"
@@ -50,7 +51,11 @@ func (s *sCollect) GetBookSource(ctx context.Context, input model.GetBookSourceI
 	if err != nil {
 		return nil, err
 	}
-	resp, code, err := requestData(ctx, "POST", collectSourceUrl, paramsData)
+	resp, code, err := requestData(ctx, "POST", collectSourceUrl, &requestParams{
+		Body:    paramsData,
+		Headers: getUserHeaders(),
+		IsProxy: true,
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -469,4 +474,31 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 	})
 
 	return err
+}
+
+// Content 获取内容
+func (s *sCollect) Content(ctx context.Context, input model.CollectContentInput) (*model.CollectContentOutput, error) {
+	data, code, err := requestData(ctx, "GET", input.Url, &requestParams{
+		Headers: map[string]string{
+			"Content-Type": "text/html;charset=gbk",
+			"User-Agent":   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
+		},
+		IsProxy: true,
+		TimeOut: 5 * time.Second,
+	})
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	var rules BookResource
+	err = json.Unmarshal([]byte(input.Rules), &rules)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	fmt.Println(string(data), code)
+
+	return &model.CollectContentOutput{}, nil
+}
+
+func (s *sCollect) Chapters(ctx context.Context, input model.CollectChapterInput) (*model.CollectChapterOutput, error) {
+	panic("")
 }

@@ -20,26 +20,28 @@ type CollectWebDao struct {
 
 // CollectWebColumns defines and stores column names for table collect_web.
 type CollectWebColumns struct {
-	Id        string //
-	Name      string // 站址名称
-	Domain    string // 域名
-	Rule      string // 采集规则
-	Status    string // 站点状态：1=正常使用,2=已停用,
-	CreatedAt string //
-	UpdatedAt string //
-	DeletedAt string //
+	Id         string //
+	Name       string // 站址名称
+	Domain     string // 域名
+	Rule       string // 采集规则
+	Status     string // 站点状态：1=正常使用,2=已停用,
+	IsUseProxy string // 是否使用代理：1=使用,2=不使用
+	CreatedAt  string //
+	UpdatedAt  string //
+	DeletedAt  string //
 }
 
 // collectWebColumns holds the columns for table collect_web.
 var collectWebColumns = CollectWebColumns{
-	Id:        "id",
-	Name:      "name",
-	Domain:    "domain",
-	Rule:      "rule",
-	Status:    "status",
-	CreatedAt: "created_at",
-	UpdatedAt: "updated_at",
-	DeletedAt: "deleted_at",
+	Id:         "id",
+	Name:       "name",
+	Domain:     "domain",
+	Rule:       "rule",
+	Status:     "status",
+	IsUseProxy: "is_use_proxy",
+	CreatedAt:  "created_at",
+	UpdatedAt:  "updated_at",
+	DeletedAt:  "deleted_at",
 }
 
 // NewCollectWebDao creates and returns a new DAO object for table data access.

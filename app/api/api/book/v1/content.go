@@ -3,7 +3,8 @@ package v1
 import "github.com/gogf/gf/v2/frame/g"
 
 type ContentReq struct {
-	g.Meta `path:"/book/content" tags:"Book" method:"get" summary:"get book content"`
+	g.Meta    `path:"/book/content" tags:"Book" method:"get" summary:"get book content"`
+	SourceUrl string `p:"source_url" v:"required#source url is required"`
 }
 
 type ContentRes struct {

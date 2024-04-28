@@ -36,3 +36,17 @@ type SaveBookSourceInput struct {
 	AnalysisUrl  string
 	Source       int
 }
+
+type CollectContentInput struct {
+	Url   string
+	Rules string
+}
+type CollectContentOutput struct {
+	Content []byte
+}
+
+type CollectChapterInput struct {
+}
+
+type CollectChapterOutput struct {
+}
