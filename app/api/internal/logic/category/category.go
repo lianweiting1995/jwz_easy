@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"github.com/gogf/gf/v2/errors/gerror"
 
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/model"
@@ -27,8 +28,12 @@ type sCategory struct {
 func (s *sCategory) List(ctx context.Context, input model.CategoryListInput) (map[uint]model.CategoryListOutput, error) {
 	var categorys []entity.Category
 	err := dao.Category.Ctx(ctx).Scan(&categorys)
-
 	outputs := map[uint]model.CategoryListOutput{}
+
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return outputs, gerror.Cause(err)
+	}
+
 	for _, cVal := range categorys {
 		if cVal.Pid > 0 {
 			var parent model.CategoryListOutput
@@ -61,7 +66,7 @@ func (s *sCategory) List(ctx context.Context, input model.CategoryListInput) (ma
 		}
 	}
 
-	return outputs, err
+	return outputs, nil
 }
 
 func (s *sCategory) Save(ctx context.Context, input model.CategoryCreateInput) (*model.CategoryCreateOutput, error) {

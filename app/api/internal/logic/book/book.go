@@ -1,6 +1,8 @@
 package book
 
 import (
+	"database/sql"
+	"errors"
 	"strings"
 	"time"
 
@@ -119,7 +121,7 @@ func search(ctx context.Context, input model.BookListInput) (*model.BookListOutp
 	if count > 0 && input.LastId <= count {
 		var eBooks []entity.Book
 		err := bookDao.Page((input.Page-1)*input.PageSize, input.PageSize).OrderDesc("id").Scan(&eBooks)
-		if err != nil {
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
 			return nil, err
 		}
 		var (
@@ -134,7 +136,7 @@ func search(ctx context.Context, input model.BookListInput) (*model.BookListOutp
 		// 获取标签数据
 		var tags []entity.BookTag
 		err = dao.BookTag.Ctx(ctx).Where("id in ?", dao.BookTagRelation.Ctx(ctx).WhereIn("book_id", bookIds).Fields("tag_id")).Scan(&tags)
-		if err != nil {
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
 			return nil, err
 		}
 		var bookTag []model.BookTag
@@ -146,7 +148,7 @@ func search(ctx context.Context, input model.BookListInput) (*model.BookListOutp
 
 		var author []entity.Author
 		err = dao.Author.Ctx(ctx).WhereIn("id", authorIds).Scan(&author)
-		if err != nil {
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
 			return nil, err
 		}
 		authors := map[uint]string{}
@@ -188,7 +190,7 @@ func (s *sBook) Detail(ctx context.Context, input model.BookDetailInput) (*model
 	)
 
 	err := dao.Book.Ctx(ctx).Where("id = ?", input.ID).Scan(&book)
-	if err != nil {
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, err
 	}
 	if book.Id == 0 {
@@ -199,10 +201,10 @@ func (s *sBook) Detail(ctx context.Context, input model.BookDetailInput) (*model
 	err = dao.Author.Ctx(ctx).Where("id=?", book.AuthorId).Scan(&author)
 
 	// 获取分类
-	if err == nil {
+	if err == nil && !errors.Is(err, sql.ErrNoRows) {
 		err = dao.BookCategoryRelation.Ctx(ctx).Where("book_id=?", book.Id).Scan(&cateRelation)
 	}
-	if err == nil && len(cateRelation) > 0 {
+	if err == nil && len(cateRelation) > 0 && !errors.Is(err, sql.ErrNoRows) {
 		cateIds := make([]uint, len(cateRelation))
 		for index, val := range cateRelation {
 			cateIds[index] = val.Id
@@ -214,7 +216,7 @@ func (s *sBook) Detail(ctx context.Context, input model.BookDetailInput) (*model
 	if err == nil {
 		err = dao.BookTagRelation.Ctx(ctx).Where("book_id = ?", book.Id).Scan(&tagRelation)
 	}
-	if err == nil && len(tagRelation) > 0 {
+	if err == nil && len(tagRelation) > 0 && !errors.Is(err, sql.ErrNoRows) {
 		tagIds := make([]uint, len(tagRelation))
 		for index, val := range tagRelation {
 			tagIds[index] = val.TagId
@@ -223,15 +225,18 @@ func (s *sBook) Detail(ctx context.Context, input model.BookDetailInput) (*model
 	}
 
 	// 获取资源
-	if err == nil {
+	if err == nil && !errors.Is(err, sql.ErrNoRows) {
 		err = dao.BookSource.Ctx(ctx).Where("book_id = ?", book.Id).Scan(&sources)
 	}
-	if err == nil && len(sources) > 0 {
+	if err == nil && len(sources) > 0 && !errors.Is(err, sql.ErrNoRows) {
 		var webIds []uint
 		for _, val := range sources {
 			webIds = append(webIds, val.CollectWebId)
 		}
 		err = dao.CollectWeb.Ctx(ctx).WhereIn("id", webIds).Scan(&webs)
+	}
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return nil, err
 	}
 
 	reTags := make([]model.BookTag, len(tags))
@@ -295,7 +300,7 @@ func (s *sBook) Detail(ctx context.Context, input model.BookDetailInput) (*model
 		Tags:        reTags,
 		Sources:     reSources,
 		Cates:       reCates,
-	}, err
+	}, nil
 }
 
 func (s *sBook) Delete(ctx context.Context, input model.BookDelInput) error {
