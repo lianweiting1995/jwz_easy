@@ -4,3 +4,8 @@ DEPLOY_NAME = "api-template"
 DOCKER_NAME = "api-template"
 
 include ../../hack/hack.mk
+
+# 建立一个绕过5秒盾Cloudflare和DDoS-GUARD的容器
+.PHONY: flar
+flar:
+	@docker run -d --name=flaresolverr -p 8191:8191 -e LOG_LEVEL=info --restart unless-stopped ghcr.io/flaresolverr/flaresolverr:latest

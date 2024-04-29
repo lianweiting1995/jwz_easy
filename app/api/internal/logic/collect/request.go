@@ -3,7 +3,9 @@ package collect
 import (
 	"bytes"
 	"crypto/tls"
+	"encoding/json"
 	"errors"
+	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"golang.org/x/net/context"
 	"io"
@@ -32,11 +34,17 @@ var userAgents = []string{
 	"Mozilla/5.0 (Linux; Android 9; MI 7 Build/QKQ1.190828.002; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/83.0.4103.101 Mobile Safari/537.36 uni-app Html5Plus/1.0 (Immersed/32.363636)",
 }
 
+type FlarCfg struct {
+	Url string
+}
+
 type requestParams struct {
 	Body    []byte
 	Headers map[string]string
 	IsProxy bool
 	TimeOut time.Duration
+	IsFlar  bool // 是否启用五秒穿透盾
+	FlarCfg FlarCfg
 }
 
 // getUserHeaders 获取采集请求的头
@@ -67,15 +75,25 @@ func getUserHeaders() map[string]string {
 //
 // body 请求内容
 func requestData(ctx context.Context, method string, requestUrl string, params *requestParams) ([]byte, int, error) {
+	if !params.IsFlar {
+		return clientRequest(ctx, method, requestUrl, params)
+	} else {
+		return flarRequest(ctx, method, requestUrl, params)
+	}
+}
+
+func clientRequest(ctx context.Context, method string, requestUrl string, params *requestParams) ([]byte, int, error) {
 	transports := &http.Transport{
 		Proxy: nil,
 		// 跳过 https 验证
 		TLSClientConfig:    &tls.Config{InsecureSkipVerify: true},
 		ProxyConnectHeader: nil,
 	}
+
+	// 获取代理
 	cfg, err := g.Cfg().Get(ctx, "proxy.url")
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, gerror.Cause(err)
 	}
 	proxyUrl := cfg.String()
 	if proxyUrl != "" && params.IsProxy {
@@ -85,18 +103,17 @@ func requestData(ctx context.Context, method string, requestUrl string, params *
 		}
 		transports.Proxy = http.ProxyURL(urlProxy)
 	}
-
 	var timeOut time.Duration
 	if params.TimeOut == 0 {
-		timeOut = time.Second
+		timeOut = 2 * time.Second
 	} else {
 		timeOut = params.TimeOut
 	}
+
 	client := http.Client{
 		Transport: transports,
 		Timeout:   timeOut,
 	}
-
 	var request *http.Request
 	if params.Body != nil {
 		request, err = http.NewRequestWithContext(ctx, method, requestUrl, bytes.NewBuffer(params.Body))
@@ -105,9 +122,8 @@ func requestData(ctx context.Context, method string, requestUrl string, params *
 	}
 
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, gerror.Cause(err)
 	}
-
 	if params.Headers != nil {
 		for key, val := range params.Headers {
 			request.Header.Set(key, val)
@@ -119,7 +135,7 @@ func requestData(ctx context.Context, method string, requestUrl string, params *
 		if errors.Is(err, io.EOF) {
 			err = err2.ProxyErr
 		}
-		return nil, 0, err
+		return nil, 0, gerror.Cause(err)
 	}
 	defer func() {
 		_ = resp.Body.Close()
@@ -127,5 +143,93 @@ func requestData(ctx context.Context, method string, requestUrl string, params *
 
 	data, err := io.ReadAll(resp.Body)
 
-	return data, resp.StatusCode, err
+	return data, resp.StatusCode, gerror.Cause(err)
+}
+
+func flarRequest(ctx context.Context, method string, requestUrl string, params *requestParams) ([]byte, int, error) {
+	flarCfg := params.FlarCfg
+
+	var timeOut time.Duration
+	if params.TimeOut == 0 {
+		timeOut = 2 * time.Second
+	} else {
+		timeOut = params.TimeOut
+	}
+
+	postParams := map[string]any{
+		"maxTimeout": timeOut,
+		"url":        requestUrl,
+		"cmd":        "request.get",
+	}
+
+	// 获取代理
+	cfg, err := g.Cfg().Get(ctx, "proxy.url")
+	if err != nil {
+		return nil, 0, gerror.Cause(err)
+	}
+	proxyUrl := cfg.String()
+	if proxyUrl != "" && params.IsProxy {
+		postParams["proxy"] = map[string]any{
+			"url": proxyUrl,
+		}
+	}
+
+	postParamsByte, err := json.Marshal(postParams)
+	if err != nil {
+		return nil, 0, gerror.Cause(err)
+	}
+
+	request, err := http.NewRequest("POST", flarCfg.Url, bytes.NewBuffer(postParamsByte))
+	if err != nil {
+		return nil, 0, gerror.Cause(err)
+	}
+	request.Header.Set("Content-Type", "application/json")
+
+	client := http.Client{
+		Timeout: timeOut,
+	}
+
+	resp, err := client.Do(request)
+	if err != nil {
+		return nil, 0, gerror.Cause(err)
+	}
+	defer func() {
+		_ = resp.Body.Close()
+	}()
+
+	result, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, 0, gerror.Cause(err)
+	}
+
+	type flarStruct struct {
+		Status   string `json:"status"`
+		Message  string `json:"message"`
+		Solution struct {
+			Url     string `json:"url"`
+			Status  int    `json:"status"`
+			Cookies []struct {
+				Domain   string `json:"domain"`
+				HttpOnly bool   `json:"httpOnly"`
+				Name     string `json:"name"`
+				Path     string `json:"path"`
+				SameSite string `json:"sameSite"`
+				Secure   bool   `json:"secure"`
+				Value    string `json:"value"`
+			} `json:"cookies"`
+			UserAgent      string `json:"userAgent"`
+			Response       string `json:"response"`
+			StartTimestamp int64  `json:"startTimestamp"`
+			EndTimestamp   int64  `json:"endTimestamp"`
+			Version        string `json:"version"`
+		} `json:"solution"`
+	}
+	var fs flarStruct
+
+	err = json.Unmarshal(result, &fs)
+	if err != nil {
+		return nil, 0, gerror.Cause(err)
+	}
+
+	return []byte(fs.Solution.Response), 200, nil
 }

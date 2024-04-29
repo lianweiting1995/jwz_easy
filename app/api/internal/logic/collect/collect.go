@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/encoding/gcharset"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gtime"
@@ -22,6 +23,7 @@ import (
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
 	"net/url"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -476,29 +478,61 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 	return err
 }
 
-// Content 获取内容
-func (s *sCollect) Content(ctx context.Context, input model.CollectContentInput) (*model.CollectContentOutput, error) {
-	data, code, err := requestData(ctx, "GET", input.Url, &requestParams{
-		Headers: map[string]string{
-			"Content-Type": "text/html;charset=gbk",
-			"User-Agent":   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
-		},
-		IsProxy: true,
-		TimeOut: 5 * time.Second,
-	})
-	if err != nil {
-		return nil, gerror.Cause(err)
-	}
-	var rules BookResource
-	err = json.Unmarshal([]byte(input.Rules), &rules)
-	if err != nil {
-		return nil, gerror.Cause(err)
-	}
-	fmt.Println(string(data), code)
+// Chapters 获取章节
+func (s *sCollect) Chapters(ctx context.Context, input model.CollectChapterInput) (*model.CollectChapterOutput, error) {
+	var body []byte
+	if input.Data != nil {
+		body = input.Data
+	} else {
+		var flarCfg FlarCfg
+		if input.IsUseFlar {
+			flarVar, err := g.Cfg().Get(ctx, "flar_url")
+			if err != nil {
+				return nil, gerror.Cause(err)
+			}
+			flarCfg.Url = flarVar.String()
+		}
 
-	return &model.CollectContentOutput{}, nil
+		data, code, err := requestData(ctx, "GET", input.Url, &requestParams{
+			Headers: map[string]string{
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
+			},
+			IsProxy: input.IsProxy,
+			TimeOut: 15 * time.Second,
+			IsFlar:  input.IsUseFlar,
+			FlarCfg: flarCfg,
+		})
+		if err != nil {
+			g.Log("collect_detail").Infof(ctx, "Request url [%s], code is [%d], err is [%+v]", input.Url, code, err)
+			return nil, gerror.Cause(err)
+		}
+		body = data
+	}
+
+	var rule model.CollectWebRule
+	err := json.Unmarshal([]byte(input.Rules), &rule)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	var res string
+	if strings.ToLower(rule.Encoded) == "utf-8" {
+		res = string(body)
+	} else {
+		res, err = gcharset.ToUTF8(rule.Encoded, string(body))
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
+	}
+
+	// <li ><a href="/book/132886/174549893.html">第12章 邪灵 上（求推荐票）</a></li>
+	regChapters := regexp.MustCompile("<dd>\\s*<a href='(.*?)'\\s*>(.*?)</a></dd>")
+	chapterUrls := regChapters.FindAllStringSubmatch(res, -1)
+	fmt.Println(chapterUrls)
+
+	return &model.CollectChapterOutput{}, nil
 }
 
-func (s *sCollect) Chapters(ctx context.Context, input model.CollectChapterInput) (*model.CollectChapterOutput, error) {
+func (s *sCollect) Content(ctx context.Context, input model.CollectContentInput) (*model.CollectContentOutput, error) {
 	panic("")
 }
