@@ -326,10 +326,12 @@ func (s *sBook) ChaptersSource(ctx context.Context, input model.BookChapterSourc
 	}
 
 	var webCollect entity.CollectWeb
-	err = dao.CollectWeb.Ctx(ctx).Where("id = ? and status = ?", bookSource.CollectWebId, collect_web.StatusTrue).
-		Scan(&webCollect)
+	err = dao.CollectWeb.Ctx(ctx).Where("id = ?", bookSource.CollectWebId).Scan(&webCollect)
 	if err != nil {
 		return nil, gerror.Cause(err)
+	}
+	if webCollect.Status != collect_web.StatusTrue {
+		return nil, gerror.Cause(errors.New("current resource is disable！！"))
 	}
 
 	return &model.BookChapterSourceOutput{

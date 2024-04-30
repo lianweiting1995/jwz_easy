@@ -2,9 +2,12 @@ package book
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"github.com/gogf/gf/v2/frame/g"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
+	"strings"
 	"time"
 
 	"github.com/gogf/gf/v2/errors/gcode"
@@ -15,6 +18,17 @@ import (
 
 func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res *v1.DirectoryRes, err error) {
 	sourceId := req.SourceId
+
+	// 前置拦截器，判断链接是否异常
+	if errVal := getSourceErr(ctx, sourceId); errVal != nil {
+		return nil, gerror.NewCode(gcode.CodeOperationFailed, errVal.Error())
+	}
+
+	defer func() {
+		if err != nil && strings.Contains(err.Error(), "Client.Timeout exceeded") {
+			_ = pushSourceErr(ctx, sourceId, err)
+		}
+	}()
 
 	// 获取源信息
 	sourceResult, err := service.Book().ChaptersSource(ctx, model.BookChapterSourceIntput{
@@ -65,4 +79,29 @@ func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res
 	return &v1.DirectoryRes{
 		Items: items,
 	}, nil
+}
+
+// sourceErrKey 获取错误缓存key
+func sourceErrKey(sourceId int) string {
+	return fmt.Sprintf("err:book_source:%d", sourceId)
+}
+
+// getSourceErr 检测错误缓存
+func getSourceErr(ctx context.Context, sourceId int) error {
+	key := sourceErrKey(sourceId)
+	v, err := g.Redis().Get(ctx, key)
+	if err != nil {
+		return err
+	}
+	if v.IsEmpty() {
+		return nil
+	}
+
+	return errors.New(v.String())
+}
+
+// pushSourceErr 加入错误缓存
+func pushSourceErr(ctx context.Context, sourceId int, err error) error {
+	key := sourceErrKey(sourceId)
+	return g.Redis().SetEX(ctx, key, err.Error(), 120)
 }

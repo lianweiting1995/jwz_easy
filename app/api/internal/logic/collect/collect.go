@@ -503,12 +503,20 @@ func (s *sCollect) Chapters(ctx context.Context, input model.CollectChapterInput
 			flarCfg.Url = flarVar.String()
 		}
 
+		// 设置超时时间
+		var timeout time.Duration
+		if customRule.Timeout > 0 {
+			timeout = customRule.Timeout * time.Second
+		} else {
+			timeout = 5 * time.Second
+		}
+
 		data, code, err := requestData(ctx, "GET", input.Url, &requestParams{
 			Headers: map[string]string{
 				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
 			},
 			IsProxy: input.IsProxy,
-			TimeOut: 15 * time.Second,
+			TimeOut: timeout,
 			IsFlar:  customRule.IsFlar,
 			FlarCfg: flarCfg,
 		})
@@ -549,13 +557,39 @@ func (s *sCollect) Chapters(ctx context.Context, input model.CollectChapterInput
 		if customRule.IsAllPrefix {
 			urlStr = fmt.Sprintf("%s/%s", strings.TrimRight(input.Url, "/"), strings.TrimLeft(val[customRule.Index.Url], "/"))
 		} else {
-			urlStr = val[customRule.Index.Url]
+			u1, err := url.Parse(val[customRule.Index.Url])
+			if err != nil {
+				return nil, gerror.Cause(err)
+			}
+			u2, err := url.Parse(input.Url)
+			if err != nil {
+				return nil, gerror.Cause(err)
+			}
+			urlStr = fmt.Sprintf("%s://%s%s", u2.Scheme, u2.Hostname(), u1.RequestURI())
 		}
 
 		chapters = append(chapters, model.Chapter{
 			Name: val[customRule.Index.Title],
 			Url:  urlStr,
 		})
+	}
+
+	// 章节去重
+	if len(chapters) > 0 {
+		formChapters := map[string]int{}
+		var rmIndex []int
+		for index, val := range chapters {
+			if rmi, ok := formChapters[val.Url]; ok {
+				rmIndex = append(rmIndex, rmi)
+			} else {
+				formChapters[val.Url] = index
+			}
+		}
+		if len(rmIndex) > 0 {
+			for _, iVal := range rmIndex {
+				chapters = append(chapters[0:iVal], chapters[iVal+1:]...)
+			}
+		}
 	}
 
 	return &model.CollectChapterOutput{

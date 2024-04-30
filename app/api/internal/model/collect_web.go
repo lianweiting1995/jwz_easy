@@ -1,5 +1,7 @@
 package model
 
+import "time"
+
 type CollectWebDetailInput struct {
 	Domain string
 }
@@ -45,6 +47,7 @@ type CollectWebCustomRule struct {
 		Url   int `json:"url"`
 		Title int `json:"title"`
 	} `json:"index"`
-	IsFlar      bool `json:"is_flar"`
-	IsAllPrefix bool `json:"is_all_prefix"`
+	IsFlar      bool          `json:"is_flar"`
+	IsAllPrefix bool          `json:"is_all_prefix"`
+	Timeout     time.Duration `json:"timeout"`
 }
