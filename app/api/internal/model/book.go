@@ -47,6 +47,7 @@ type BookTag struct {
 }
 
 type Source struct {
+	Id              uint
 	Url             string
 	ChapterNumber   int
 	LastUpdate      time.Time
@@ -61,4 +62,20 @@ type BookDelInput struct {
 
 type BookDetailInput struct {
 	ID int
+}
+
+type BookChapterSourceIntput struct {
+	BookSourceId int
+}
+
+type BookChapterSourceOutput struct {
+	CustomRule  string
+	Rule        string
+	Url         string
+	Domain      string
+	BookId      uint
+	Content     []byte
+	IsProxy     bool
+	IsFinsh     bool
+	LastCollect time.Time // 内容的最后更新时间
 }

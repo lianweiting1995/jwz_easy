@@ -34,13 +34,17 @@ type CollectWebRule struct {
 		Rule    string `json:"rule"`
 		Replace string `json:"replace"`
 	} `json:"chapter_page_beat"`
+}
+
+type CollectWebCustomRule struct {
 	Chapter struct {
 		Rule    string `json:"rule"`
 		Replace string `json:"replace"`
 	} `json:"chapter"`
-	IsPrefix bool `json:"is_prefix"`
-	Index    struct {
+	Index struct {
 		Url   int `json:"url"`
 		Title int `json:"title"`
 	} `json:"index"`
+	IsFlar      bool `json:"is_flar"`
+	IsAllPrefix bool `json:"is_all_prefix"`
 }

@@ -48,16 +48,16 @@ type CollectContentOutput struct {
 }
 
 type CollectChapterInput struct {
-	Url       string
-	Rules     string
-	Data      []byte
-	PrefixUrl string
-	IsProxy   bool
-	IsUseFlar bool // 是否使用绕开五秒盾的方式，请求失败，请用 `make flar` 去启动一个容器
+	Url         string
+	Rules       string
+	CustomRules string
+	Data        []byte
+	IsProxy     bool
 }
 
 type CollectChapterOutput struct {
 	Chapters []Chapter
+	Content  []byte
 }
 
 type Chapter struct {

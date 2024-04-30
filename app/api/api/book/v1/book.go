@@ -60,6 +60,7 @@ type BookDetailRes struct {
 }
 
 type Source struct {
+	Id          uint
 	Url         string
 	WebName     string
 	LastChapter string

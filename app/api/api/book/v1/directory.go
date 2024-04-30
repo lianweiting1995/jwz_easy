@@ -3,10 +3,15 @@ package v1
 import "github.com/gogf/gf/v2/frame/g"
 
 type DirectoryReq struct {
-	g.Meta    `path:"/book/directory" tags:"Book" method:"get" summary:"get book directory"`
-	SourceUrl string
-	BookId    uint `p:"book_id"`
+	g.Meta   `path:"/book/directory" tags:"Book" method:"get" summary:"get book directory"`
+	SourceId int `p:"source_id" v:"required"`
 }
 
 type DirectoryRes struct {
+	Items []BookChapter
+}
+
+type BookChapter struct {
+	Name string
+	Url  string
 }

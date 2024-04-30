@@ -11,14 +11,16 @@ import (
 
 // CollectWeb is the golang structure of table collect_web for DAO operations like Where/Data.
 type CollectWeb struct {
-	g.Meta     `orm:"table:collect_web, do:true"`
-	Id         interface{} //
-	Name       interface{} // 站址名称
-	Domain     interface{} // 域名
-	Rule       interface{} // 采集规则
-	Status     interface{} // 站点状态：1=正常使用,2=已停用,
-	IsUseProxy interface{} // 是否使用代理：1=使用,2=不使用
-	CreatedAt  *gtime.Time //
-	UpdatedAt  *gtime.Time //
-	DeletedAt  *gtime.Time //
+	g.Meta      `orm:"table:collect_web, do:true"`
+	Id          interface{} //
+	Name        interface{} // 站址名称
+	Domain      interface{} // 域名
+	Rule        interface{} // 采集规则
+	CustomRules interface{} // 自定义规则
+	Status      interface{} // 站点状态：1=正常使用,2=已停用,
+	IsUseProxy  interface{} // 是否使用代理：1=使用,2=不使用
+	Scheme      interface{} // 协议
+	CreatedAt   *gtime.Time //
+	UpdatedAt   *gtime.Time //
+	DeletedAt   *gtime.Time //
 }

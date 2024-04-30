@@ -15,6 +15,8 @@ type (
 	IBook interface {
 		List(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error)
 		Detail(ctx context.Context, input model.BookDetailInput) (*model.Book, error)
+		// ChaptersSource 获取章节目录
+		ChaptersSource(ctx context.Context, input model.BookChapterSourceIntput) (*model.BookChapterSourceOutput, error)
 		Delete(ctx context.Context, input model.BookDelInput) error
 	}
 )

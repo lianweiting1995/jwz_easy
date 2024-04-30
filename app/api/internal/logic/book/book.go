@@ -3,6 +3,11 @@ package book
 import (
 	"database/sql"
 	"errors"
+	"fmt"
+	"github.com/gogf/gf/v2/errors/gerror"
+	book2 "jwz_easy/app/api/internal/const/book"
+	"jwz_easy/app/api/internal/const/collect_web"
+	"slices"
 	"strings"
 	"time"
 
@@ -281,6 +286,7 @@ func (s *sBook) Detail(ctx context.Context, input model.BookDetailInput) (*model
 			}
 
 			reSources[index] = model.Source{
+				Id:              sVal.Id,
 				Url:             sVal.Url,
 				WebName:         webName,
 				ChapterNumber:   sVal.ChapterNumber,
@@ -300,6 +306,45 @@ func (s *sBook) Detail(ctx context.Context, input model.BookDetailInput) (*model
 		Tags:        reTags,
 		Sources:     reSources,
 		Cates:       reCates,
+	}, nil
+}
+
+// ChaptersSource 获取章节目录
+func (s *sBook) ChaptersSource(ctx context.Context, input model.BookChapterSourceIntput) (*model.BookChapterSourceOutput, error) {
+	sourceId := input.BookSourceId
+
+	var bookSource entity.BookSource
+	err := dao.BookSource.Ctx(ctx).Where("id = ?", sourceId).Scan(&bookSource)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	var book entity.Book
+	err = dao.Book.Ctx(ctx).Where("id = ?", bookSource.BookId).Scan(&book)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	var webCollect entity.CollectWeb
+	err = dao.CollectWeb.Ctx(ctx).Where("id = ? and status = ?", bookSource.CollectWebId, collect_web.StatusTrue).
+		Scan(&webCollect)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	return &model.BookChapterSourceOutput{
+		CustomRule: webCollect.CustomRules,
+		Rule:       webCollect.Rule,
+		Url:        bookSource.Url,
+		Domain:     fmt.Sprintf("%s://%s", webCollect.Scheme, webCollect.Domain),
+		BookId:     bookSource.BookId,
+		Content:    bookSource.Content,
+		IsProxy:    webCollect.IsUseProxy == collect_web.IsUseProxyTrue,
+		IsFinsh: slices.Contains([]int{
+			book2.FinishEnd,
+			book2.FinishBreakUpdate,
+		}, book.IsFinsh),
+		LastCollect: bookSource.LastCollectAt.Time,
 	}, nil
 }
 

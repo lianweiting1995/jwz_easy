@@ -28,6 +28,7 @@ type BookSourceColumns struct {
 	LastChapterName string // 最后的章节名称
 	LastUpdateAt    string // 最后的更新时间
 	LastCollectAt   string // 最后的采集时间
+	Content         string // 章节内容
 	CreatedAt       string //
 	UpdatedAt       string //
 	DeletedAt       string //
@@ -43,6 +44,7 @@ var bookSourceColumns = BookSourceColumns{
 	LastChapterName: "last_chapter_name",
 	LastUpdateAt:    "last_update_at",
 	LastCollectAt:   "last_collect_at",
+	Content:         "content",
 	CreatedAt:       "created_at",
 	UpdatedAt:       "updated_at",
 	DeletedAt:       "deleted_at",

@@ -20,6 +20,7 @@ type BookSource struct {
 	LastChapterName interface{} // 最后的章节名称
 	LastUpdateAt    *gtime.Time // 最后的更新时间
 	LastCollectAt   *gtime.Time // 最后的采集时间
+	Content         []byte      // 章节内容
 	CreatedAt       *gtime.Time //
 	UpdatedAt       *gtime.Time //
 	DeletedAt       *gtime.Time //

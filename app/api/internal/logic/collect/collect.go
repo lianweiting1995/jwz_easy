@@ -480,12 +480,22 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 
 // Chapters 获取章节
 func (s *sCollect) Chapters(ctx context.Context, input model.CollectChapterInput) (*model.CollectChapterOutput, error) {
+	// 提取自定义规则
+	if input.CustomRules == "" {
+		return nil, gerror.Cause(errors.New("custom rule is not exists"))
+	}
+	var customRule model.CollectWebCustomRule
+	err := json.Unmarshal([]byte(input.CustomRules), &customRule)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
 	var body []byte
 	if input.Data != nil {
 		body = input.Data
 	} else {
 		var flarCfg FlarCfg
-		if input.IsUseFlar {
+		if customRule.IsFlar {
 			flarVar, err := g.Cfg().Get(ctx, "flar_url")
 			if err != nil {
 				return nil, gerror.Cause(err)
@@ -499,7 +509,7 @@ func (s *sCollect) Chapters(ctx context.Context, input model.CollectChapterInput
 			},
 			IsProxy: input.IsProxy,
 			TimeOut: 15 * time.Second,
-			IsFlar:  input.IsUseFlar,
+			IsFlar:  customRule.IsFlar,
 			FlarCfg: flarCfg,
 		})
 		if err != nil {
@@ -510,7 +520,7 @@ func (s *sCollect) Chapters(ctx context.Context, input model.CollectChapterInput
 	}
 
 	var rule model.CollectWebRule
-	err := json.Unmarshal([]byte(input.Rules), &rule)
+	err = json.Unmarshal([]byte(input.Rules), &rule)
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
@@ -525,12 +535,33 @@ func (s *sCollect) Chapters(ctx context.Context, input model.CollectChapterInput
 		}
 	}
 
-	// <li ><a href="/book/132886/174549893.html">第12章 邪灵 上（求推荐票）</a></li>
-	regChapters := regexp.MustCompile("<dd>\\s*<a href='(.*?)'\\s*>(.*?)</a></dd>")
+	regChapters := regexp.MustCompile(customRule.Chapter.Rule)
 	chapterUrls := regChapters.FindAllStringSubmatch(res, -1)
-	fmt.Println(chapterUrls)
 
-	return &model.CollectChapterOutput{}, nil
+	var chapters []model.Chapter
+	for _, val := range chapterUrls {
+		l := len(val)
+		if l == 0 || l < customRule.Index.Title || l < customRule.Index.Url {
+			continue
+		}
+
+		var urlStr string
+		if customRule.IsAllPrefix {
+			urlStr = fmt.Sprintf("%s/%s", strings.TrimRight(input.Url, "/"), strings.TrimLeft(val[customRule.Index.Url], "/"))
+		} else {
+			urlStr = val[customRule.Index.Url]
+		}
+
+		chapters = append(chapters, model.Chapter{
+			Name: val[customRule.Index.Title],
+			Url:  urlStr,
+		})
+	}
+
+	return &model.CollectChapterOutput{
+		Content:  body,
+		Chapters: chapters,
+	}, nil
 }
 
 func (s *sCollect) Content(ctx context.Context, input model.CollectContentInput) (*model.CollectContentOutput, error) {

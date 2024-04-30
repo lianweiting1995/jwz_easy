@@ -5,8 +5,17 @@
 
 package service
 
+import (
+	"jwz_easy/app/api/internal/model"
+
+	"golang.org/x/net/context"
+)
+
 type (
-	IBookSource interface{}
+	IBookSource interface {
+		// UpdateWithId update content with id
+		UpdateWithId(ctx context.Context, input model.BookSourceUpdateWithIdInput) error
+	}
 )
 
 var (
