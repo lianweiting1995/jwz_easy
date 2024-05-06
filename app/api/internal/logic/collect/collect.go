@@ -1,10 +1,12 @@
 package collect
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/PuerkitoBio/goquery"
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/encoding/gcharset"
 	"github.com/gogf/gf/v2/errors/gerror"
@@ -23,9 +25,11 @@ import (
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
 	"net/url"
+	"os"
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -478,7 +482,7 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 	return err
 }
 
-// Chapters 获取章节
+// Chapters 获取章节列表
 func (s *sCollect) Chapters(ctx context.Context, input model.CollectChapterInput) (*model.CollectChapterOutput, error) {
 	// 提取自定义规则
 	if input.CustomRules == "" {
@@ -494,32 +498,7 @@ func (s *sCollect) Chapters(ctx context.Context, input model.CollectChapterInput
 	if input.Data != nil {
 		body = input.Data
 	} else {
-		var flarCfg FlarCfg
-		if customRule.IsFlar {
-			flarVar, err := g.Cfg().Get(ctx, "flar_url")
-			if err != nil {
-				return nil, gerror.Cause(err)
-			}
-			flarCfg.Url = flarVar.String()
-		}
-
-		// 设置超时时间
-		var timeout time.Duration
-		if customRule.Timeout > 0 {
-			timeout = customRule.Timeout * time.Second
-		} else {
-			timeout = 5 * time.Second
-		}
-
-		data, code, err := requestData(ctx, "GET", input.Url, &requestParams{
-			Headers: map[string]string{
-				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
-			},
-			IsProxy: input.IsProxy,
-			TimeOut: timeout,
-			IsFlar:  customRule.IsFlar,
-			FlarCfg: flarCfg,
-		})
+		data, code, err := toRequestWeb(ctx, customRule, input.IsProxy, input.Url)
 		if err != nil {
 			g.Log("collect_detail").Infof(ctx, "Request url [%s], code is [%d], err is [%+v]", input.Url, code, err)
 			return nil, gerror.Cause(err)
@@ -598,6 +577,141 @@ func (s *sCollect) Chapters(ctx context.Context, input model.CollectChapterInput
 	}, nil
 }
 
+// toRequestWeb 请求站点信息
+func toRequestWeb(ctx context.Context, customRule model.CollectWebCustomRule, IsProxy bool, requestUrl string) ([]byte, int, error) {
+	var flarCfg FlarCfg
+	if customRule.IsFlar {
+		flarVar, err := g.Cfg().Get(ctx, "flar_url")
+		if err != nil {
+			return nil, 0, gerror.Cause(err)
+		}
+		flarCfg.Url = flarVar.String()
+	}
+
+	// 设置超时时间
+	var timeout time.Duration
+	if customRule.Timeout > 0 {
+		timeout = customRule.Timeout * time.Second
+	} else {
+		timeout = 5 * time.Second
+	}
+
+	return requestData(ctx, "GET", requestUrl, &requestParams{
+		Headers: map[string]string{
+			"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
+		},
+		IsProxy: IsProxy,
+		TimeOut: timeout,
+		IsFlar:  customRule.IsFlar,
+		FlarCfg: flarCfg,
+	})
+}
+
+// Content 获取章节内容
 func (s *sCollect) Content(ctx context.Context, input model.CollectContentInput) (*model.CollectContentOutput, error) {
-	panic("")
+	// 提取自定义规则
+	if input.CustomRules == "" {
+		return nil, gerror.Cause(errors.New("custom rule is not exists"))
+	}
+	var customRule model.CollectWebCustomRule
+	err := json.Unmarshal([]byte(input.CustomRules), &customRule)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	body, _, err := toRequestWeb(ctx, customRule, input.IsProxy, input.Url)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	var rule model.CollectWebRule
+	err = json.Unmarshal([]byte(input.Rules), &rule)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	var data string
+	if strings.ToLower(input.Rules) == "utf-8" {
+		data = string(body)
+	} else {
+		data, err = gcharset.ToUTF8(rule.Encoded, string(body))
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
+	}
+
+	// 使用goquery解析HTML内容
+	doc, err := goquery.NewDocumentFromReader(bytes.NewBufferString(data))
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	result, err := doc.Find(customRule.Content.Rule).Html()
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	if result == "" {
+		return nil, gerror.New("Not found content!!")
+	}
+
+	for _, replaceVal := range customRule.Content.Replace {
+		reg, err := regexp.Compile(replaceVal.Rule)
+		if err != nil {
+			g.Log("collect_detail").Errorf(context.TODO(), "replace data is failed!! [%+v]", err)
+			continue
+		}
+		result = reg.ReplaceAllString(result, replaceVal.Content)
+	}
+
+	result = strings.TrimSpace(result)
+
+	// 异步保存章节数据
+	go func() {
+		var err error
+
+		defer func() {
+			if err != nil {
+				g.Log("collect_detail").Errorf(context.TODO(), "collect book detail failed!! 【%+v】", err)
+			}
+		}()
+
+		// 获取保存章节的路径
+		chapterPathVar, err := g.Cfg().Get(ctx, "server.book_chapter_path")
+		if err != nil {
+			return
+		}
+		chapterPath := chapterPathVar.String()
+		if chapterPath == "" {
+			err = gerror.New("Save book path is not exists")
+			return
+		}
+
+		chapterPath = strings.TrimRight(chapterPath, "/")
+		chapterDir := fmt.Sprintf("%s/%d_%s", chapterPath, input.BookSourceId, input.BookName)
+		chapterFile := fmt.Sprintf("%s/%d_%s.txt", chapterDir, input.Index, input.ChapterName)
+
+		mutex := sync.Mutex{}
+		mutex.Lock()
+		defer mutex.Unlock()
+
+		_, err = os.Stat(chapterDir)
+		if os.IsNotExist(err) {
+			err = os.MkdirAll(chapterDir, 0750)
+			if err != nil {
+				return
+			}
+		}
+
+		_, err = os.Stat(chapterFile)
+		if os.IsNotExist(err) {
+			err = os.WriteFile(chapterFile, []byte(result), 0644)
+			if err != nil {
+				return
+			}
+		}
+	}()
+
+	return &model.CollectContentOutput{
+		Content: []byte(result),
+	}, nil
 }

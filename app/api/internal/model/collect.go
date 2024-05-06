@@ -38,10 +38,14 @@ type SaveBookSourceInput struct {
 }
 
 type CollectContentInput struct {
-	Url       string
-	Rules     string
-	Data      []byte
-	PrefixUrl string
+	Url          string
+	Rules        string
+	CustomRules  string
+	IsProxy      bool
+	Index        uint   // 当前的章节位置
+	ChapterName  string // 章节名称
+	BookSourceId uint   // 书籍源ID
+	BookName     string // 书籍名称
 }
 type CollectContentOutput struct {
 	Content []byte

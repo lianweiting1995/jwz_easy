@@ -42,12 +42,20 @@ type CollectWebCustomRule struct {
 	Chapter struct {
 		Rule    string `json:"rule"`
 		Replace string `json:"replace"`
-	} `json:"chapter"`
+	} `json:"chapter"` // 章节的正则规则
 	Index struct {
 		Url   int `json:"url"`
 		Title int `json:"title"`
-	} `json:"index"`
-	IsFlar      bool          `json:"is_flar"`
-	IsAllPrefix bool          `json:"is_all_prefix"`
-	Timeout     time.Duration `json:"timeout"`
+	} `json:"index"` // 正则匹配后得到的数据的下标
+	IsFlar      bool          `json:"is_flar"`       // 是否启用`flaresolverr`请求代理
+	IsAllPrefix bool          `json:"is_all_prefix"` // 是否补齐请求路径
+	Timeout     time.Duration `json:"timeout"`       // 请求超时时间
+	ChapterPath string        `json:"chapter_path"`  // 保存图片的相对路径
+	Content     struct {
+		Rule    string `json:"rule"` // 获取正文的正则
+		Replace []struct {
+			Rule    string `json:"rule"`    // 替换的正则
+			Content string `json:"content"` // 替换的内容
+		} `json:"replace"` // 替换
+	} `json:"content"` // 正文的章节规则
 }
