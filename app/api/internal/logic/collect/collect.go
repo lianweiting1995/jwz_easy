@@ -122,7 +122,7 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 	}
 
 	// 获取图片存放路径
-	picCfgVar, err := g.Cfg().Get(ctx, "server.coverPath")
+	picCfgVar, err := g.Cfg().Get(ctx, "coverPath")
 	if err != nil {
 		return err
 	}

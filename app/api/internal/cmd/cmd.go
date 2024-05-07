@@ -2,6 +2,12 @@ package cmd
 
 import (
 	"context"
+	"fmt"
+	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/net/ghttp"
+	"github.com/gogf/gf/v2/os/gcmd"
+	"github.com/gogf/gf/v2/os/gcron"
+	"github.com/gogf/gf/v2/os/gproc"
 	"github.com/sea-team/gofound/global"
 	"jwz_easy/app/api/internal/composer/event"
 	"jwz_easy/app/api/internal/composer/gofund"
@@ -9,12 +15,11 @@ import (
 	"jwz_easy/app/api/internal/conf"
 	global2 "jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/route"
+	"jwz_easy/app/api/resource"
+	"net/http"
+	"net/url"
 	"os"
-
-	"github.com/gogf/gf/v2/frame/g"
-	"github.com/gogf/gf/v2/os/gcmd"
-	"github.com/gogf/gf/v2/os/gcron"
-	"github.com/gogf/gf/v2/os/gproc"
+	"strings"
 )
 
 var (
@@ -28,6 +33,18 @@ var (
 			route.ApiGroup(s)
 			// 后台路由
 			route.AdminGroup(s)
+
+			// 添加静态文件访问
+			staticFn := func(r *ghttp.Request) {
+				staticServer := http.FileServer(http.FS(resource.Front))
+				path := "front/build/" + strings.TrimLeft(r.Request.RequestURI, "/front")
+				fmt.Println(path)
+				r.Request.URL = &url.URL{
+					Path: path,
+				}
+				staticServer.ServeHTTP(r.Response.Writer, r.Request)
+			}
+			s.BindHandler("GET:/*", staticFn)
 
 			// 队列任务
 			go initQueueRun(ctx)

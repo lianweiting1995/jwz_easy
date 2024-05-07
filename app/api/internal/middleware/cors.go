@@ -8,7 +8,7 @@ import (
 
 // MiddlewareCors 跨域中间件
 func MiddlewareCors(r *ghttp.Request) {
-	c, _ := g.Cfg().Get(context.TODO(), "server.cros_domain")
+	c, _ := g.Cfg().Get(context.TODO(), "cros_domain")
 	var crosDomains []string
 	_ = c.Scan(&crosDomains)
 	if len(crosDomains) > 0 {
