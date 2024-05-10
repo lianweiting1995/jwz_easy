@@ -52,7 +52,8 @@ type Source struct {
 	ChapterNumber   int
 	LastUpdate      time.Time
 	WebName         string
-	Rule            []byte
+	Rule            string
+	CustomRule      string
 	LastChapterName string
 }
 

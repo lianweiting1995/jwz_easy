@@ -20,34 +20,36 @@ type BookDao struct {
 
 // BookColumns defines and stores column names for table book.
 type BookColumns struct {
-	Id            string //
-	AuthorId      string // author.id
-	CollectBookId string // 采集目标在源站ID
-	Title         string // 标题
-	Description   string // 简介
-	Cover         string // 封面
-	IsFinsh       string // 是否完结：1=完结,2=连载中,3=已断更
-	AddAt         string // 加入时间
-	LastUpdateAt  string // 书籍的最近更新时间
-	CreatedAt     string //
-	UpdatedAt     string //
-	DeletedAt     string //
+	Id                string //
+	AuthorId          string // author.id
+	CollectBookId     string // 采集目标在源站ID
+	Title             string // 标题
+	UserCollectNumber string // 收藏数
+	Description       string // 简介
+	Cover             string // 封面
+	IsFinsh           string // 是否完结：1=完结,2=连载中,3=已断更
+	AddAt             string // 加入时间
+	LastUpdateAt      string // 书籍的最近更新时间
+	CreatedAt         string //
+	UpdatedAt         string //
+	DeletedAt         string //
 }
 
 // bookColumns holds the columns for table book.
 var bookColumns = BookColumns{
-	Id:            "id",
-	AuthorId:      "author_id",
-	CollectBookId: "collect_book_id",
-	Title:         "title",
-	Description:   "description",
-	Cover:         "cover",
-	IsFinsh:       "is_finsh",
-	AddAt:         "add_at",
-	LastUpdateAt:  "last_update_at",
-	CreatedAt:     "created_at",
-	UpdatedAt:     "updated_at",
-	DeletedAt:     "deleted_at",
+	Id:                "id",
+	AuthorId:          "author_id",
+	CollectBookId:     "collect_book_id",
+	Title:             "title",
+	UserCollectNumber: "user_collect_number",
+	Description:       "description",
+	Cover:             "cover",
+	IsFinsh:           "is_finsh",
+	AddAt:             "add_at",
+	LastUpdateAt:      "last_update_at",
+	CreatedAt:         "created_at",
+	UpdatedAt:         "updated_at",
+	DeletedAt:         "deleted_at",
 }
 
 // NewBookDao creates and returns a new DAO object for table data access.

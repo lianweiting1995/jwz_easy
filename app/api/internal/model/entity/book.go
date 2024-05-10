@@ -10,16 +10,17 @@ import (
 
 // Book is the golang structure for table book.
 type Book struct {
-	Id            uint        `json:"id"              ` //
-	AuthorId      uint        `json:"author_id"       ` // author.id
-	CollectBookId int         `json:"collect_book_id" ` // 采集目标在源站ID
-	Title         string      `json:"title"           ` // 标题
-	Description   string      `json:"description"     ` // 简介
-	Cover         string      `json:"cover"           ` // 封面
-	IsFinsh       int         `json:"is_finsh"        ` // 是否完结：1=完结,2=连载中,3=已断更
-	AddAt         *gtime.Time `json:"add_at"          ` // 加入时间
-	LastUpdateAt  *gtime.Time `json:"last_update_at"  ` // 书籍的最近更新时间
-	CreatedAt     *gtime.Time `json:"created_at"      ` //
-	UpdatedAt     *gtime.Time `json:"updated_at"      ` //
-	DeletedAt     *gtime.Time `json:"deleted_at"      ` //
+	Id                uint        `json:"id"                  ` //
+	AuthorId          uint        `json:"author_id"           ` // author.id
+	CollectBookId     int         `json:"collect_book_id"     ` // 采集目标在源站ID
+	Title             string      `json:"title"               ` // 标题
+	UserCollectNumber int         `json:"user_collect_number" ` // 收藏数
+	Description       string      `json:"description"         ` // 简介
+	Cover             string      `json:"cover"               ` // 封面
+	IsFinsh           int         `json:"is_finsh"            ` // 是否完结：1=完结,2=连载中,3=已断更
+	AddAt             *gtime.Time `json:"add_at"              ` // 加入时间
+	LastUpdateAt      *gtime.Time `json:"last_update_at"      ` // 书籍的最近更新时间
+	CreatedAt         *gtime.Time `json:"created_at"          ` //
+	UpdatedAt         *gtime.Time `json:"updated_at"          ` //
+	DeletedAt         *gtime.Time `json:"deleted_at"          ` //
 }

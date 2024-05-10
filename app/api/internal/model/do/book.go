@@ -11,17 +11,18 @@ import (
 
 // Book is the golang structure of table book for DAO operations like Where/Data.
 type Book struct {
-	g.Meta        `orm:"table:book, do:true"`
-	Id            interface{} //
-	AuthorId      interface{} // author.id
-	CollectBookId interface{} // 采集目标在源站ID
-	Title         interface{} // 标题
-	Description   interface{} // 简介
-	Cover         interface{} // 封面
-	IsFinsh       interface{} // 是否完结：1=完结,2=连载中,3=已断更
-	AddAt         *gtime.Time // 加入时间
-	LastUpdateAt  *gtime.Time // 书籍的最近更新时间
-	CreatedAt     *gtime.Time //
-	UpdatedAt     *gtime.Time //
-	DeletedAt     *gtime.Time //
+	g.Meta            `orm:"table:book, do:true"`
+	Id                interface{} //
+	AuthorId          interface{} // author.id
+	CollectBookId     interface{} // 采集目标在源站ID
+	Title             interface{} // 标题
+	UserCollectNumber interface{} // 收藏数
+	Description       interface{} // 简介
+	Cover             interface{} // 封面
+	IsFinsh           interface{} // 是否完结：1=完结,2=连载中,3=已断更
+	AddAt             *gtime.Time // 加入时间
+	LastUpdateAt      *gtime.Time // 书籍的最近更新时间
+	CreatedAt         *gtime.Time //
+	UpdatedAt         *gtime.Time //
+	DeletedAt         *gtime.Time //
 }

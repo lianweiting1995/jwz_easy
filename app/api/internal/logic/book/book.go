@@ -275,9 +275,9 @@ func (s *sBook) Detail(ctx context.Context, input model.BookDetailInput) (*model
 		}
 		for index, sVal := range sources {
 			webName := ""
-			var rule []byte
+			var rule string
 			if v, ok := websMap[sVal.CollectWebId]; ok {
-				rule = []byte(v.Rule)
+				rule = v.Rule
 				webName = v.Name
 			}
 			var lastTime time.Time

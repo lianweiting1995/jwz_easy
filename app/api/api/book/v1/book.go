@@ -47,16 +47,19 @@ type BookDetailReq struct {
 }
 
 type BookDetailRes struct {
-	g.Meta      `mime:"application/json"`
-	ID          uint `p:"id"`
-	Title       string
-	Desc        string
-	Icon        string
-	Author      string
-	Sources     []Source
-	AuthorId    uint      `p:"author_id"`
-	LastUpdate  time.Time `p:"last_update"`
-	LastChapter string    `p:"last_chapter"`
+	g.Meta           `mime:"application/json"`
+	ID               uint `p:"id"`
+	Title            string
+	Desc             string
+	Icon             string
+	Author           string
+	IsCollect        bool      `p:"is_collect"` // 是否收藏
+	Sources          []Source  // 阅读源
+	LastReadSourceId uint      `p:"last_read_source_id"` // 上一份阅读源ID
+	LastIndex        uint      `p:"last_index"`          // 上一个阅读位置
+	AuthorId         uint      `p:"author_id"`
+	LastUpdate       time.Time `p:"last_update"`
+	LastChapter      string    `p:"last_chapter"`
 }
 
 type Source struct {
@@ -64,32 +67,6 @@ type Source struct {
 	Url         string
 	WebName     string
 	LastChapter string
-	Rule        Rule
-}
-
-type Rule struct {
-	Encoded    string `json:"encoded"`
-	ChapterUrl struct {
-		Rule    string `json:"rule"`
-		Replace string `json:"replace"`
-	} `json:"chapter_url"`
-	ChapterVip struct {
-		Rule string `json:"rule"`
-	} `json:"chapter_vip"`
-	ChapterName struct {
-		Rule    string `json:"rule"`
-		Replace string `json:"replace"`
-	} `json:"chapter_name"`
-	ChapterPage struct {
-		Rule    string `json:"rule"`
-		Replace string `json:"replace"`
-	} `json:"chapter_page"`
-	ChapterText struct {
-		Rule    string `json:"rule"`
-		Replace string `json:"replace"`
-	} `json:"chapter_text"`
-	ChapterPageBeat struct {
-		Rule    string `json:"rule"`
-		Replace string `json:"replace"`
-	} `json:"chapter_page_beat"`
+	Rule        string
+	CustomRule  string
 }

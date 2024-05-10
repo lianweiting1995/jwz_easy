@@ -2,7 +2,6 @@ package cmd
 
 import (
 	"context"
-	"fmt"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/net/ghttp"
 	"github.com/gogf/gf/v2/os/gcmd"
@@ -38,7 +37,6 @@ var (
 			staticFn := func(r *ghttp.Request) {
 				staticServer := http.FileServer(http.FS(resource.Front))
 				path := "front/build/" + strings.TrimLeft(r.Request.RequestURI, "/front")
-				fmt.Println(path)
 				r.Request.URL = &url.URL{
 					Path: path,
 				}

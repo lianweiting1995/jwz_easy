@@ -2,7 +2,6 @@ package book
 
 import (
 	"context"
-	"encoding/json"
 	"github.com/gogf/gf/v2/errors/gcode"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"jwz_easy/app/api/internal/const/book_log"
@@ -25,16 +24,13 @@ func (c *ControllerV1) BookDetail(ctx context.Context, req *v1.BookDetailReq) (r
 	}
 	sources := []v1.Source{}
 	for _, val := range result.Sources {
-		var rule v1.Rule
-		if val.Rule != nil {
-			_ = json.Unmarshal(val.Rule, &rule)
-		}
 		sources = append(sources, v1.Source{
 			Url:         val.Url,
 			Id:          val.Id,
 			WebName:     val.WebName,
 			LastChapter: val.LastChapterName,
-			Rule:        rule,
+			Rule:        val.Rule,
+			CustomRule:  val.CustomRule,
 		})
 	}
 
