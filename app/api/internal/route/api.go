@@ -2,6 +2,7 @@ package route
 
 import (
 	"github.com/gogf/gf/v2/net/ghttp"
+
 	"jwz_easy/app/api/internal/controller/ad"
 	"jwz_easy/app/api/internal/controller/book"
 	"jwz_easy/app/api/internal/controller/category"
@@ -14,7 +15,8 @@ func ApiGroup(s *ghttp.Server) {
 	s.BindMiddlewareDefault(middleware.MiddlewareCors)
 
 	s.Group("/api/v1", func(group *ghttp.RouterGroup) {
-		group.Middleware(middleware.MiddlewareHandlerResponse)
-		group.Bind(book.NewV1(), ad.NewV1(), user.NewV1(), category.NewV1())
+		g := group.Middleware(middleware.MiddlewareHandlerResponse)
+		g.Bind(book.NewV1(), ad.NewV1(), category.NewV1())
+		g.Middleware(middleware.MiddlewareAuth).Bind(user.NewV1())
 	})
 }
