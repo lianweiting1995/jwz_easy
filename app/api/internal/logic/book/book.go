@@ -5,14 +5,12 @@ import (
 	"errors"
 	"fmt"
 	"github.com/gogf/gf/v2/errors/gerror"
+	model2 "github.com/sea-team/gofound/searcher/model"
+	"golang.org/x/net/context"
 	book2 "jwz_easy/app/api/internal/const/book"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"slices"
 	"strings"
-	"time"
-
-	model2 "github.com/sea-team/gofound/searcher/model"
-	"golang.org/x/net/context"
 
 	"jwz_easy/app/api/internal/composer/gofund"
 	err2 "jwz_easy/app/api/internal/err"
@@ -246,7 +244,6 @@ func (s *sBook) Detail(ctx context.Context, input model.BookDetailInput) (*model
 
 	reTags := make([]model.BookTag, len(tags))
 	reCates := make([]model.BookCate, len(cates))
-	reSources := make([]model.Source, len(sources))
 
 	if len(tags) > 0 {
 		for index, tVal := range tags {
@@ -266,37 +263,6 @@ func (s *sBook) Detail(ctx context.Context, input model.BookDetailInput) (*model
 		}
 	}
 
-	if len(sources) > 0 {
-		websMap := map[uint]entity.CollectWeb{}
-		if len(webs) > 0 {
-			for _, val := range webs {
-				websMap[val.Id] = val
-			}
-		}
-		for index, sVal := range sources {
-			webName := ""
-			var rule string
-			if v, ok := websMap[sVal.CollectWebId]; ok {
-				rule = v.Rule
-				webName = v.Name
-			}
-			var lastTime time.Time
-			if sVal.LastUpdateAt != nil {
-				lastTime = sVal.LastUpdateAt.Time
-			}
-
-			reSources[index] = model.Source{
-				Id:              sVal.Id,
-				Url:             sVal.Url,
-				WebName:         webName,
-				ChapterNumber:   sVal.ChapterNumber,
-				LastUpdate:      lastTime,
-				Rule:            rule,
-				LastChapterName: sVal.LastChapterName,
-			}
-		}
-	}
-
 	return &model.Book{
 		Id:          book.Id,
 		Author:      author.Name,
@@ -304,8 +270,11 @@ func (s *sBook) Detail(ctx context.Context, input model.BookDetailInput) (*model
 		Cover:       global.ImgDomain + book.Cover,
 		Description: strings.TrimLeft(book.Description, "\n"),
 		Tags:        reTags,
-		Sources:     reSources,
 		Cates:       reCates,
+		IsFinish: slices.Contains([]int{
+			book2.FinishEnd,
+			book2.FinishBreakUpdate,
+		}, book.IsFinsh),
 	}, nil
 }
 

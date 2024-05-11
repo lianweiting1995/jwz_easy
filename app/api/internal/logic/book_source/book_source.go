@@ -5,9 +5,11 @@ import (
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/os/gtime"
 	"golang.org/x/net/context"
+	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/do"
+	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
 )
 
@@ -48,4 +50,81 @@ func (s *sBookSource) UpdateWithId(ctx context.Context, input model.BookSourceUp
 	}
 
 	return nil
+}
+
+// GetCollectSources 获取采集资源的数据
+func (s *sBookSource) GetCollectSources(ctx context.Context, input model.GetCollectSourcesInput) (*model.GetCollectSourcesOutput, error) {
+	var (
+		sources []entity.BookSource
+	)
+	records, err := dao.BookSource.Ctx(ctx).Where("book_id = ?", input.BookId).
+		Where("collect_web_id in (?)", dao.CollectWeb.Ctx(ctx).Where("status = ?", collect_web.StatusTrue).Fields("id")).
+		OrderDesc("weight").
+		All()
+	if err == nil {
+		if records.IsEmpty() {
+			return &model.GetCollectSourcesOutput{}, nil
+		}
+		err = records.Structs(&sources)
+	}
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	var collectWebIds []uint
+	for _, val := range sources {
+		collectWebIds = append(collectWebIds, val.CollectWebId)
+	}
+	// 获取采集站信息
+	var collectWeb []entity.CollectWeb
+	collectWebRecord, err := dao.CollectWeb.Ctx(ctx).WhereIn("id", collectWebIds).All()
+	if err == nil {
+		err = collectWebRecord.Structs(&collectWeb)
+	}
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	webMap := map[uint]entity.CollectWeb{}
+	for _, val := range collectWeb {
+		webMap[val.Id] = val
+	}
+
+	var reSources []model.CollectSource
+	for _, val := range sources {
+		var (
+			webName    string
+			rule       string
+			customRule string
+			isProxy    bool
+		)
+		if wm, ok := webMap[val.CollectWebId]; ok {
+			webName = wm.Name
+			rule = wm.Rule
+			customRule = wm.CustomRules
+			isProxy = wm.IsUseProxy == collect_web.IsUseProxyTrue
+		}
+		tmpSource := model.CollectSource{
+			Id:              val.Id,
+			Url:             val.Url,
+			ChapterNumber:   val.ChapterNumber,
+			WebName:         webName,
+			Rule:            rule,
+			CustomRule:      customRule,
+			LastChapterName: val.LastChapterName,
+			IsProxy:         isProxy,
+			Content:         val.Content,
+		}
+		if val.LastUpdateAt != nil {
+			tmpSource.LastUpdate = val.LastUpdateAt.Time
+		}
+		if val.LastCollectAt != nil {
+			tmpSource.LastCollect = val.LastCollectAt.Time
+		}
+
+		reSources = append(reSources, tmpSource)
+	}
+
+	return &model.GetCollectSourcesOutput{
+		Sources: reSources,
+	}, nil
 }

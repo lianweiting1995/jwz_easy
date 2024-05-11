@@ -32,8 +32,8 @@ type Book struct {
 	Description string
 	LastUpdate  time.Time
 	Tags        []BookTag
-	Sources     []Source
 	Cates       []BookCate
+	IsFinish    bool
 }
 
 type BookCate struct {
@@ -44,17 +44,6 @@ type BookCate struct {
 type BookTag struct {
 	Id   uint
 	Name string
-}
-
-type Source struct {
-	Id              uint
-	Url             string
-	ChapterNumber   int
-	LastUpdate      time.Time
-	WebName         string
-	Rule            string
-	CustomRule      string
-	LastChapterName string
 }
 
 type BookDelInput struct {

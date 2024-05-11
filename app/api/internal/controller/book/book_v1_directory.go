@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"github.com/gogf/gf/v2/frame/g"
+	"jwz_easy/app/api/internal/event"
+	"jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
 	"strings"
@@ -56,16 +58,11 @@ func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res
 
 	// 插入信息
 	if contentResult.Content != nil && data == nil {
-		go func() {
-			err := service.BookSource().UpdateWithId(context.TODO(), model.BookSourceUpdateWithIdInput{
-				Id:            sourceId,
-				Content:       contentResult.Content,
-				LastCollectAt: time.Now(),
-			})
-			if err != nil {
-				g.Log().Errorf(ctx, "update book source content failed!! \n %+v", err)
-			}
-		}()
+		_ = global.Event.Process(context.TODO(), event.BookSourceEvent, event.BookSourcePayload{
+			SourceId: sourceId,
+			Content:  contentResult.Content,
+			Date:     time.Now(),
+		}, false)
 	}
 
 	items := []v1.BookChapter{}

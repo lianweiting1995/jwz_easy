@@ -19,6 +19,7 @@ type BookSource struct {
 	LastUpdateAt    *gtime.Time `json:"last_update_at"    ` // 最后的更新时间
 	LastCollectAt   *gtime.Time `json:"last_collect_at"   ` // 最后的采集时间
 	Content         []byte      `json:"content"           ` // 章节内容
+	Weight          int         `json:"weight"            ` // 权重，越大则优先选中
 	CreatedAt       *gtime.Time `json:"created_at"        ` //
 	UpdatedAt       *gtime.Time `json:"updated_at"        ` //
 	DeletedAt       *gtime.Time `json:"deleted_at"        ` //

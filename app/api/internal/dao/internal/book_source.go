@@ -29,6 +29,7 @@ type BookSourceColumns struct {
 	LastUpdateAt    string // 最后的更新时间
 	LastCollectAt   string // 最后的采集时间
 	Content         string // 章节内容
+	Weight          string // 权重，越大则优先选中
 	CreatedAt       string //
 	UpdatedAt       string //
 	DeletedAt       string //
@@ -45,6 +46,7 @@ var bookSourceColumns = BookSourceColumns{
 	LastUpdateAt:    "last_update_at",
 	LastCollectAt:   "last_collect_at",
 	Content:         "content",
+	Weight:          "weight",
 	CreatedAt:       "created_at",
 	UpdatedAt:       "updated_at",
 	DeletedAt:       "deleted_at",

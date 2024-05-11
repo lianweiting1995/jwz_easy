@@ -6,4 +6,5 @@ import "jwz_easy/app/api/internal/listener"
 var Listeners = []listener.IListener{
 	listener.NewDemo(),
 	listener.NewIBookLogListener(),
+	listener.NewIBookSourceListener(),
 }

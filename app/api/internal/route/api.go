@@ -15,8 +15,8 @@ func ApiGroup(s *ghttp.Server) {
 	s.BindMiddlewareDefault(middleware.MiddlewareCors)
 
 	s.Group("/api/v1", func(group *ghttp.RouterGroup) {
-		g := group.Middleware(middleware.MiddlewareHandlerResponse)
-		g.Bind(book.NewV1(), ad.NewV1(), category.NewV1())
+		g := group.Middleware(middleware.MiddlewareHandlerResponse, middleware.MiddlewareIdentity)
+		g = g.Bind(book.NewV1(), ad.NewV1(), category.NewV1())
 		g.Middleware(middleware.MiddlewareAuth).Bind(user.NewV1())
 	})
 }

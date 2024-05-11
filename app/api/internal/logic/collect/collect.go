@@ -609,12 +609,34 @@ func toRequestWeb(ctx context.Context, customRule model.CollectWebCustomRule, Is
 
 // Content 获取章节内容
 func (s *sCollect) Content(ctx context.Context, input model.CollectContentInput) (*model.CollectContentOutput, error) {
+	// 获取保存章节的路径
+	chapterPathVar, err := g.Cfg().Get(ctx, "book_chapter_path")
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	chapterPath := chapterPathVar.String()
+	if chapterPath == "" {
+		return nil, gerror.New("Save book path is not exists")
+	}
+	chapterPath = strings.TrimRight(chapterPath, "/")
+	chapterDir := fmt.Sprintf("%s/%d_%s", chapterPath, input.BookSourceId, input.BookName)
+	chapterFile := fmt.Sprintf("%s/%d_%s.txt", chapterDir, input.Index, input.ChapterName)
+	if _, err = os.Stat(chapterFile); err == nil {
+		//result, err := os.ReadFile(chapterFile)
+		//if err != nil {
+		//	return nil, gerror.Cause(err)
+		//}
+		//return &model.CollectContentOutput{
+		//	Content: result,
+		//}, nil
+	}
+
 	// 提取自定义规则
 	if input.CustomRules == "" {
 		return nil, gerror.Cause(errors.New("custom rule is not exists"))
 	}
 	var customRule model.CollectWebCustomRule
-	err := json.Unmarshal([]byte(input.CustomRules), &customRule)
+	err = json.Unmarshal([]byte(input.CustomRules), &customRule)
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
@@ -668,27 +690,11 @@ func (s *sCollect) Content(ctx context.Context, input model.CollectContentInput)
 	// 异步保存章节数据
 	go func() {
 		var err error
-
 		defer func() {
 			if err != nil {
 				g.Log("collect_detail").Errorf(context.TODO(), "collect book detail failed!! 【%+v】", err)
 			}
 		}()
-
-		// 获取保存章节的路径
-		chapterPathVar, err := g.Cfg().Get(ctx, "server.book_chapter_path")
-		if err != nil {
-			return
-		}
-		chapterPath := chapterPathVar.String()
-		if chapterPath == "" {
-			err = gerror.New("Save book path is not exists")
-			return
-		}
-
-		chapterPath = strings.TrimRight(chapterPath, "/")
-		chapterDir := fmt.Sprintf("%s/%d_%s", chapterPath, input.BookSourceId, input.BookName)
-		chapterFile := fmt.Sprintf("%s/%d_%s.txt", chapterDir, input.Index, input.ChapterName)
 
 		mutex := sync.Mutex{}
 		mutex.Lock()

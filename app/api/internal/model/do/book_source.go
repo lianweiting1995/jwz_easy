@@ -21,6 +21,7 @@ type BookSource struct {
 	LastUpdateAt    *gtime.Time // 最后的更新时间
 	LastCollectAt   *gtime.Time // 最后的采集时间
 	Content         []byte      // 章节内容
+	Weight          interface{} // 权重，越大则优先选中
 	CreatedAt       *gtime.Time //
 	UpdatedAt       *gtime.Time //
 	DeletedAt       *gtime.Time //
