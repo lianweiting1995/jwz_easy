@@ -6,6 +6,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/url"
+	"os"
+	"regexp"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+
 	"github.com/PuerkitoBio/goquery"
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/encoding/gcharset"
@@ -13,6 +21,7 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gtime"
 	model2 "github.com/sea-team/gofound/searcher/model"
+
 	"jwz_easy/app/api/internal/composer/queue"
 	book2 "jwz_easy/app/api/internal/const/book"
 	"jwz_easy/app/api/internal/const/book_log"
@@ -24,13 +33,6 @@ import (
 	"jwz_easy/app/api/internal/model/do"
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
-	"net/url"
-	"os"
-	"regexp"
-	"slices"
-	"strings"
-	"sync"
-	"time"
 )
 
 type sCollect struct {
@@ -622,13 +624,13 @@ func (s *sCollect) Content(ctx context.Context, input model.CollectContentInput)
 	chapterDir := fmt.Sprintf("%s/%d_%s", chapterPath, input.BookSourceId, input.BookName)
 	chapterFile := fmt.Sprintf("%s/%d_%s.txt", chapterDir, input.Index, input.ChapterName)
 	if _, err = os.Stat(chapterFile); err == nil {
-		//result, err := os.ReadFile(chapterFile)
-		//if err != nil {
-		//	return nil, gerror.Cause(err)
-		//}
-		//return &model.CollectContentOutput{
-		//	Content: result,
-		//}, nil
+		result, err := os.ReadFile(chapterFile)
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
+		return &model.CollectContentOutput{
+			Content: result,
+		}, nil
 	}
 
 	// 提取自定义规则
@@ -687,6 +689,12 @@ func (s *sCollect) Content(ctx context.Context, input model.CollectContentInput)
 
 	result = strings.TrimSpace(result)
 
+	docResult, err := goquery.NewDocumentFromReader(bytes.NewBufferString(result))
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	result = docResult.Text()
+
 	// 异步保存章节数据
 	go func() {
 		var err error
@@ -708,13 +716,7 @@ func (s *sCollect) Content(ctx context.Context, input model.CollectContentInput)
 			}
 		}
 
-		_, err = os.Stat(chapterFile)
-		if os.IsNotExist(err) {
-			err = os.WriteFile(chapterFile, []byte(result), 0644)
-			if err != nil {
-				return
-			}
-		}
+		err = os.WriteFile(chapterFile, []byte(result), 0644)
 	}()
 
 	return &model.CollectContentOutput{

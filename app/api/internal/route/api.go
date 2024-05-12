@@ -11,12 +11,18 @@ import (
 )
 
 func ApiGroup(s *ghttp.Server) {
-	// 添加跨域
-	s.BindMiddlewareDefault(middleware.MiddlewareCors)
 
 	s.Group("/api/v1", func(group *ghttp.RouterGroup) {
-		g := group.Middleware(middleware.MiddlewareHandlerResponse, middleware.MiddlewareIdentity)
-		g = g.Bind(book.NewV1(), ad.NewV1(), category.NewV1())
-		g.Middleware(middleware.MiddlewareAuth).Bind(user.NewV1())
+		group.Middleware(middleware.MiddlewareCors,
+			middleware.MiddlewareIdentity,
+			middleware.MiddlewareHandlerResponse,
+		).Bind(book.NewV1(), ad.NewV1(), category.NewV1())
+	})
+
+	s.Group("/api/v1", func(group *ghttp.RouterGroup) {
+		group.Middleware(middleware.MiddlewareCors,
+			middleware.MiddlewareIdentity,
+			middleware.MiddlewareAuth,
+			middleware.MiddlewareHandlerResponse).Bind(user.NewV1())
 	})
 }

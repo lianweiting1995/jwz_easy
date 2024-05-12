@@ -2,12 +2,14 @@ package book
 
 import (
 	"context"
-	"github.com/gogf/gf/v2/frame/g"
-	"jwz_easy/app/api/internal/dao"
-	"jwz_easy/app/api/internal/model/entity"
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/gogf/gf/v2/frame/g"
+
+	"jwz_easy/app/api/internal/dao"
+	"jwz_easy/app/api/internal/model/entity"
 
 	"github.com/gogf/gf/v2/errors/gcode"
 	"github.com/gogf/gf/v2/errors/gerror"
@@ -92,12 +94,12 @@ func (c *ControllerV1) BookDetail(ctx context.Context, req *v1.BookDetailReq) (r
 	if len(bookSourceOutput.Sources) > 0 {
 		// 获取已经采集过的章节源
 		var detailSource *model.CollectSource
-		for _, val := range bookSourceOutput.Sources {
-			if val.Content != nil {
-				detailSource = &val
-				break
-			}
-		}
+		// for _, val := range bookSourceOutput.Sources {
+		// 	if val.Content != nil {
+		// 		detailSource = &val
+		// 		break
+		// 	}
+		// }
 		if detailSource == nil {
 			detailSource = &bookSourceOutput.Sources[0]
 		}

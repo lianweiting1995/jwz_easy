@@ -2,11 +2,13 @@ package collect_test
 
 import (
 	"fmt"
-	"golang.org/x/net/context"
-	"jwz_easy/app/api/internal/logic/collect"
-	"jwz_easy/app/api/internal/model"
 	"testing"
 	"time"
+
+	"golang.org/x/net/context"
+
+	"jwz_easy/app/api/internal/logic/collect"
+	"jwz_easy/app/api/internal/model"
 )
 
 func TestSCollect_Content(t *testing.T) {

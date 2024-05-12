@@ -2,12 +2,18 @@ package cmd
 
 import (
 	"context"
+	"net/http"
+	"net/url"
+	"os"
+	"strings"
+
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/net/ghttp"
 	"github.com/gogf/gf/v2/os/gcmd"
 	"github.com/gogf/gf/v2/os/gcron"
 	"github.com/gogf/gf/v2/os/gproc"
 	"github.com/sea-team/gofound/global"
+
 	"jwz_easy/app/api/internal/composer/event"
 	"jwz_easy/app/api/internal/composer/gofund"
 	"jwz_easy/app/api/internal/composer/queue"
@@ -15,10 +21,6 @@ import (
 	global2 "jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/route"
 	"jwz_easy/app/api/resource"
-	"net/http"
-	"net/url"
-	"os"
-	"strings"
 )
 
 var (
