@@ -48,7 +48,7 @@ func (v Verify) GenerateCode(length int) string {
 }
 
 func (v Verify) Put(ctx context.Context, key, code string) error {
-	err := v.rdb.HMSet(ctx, v.key(key), v.Data(code, 0))
+	err := v.rdb.HMSet(ctx, v.key(key), v.data(code, 0))
 	if err != nil {
 		return gerror.Cause(err)
 	}
@@ -61,7 +61,7 @@ func (v Verify) key(key string) string {
 	return fmt.Sprintf("code:%s", key)
 }
 
-func (v Verify) Data(code string, curTime int) map[string]interface{} {
+func (v Verify) data(code string, curTime int) map[string]interface{} {
 	return map[string]interface{}{
 		"code":     code,
 		"cur_time": curTime,

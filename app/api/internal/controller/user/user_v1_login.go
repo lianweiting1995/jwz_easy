@@ -9,6 +9,6 @@ import (
 	"jwz_easy/app/api/api/user/v1"
 )
 
-func (c *ControllerV1) UserDetail(ctx context.Context, req *v1.UserDetailReq) (res *v1.UserDetailRes, err error) {
+func (c *ControllerV1) Login(ctx context.Context, req *v1.LoginReq) (res *v1.LoginRes, err error) {
 	return nil, gerror.NewCode(gcode.CodeNotImplemented)
 }

@@ -3,17 +3,43 @@ package v1
 import "github.com/gogf/gf/v2/frame/g"
 
 type UserReq struct {
-	g.Meta `path:"/user" method:"get" tags:"User" summary:"get user list"`
+	g.Meta `path:"/user" method:"get" tags:"User" summary:"get user info"`
 }
 
 type UserRes struct {
 	g.Meta `mime:"application/json"`
 }
 
-type UserDetailReq struct {
-	g.Meta `path:"/user/detail" method:"get" tags:"User" summary:"get user detail"`
+type LoginReq struct {
+	g.Meta `path:"/login" method:"post" tags:"User" summary:"user login"`
 }
 
-type UserDetailRes struct {
-	g.Meta `mime:"application/json"`
+type LoginRes struct {
+	Token  string // 登录token
+	expire int    // 过期时间
+}
+
+type LogoutReq struct {
+	g.Meta `path:"/logout" method:"post" tags:"User" summary:"user logout"`
+}
+
+type LogoutRes struct {
+}
+
+type SigOutReq struct {
+	g.Meta `path:"/sign-out" method:"post" tags:"User" summary:"user sign out"`
+}
+
+type SigOutRes struct {
+}
+
+type RegisterReq struct {
+	g.Meta   `path:"/register" method:"put" tags:"User" summary:"user register"`
+	Account  string `v:"required"`
+	Password string `v:"required"`
+	Code     string `v:"required"`
+	Type     int
+}
+
+type RegisterRes struct {
 }
