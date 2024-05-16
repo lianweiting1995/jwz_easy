@@ -20,6 +20,11 @@ redis:
     db: 0
     pass:
     idleTimeout: 600
+  verify:
+    address: 127.0.0.1:6379
+    pass:
+    db: 2
+    idleTimeout: 600
 asynq:
   address: 127.0.0.1:6378
   db: 1
@@ -50,3 +55,15 @@ gofund:
   timeout: 600 # 数据库关闭超时时间
   shard: 10 # 分片数量
   bufferNum: 1000 # 分片缓冲数量
+  debug: false
+jwt:
+  expire: 360
+  key: thisisademo
+  sub: book.lian.digital
+  issuer: jwz_easy
+email:
+  from: jwzeasy@163.com
+  pass: BLCIQQOZYHBHYYDI
+  port: 465
+  host: smtp.163.com
+  ssl: true
