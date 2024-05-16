@@ -6,7 +6,7 @@ import (
 
 type EmailSendReq struct {
 	g.Meta `path:"/email/send" method:"get" tags:"Verify" summary:"send email"`
-	Email  string `v:"required"`
+	Email  string `v:"required|email"`
 }
 
 type EmailSendRes struct {

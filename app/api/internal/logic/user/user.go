@@ -2,9 +2,9 @@ package user
 
 import (
 	"context"
-	"crypto/sha256"
 
 	"github.com/gogf/gf/v2/errors/gerror"
+	"golang.org/x/crypto/bcrypt"
 
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/helper"
@@ -31,12 +31,12 @@ func (s *sUser) Register(ctx context.Context, input model.RegisterInput) (*model
 		return nil, gerror.Cause(err)
 	}
 
-	password := []byte(input.Password)
-	hashes := sha256.New()
-	hashPwd := hashes.Sum(password)
-	encodePwd := string(hashPwd)
+	bytes, err := bcrypt.GenerateFromPassword([]byte(input.Password), bcrypt.DefaultCost)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
 
-	id, err := dao.User.Ctx(ctx).InsertAndGetId(do.User{Email: input.Email, Password: encodePwd})
+	id, err := dao.User.Ctx(ctx).InsertAndGetId(do.User{Email: input.Email, Password: string(bytes)})
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
