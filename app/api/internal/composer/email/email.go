@@ -13,9 +13,10 @@ type Email struct {
 }
 
 type EmailPayload struct {
-	To      string
-	Subject string
-	Data    []byte
+	To          string
+	Subject     string
+	Data        []byte
+	ContentType string
 }
 
 type cfg struct {
@@ -40,11 +41,14 @@ func (e Email) Send(ctx context.Context, payload EmailPayload) error {
 	if err != nil {
 		return gerror.Cause(err)
 	}
+	if payload.ContentType == "" {
+		payload.ContentType = "text/plain"
+	}
 	m := gomail.NewMessage()
 	m.SetHeader("From", c.From)
 	m.SetHeader("To", payload.To)
 	m.SetHeader("Subject", payload.Subject)
-	m.SetBody("text/plain", string(payload.Data))
+	m.SetBody(payload.ContentType, string(payload.Data))
 	d := gomail.NewDialer(c.Host, c.Port, c.From, c.Pass)
 	d.TLSConfig = &tls.Config{InsecureSkipVerify: c.Ssl}
 

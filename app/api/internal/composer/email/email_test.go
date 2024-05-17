@@ -10,9 +10,11 @@ import (
 func TestEmail_Send(t *testing.T) {
 	e := email.New()
 	err := e.Send(context.TODO(), email.EmailPayload{
-		To:      "1339861751@qq.com",
-		Subject: "Hello",
-		Data:    []byte("This is a text ,please send"),
+		To:          "1339861751@qq.com",
+		Subject:     "聚文斋验证码",
+		ContentType: "text/html",
+		Data: []byte(`
+`),
 	})
 	if err != nil {
 		panic(err)
