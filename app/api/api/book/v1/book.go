@@ -10,10 +10,10 @@ type BookListReq struct {
 	g.Meta     `path:"/book" tags:"Book" method:"get" summary:"get book list"`
 	CategoryId int
 	TagId      int
-	Keyword    string
-	LastId     int `p:"last_id" v:"required#input id"`
-	PageSize   int `p:"page_size" v:"required|between:1,20#input limit|overwrite number"`
-	Page       int `v:"required|min:1#page is empty|invalid page"`
+	Keyword    string `p:"keyword"`
+	LastId     int    `p:"last_id" v:"required#input id"`
+	PageSize   int    `p:"page_size" v:"required|between:1,20#input limit|overwrite number"`
+	Page       int    `v:"required|min:1#page is empty|invalid page"`
 }
 
 type BookListRes struct {
