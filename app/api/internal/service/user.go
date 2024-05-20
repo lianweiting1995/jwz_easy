@@ -12,7 +12,9 @@ import (
 
 type (
 	IUser interface {
-		Register(ctx context.Context, input model.RegisterInput) (*model.RegisterOutput, error)
+		CreateWithEmail(ctx context.Context, input model.CreateInput) (*model.CreateOutput, error)
+		// LoginWithEmail 通过Uid 登录
+		LoginWithEmail(ctx context.Context, input model.LoginInput) (*model.LoginOutput, error)
 	}
 )
 

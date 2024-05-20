@@ -14,11 +14,8 @@ import (
 )
 
 func (c *ControllerV1) Register(ctx context.Context, req *v1.RegisterReq) (res *v1.RegisterRes, err error) {
-	_, err = service.User().Register(ctx, model.RegisterInput{
-		Email:    req.Account,
-		Code:     req.Code,
-		Password: req.Password,
-	})
+	v := helper.NewVerify()
+	err = v.Check(ctx, req.Account, req.Code)
 	if err != nil {
 		if errors.Is(err, helper.VerifyFailedErr) || errors.Is(err, helper.VerifyNotExists) {
 			return nil, gerror.NewCode(gcode.CodeBusinessValidationFailed, "验证失败")
@@ -27,6 +24,13 @@ func (c *ControllerV1) Register(ctx context.Context, req *v1.RegisterReq) (res *
 		} else {
 			return nil, gerror.NewCode(gcode.CodeInvalidOperation, err.Error())
 		}
+	}
+	_, err = service.User().CreateWithEmail(ctx, model.CreateInput{
+		Email:    req.Account,
+		Password: req.Password,
+	})
+	if err != nil {
+		return nil, gerror.NewCode(gcode.CodeInvalidOperation, err.Error())
 	}
 
 	return nil, nil

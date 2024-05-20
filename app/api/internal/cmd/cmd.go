@@ -103,7 +103,7 @@ func initCronRun(ctx context.Context) {
 			panic(err)
 		}
 	}
-	// Register shutdown handler.
+	// Create shutdown handler.
 	gproc.AddSigHandlerShutdown(func(sig os.Signal) {
 		g.Log().Info(ctx, `cron job shutdown`)
 	})

@@ -1,11 +1,19 @@
 package model
 
-type RegisterInput struct {
+type CreateInput struct {
 	Email    string
 	Password string
-	Code     string
 }
 
-type RegisterOutput struct {
+type CreateOutput struct {
 	Id int64
+}
+
+type LoginInput struct {
+	Email    string
+	Password string
+}
+
+type LoginOutput struct {
+	Uid uint
 }

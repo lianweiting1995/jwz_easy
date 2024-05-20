@@ -11,12 +11,14 @@ type UserRes struct {
 }
 
 type LoginReq struct {
-	g.Meta `path:"/login" method:"post" tags:"User" summary:"user login"`
+	g.Meta   `path:"/login" method:"post" tags:"User" summary:"user login"`
+	Account  string `v:"required"`
+	Password string `v:"required"`
 }
 
 type LoginRes struct {
 	Token  string // 登录token
-	expire int    // 过期时间
+	Expire int64  // 过期时间
 }
 
 type LogoutReq struct {

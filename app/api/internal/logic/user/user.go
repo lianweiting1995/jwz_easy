@@ -2,14 +2,16 @@ package user
 
 import (
 	"context"
+	"errors"
 
 	"github.com/gogf/gf/v2/errors/gerror"
 	"golang.org/x/crypto/bcrypt"
 
 	"jwz_easy/app/api/internal/dao"
-	"jwz_easy/app/api/internal/helper"
+	err2 "jwz_easy/app/api/internal/err"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/do"
+	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
 )
 
@@ -24,13 +26,15 @@ func New() service.IUser {
 	return &sUser{}
 }
 
-func (s *sUser) Register(ctx context.Context, input model.RegisterInput) (*model.RegisterOutput, error) {
-	v := helper.NewVerify()
-	err := v.Check(ctx, input.Email, input.Code)
+func (s *sUser) CreateWithEmail(ctx context.Context, input model.CreateInput) (*model.CreateOutput, error) {
+	// 判断账号是否存在
+	userRecord, err := dao.User.Ctx(ctx).Where("email = ?", input.Email).Fields("id").One()
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
-
+	if !userRecord.IsEmpty() {
+		return nil, gerror.Cause(errors.New("email is register"))
+	}
 	bytes, err := bcrypt.GenerateFromPassword([]byte(input.Password), bcrypt.DefaultCost)
 	if err != nil {
 		return nil, gerror.Cause(err)
@@ -41,7 +45,29 @@ func (s *sUser) Register(ctx context.Context, input model.RegisterInput) (*model
 		return nil, gerror.Cause(err)
 	}
 
-	return &model.RegisterOutput{
+	return &model.CreateOutput{
 		Id: id,
 	}, nil
+}
+
+// LoginWithEmail 通过Uid 登录
+func (s *sUser) LoginWithEmail(ctx context.Context, input model.LoginInput) (*model.LoginOutput, error) {
+	userRecode, err := dao.User.Ctx(ctx).Where("email = ?", input.Email).One()
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	if userRecode.IsEmpty() {
+		return nil, err2.UserNotFoundErr
+	}
+	var user entity.User
+	err = userRecode.Struct(&user)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(input.Password))
+
+	return &model.LoginOutput{
+		Uid: user.Id,
+	}, gerror.Cause(err)
 }

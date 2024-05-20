@@ -57,12 +57,12 @@ func getCfg(ctx context.Context) (*cfg, error) {
 }
 
 func (c UserClaims) GetUid(ctx context.Context, tokenStr string) (int64, error) {
-	claim, err := parse(ctx, tokenStr)
+	claim, err := c.Parse(ctx, tokenStr)
 
 	return claim.Uid, gerror.Cause(err)
 }
 
-func parse(ctx context.Context, tokenStr string) (*UserClaims, error) {
+func (c UserClaims) Parse(ctx context.Context, tokenStr string) (*UserClaims, error) {
 	jwtCfg, err := getCfg(ctx)
 	if err != nil {
 		return nil, gerror.Cause(err)
