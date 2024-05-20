@@ -69,3 +69,12 @@ type BookChapterSourceOutput struct {
 	IsFinsh     bool
 	LastCollect time.Time // 内容的最后更新时间
 }
+
+type BookListTabInput struct {
+	Type  string // 类型：recommend=推荐，new=新人，finish=完结
+	Limit int
+}
+
+type BookListTabOutput struct {
+	Items []Book
+}

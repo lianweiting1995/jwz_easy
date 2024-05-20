@@ -4,13 +4,15 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"slices"
+	"strings"
+
 	"github.com/gogf/gf/v2/errors/gerror"
 	model2 "github.com/sea-team/gofound/searcher/model"
 	"golang.org/x/net/context"
+
 	book2 "jwz_easy/app/api/internal/const/book"
 	"jwz_easy/app/api/internal/const/collect_web"
-	"slices"
-	"strings"
 
 	"jwz_easy/app/api/internal/composer/gofund"
 	err2 "jwz_easy/app/api/internal/err"
@@ -317,6 +319,28 @@ func (s *sBook) ChaptersSource(ctx context.Context, input model.BookChapterSourc
 		}, book.IsFinsh),
 		LastCollect: bookSource.LastCollectAt.Time,
 	}, nil
+}
+
+func (s *sBook) BookListWithRecommend(ctx context.Context, input model.BookListTabInput) (*model.BookListTabOutput, error) {
+	recommendRecord, err := dao.BookRecommend.Ctx(ctx).OrderDesc("weight").
+		Fields("book_id").Limit(input.Limit).All()
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	if recommendRecord.IsEmpty() {
+		return &model.BookListTabOutput{}, nil
+	}
+	var recommendBooks []entity.BookRecommend
+	err = recommendRecord.Structs(&recommendBooks)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	var bookIds []uint
+	for _, val := range recommendBooks {
+		bookIds = append(bookIds, val.BookId)
+	}
+
+	return &model.BookListTabOutput{}, nil
 }
 
 func (s *sBook) Delete(ctx context.Context, input model.BookDelInput) error {

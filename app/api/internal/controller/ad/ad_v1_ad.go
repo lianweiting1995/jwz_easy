@@ -24,7 +24,7 @@ func (c *ControllerV1) Ad(ctx context.Context, req *v1.AdReq) (res *v1.AdRes, er
 		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
 	}
 
-	var re []v1.Ad
+	re := []v1.Ad{}
 	for _, val := range ads {
 		re = append(re, v1.Ad{
 			Title: val.Title,
@@ -35,5 +35,5 @@ func (c *ControllerV1) Ad(ctx context.Context, req *v1.AdReq) (res *v1.AdRes, er
 
 	return &v1.AdRes{
 		Ads: re,
-	}, gerror.NewCode(gcode.CodeNotImplemented)
+	}, nil
 }
