@@ -14,4 +14,22 @@ type BookListRes struct {
 }
 
 type Book struct {
+	Id          uint
+	Author      string
+	Title       string
+	Cover       string
+	Description string
+	Tags        []BookTag
+	Cates       []BookCate
+	IsFinish    bool
+}
+
+type BookCate struct {
+	ID   uint
+	Name string
+}
+
+type BookTag struct {
+	Id   uint
+	Name string
 }

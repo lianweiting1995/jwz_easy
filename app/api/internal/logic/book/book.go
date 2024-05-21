@@ -37,13 +37,13 @@ type sBook struct {
 
 func (s *sBook) List(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
 	if input.Keyword != "" {
-		return searchWithKeyWord(ctx, input)
+		return s.searchWithKeyWord(ctx, input)
 	} else {
-		return search(ctx, input)
+		return s.search(ctx, input)
 	}
 }
 
-func searchWithKeyWord(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
+func (s *sBook) searchWithKeyWord(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
 	goFund := global.ComposerGoFund
 	result, err := goFund.Query(ctx, "book", gofund.SearchInput{
 		Order: "desc",
@@ -103,7 +103,7 @@ func searchWithKeyWord(ctx context.Context, input model.BookListInput) (*model.B
 	}, nil
 }
 
-func search(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
+func (s *sBook) search(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
 	bookDao := dao.Book.Ctx(ctx)
 
 	if input.LastId > 0 {
@@ -125,61 +125,81 @@ func search(ctx context.Context, input model.BookListInput) (*model.BookListOutp
 	var books []model.Book
 	if count > 0 && input.LastId <= count {
 		var eBooks []entity.Book
-		err := bookDao.Page((input.Page-1)*input.PageSize, input.PageSize).OrderDesc("id").Scan(&eBooks)
+		err = bookDao.Page((input.Page-1)*input.PageSize, input.PageSize).OrderDesc("id").Scan(&eBooks)
 		if err != nil && !errors.Is(err, sql.ErrNoRows) {
-			return nil, err
+			return nil, gerror.Cause(err)
 		}
-		var (
-			authorIds []uint
-			bookIds   []uint
-		)
-		for _, eBook := range eBooks {
-			authorIds = append(authorIds, eBook.AuthorId)
-			bookIds = append(bookIds, eBook.Id)
-		}
-
-		// 获取标签数据
-		var tags []entity.BookTag
-		err = dao.BookTag.Ctx(ctx).Where("id in ?", dao.BookTagRelation.Ctx(ctx).WhereIn("book_id", bookIds).Fields("tag_id")).Scan(&tags)
-		if err != nil && !errors.Is(err, sql.ErrNoRows) {
-			return nil, err
-		}
-		var bookTag []model.BookTag
-		for _, val := range tags {
-			bookTag = append(bookTag, model.BookTag{
-				Name: val.Name,
-			})
-		}
-
-		var author []entity.Author
-		err = dao.Author.Ctx(ctx).WhereIn("id", authorIds).Scan(&author)
-		if err != nil && !errors.Is(err, sql.ErrNoRows) {
-			return nil, err
-		}
-		authors := map[uint]string{}
-		for _, val := range author {
-			authors[val.Id] = val.Name
-		}
-		for _, eBook := range eBooks {
-			var authorStr string
-			if a, ok := authors[eBook.AuthorId]; ok {
-				authorStr = a
-			}
-			books = append(books, model.Book{
-				Id:          eBook.Id,
-				Author:      authorStr,
-				Title:       eBook.Title,
-				Cover:       eBook.Cover,
-				Description: eBook.Description,
-				Tags:        bookTag,
-			})
-		}
+		books, err = s.FormatBooks(ctx, eBooks)
 	}
 
 	return &model.BookListOutput{
 		Count: count,
 		Books: books,
-	}, err
+	}, gerror.Cause(err)
+}
+
+func (s *sBook) FormatBooks(ctx context.Context, eBooks []entity.Book) ([]model.Book, error) {
+	var (
+		authorIds []uint
+		bookIds   []uint
+		books     []model.Book
+	)
+	for _, eBook := range eBooks {
+		authorIds = append(authorIds, eBook.AuthorId)
+		bookIds = append(bookIds, eBook.Id)
+	}
+
+	var (
+		tagsRelation []entity.BookTagRelation
+	)
+
+	// 获取标签数据
+	err := dao.BookTagRelation.Ctx(ctx).WhereIn("book_id", bookIds).Scan(&tagsRelation)
+
+	var tags []entity.BookTag
+	err = dao.BookTag.Ctx(ctx).Where("id in ?", dao.BookTagRelation.Ctx(ctx).WhereIn("book_id", bookIds).Fields("tag_id")).Scan(&tags)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return nil, err
+	}
+	var bookTag []model.BookTag
+	for _, val := range tags {
+		bookTag = append(bookTag, model.BookTag{
+			Name: val.Name,
+		})
+	}
+
+	// 获取分类数据
+	var categorys []entity.Category
+	err = dao.Category.Ctx(ctx).Where("id in ?", dao.BookCategoryRelation.Ctx(ctx).WhereIn("book_id", bookIds).Fields("category_id")).Scan(&categorys)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return nil, gerror.Cause(err)
+	}
+
+	var author []entity.Author
+	err = dao.Author.Ctx(ctx).WhereIn("id", authorIds).Scan(&author)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return nil, err
+	}
+	authors := map[uint]string{}
+	for _, val := range author {
+		authors[val.Id] = val.Name
+	}
+	for _, eBook := range eBooks {
+		var authorStr string
+		if a, ok := authors[eBook.AuthorId]; ok {
+			authorStr = a
+		}
+		books = append(books, model.Book{
+			Id:          eBook.Id,
+			Author:      authorStr,
+			Title:       eBook.Title,
+			Cover:       eBook.Cover,
+			Description: eBook.Description,
+			Tags:        bookTag,
+		})
+	}
+
+	return books, nil
 }
 
 func (s *sBook) Detail(ctx context.Context, input model.BookDetailInput) (*model.Book, error) {
@@ -321,6 +341,7 @@ func (s *sBook) ChaptersSource(ctx context.Context, input model.BookChapterSourc
 	}, nil
 }
 
+// BookListWithRecommend 获取推荐列表
 func (s *sBook) BookListWithRecommend(ctx context.Context, input model.BookListTabInput) (*model.BookListTabOutput, error) {
 	recommendRecord, err := dao.BookRecommend.Ctx(ctx).OrderDesc("weight").
 		Fields("book_id").Limit(input.Limit).All()
@@ -339,8 +360,23 @@ func (s *sBook) BookListWithRecommend(ctx context.Context, input model.BookListT
 	for _, val := range recommendBooks {
 		bookIds = append(bookIds, val.BookId)
 	}
+	booksRecord, err := dao.Book.Ctx(ctx).WhereIn("id", bookIds).All()
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	if booksRecord.IsEmpty() {
+		return &model.BookListTabOutput{}, nil
+	}
+	var books []entity.Book
+	err = booksRecord.Structs(&books)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	reBooks, err := s.FormatBooks(ctx, books)
 
-	return &model.BookListTabOutput{}, nil
+	return &model.BookListTabOutput{
+		Items: reBooks,
+	}, gerror.Cause(err)
 }
 
 func (s *sBook) Delete(ctx context.Context, input model.BookDelInput) error {
