@@ -13,22 +13,27 @@ import (
 
 func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *v1.BookListRes, err error) {
 	var (
-		books []model.Book
+		books  []model.Book
+		result *model.BookListTabOutput
 	)
 	switch req.Type {
 	case "recommend":
-		result, err := service.Book().BookListWithRecommend(ctx, model.BookListTabInput{
+		result, err = service.Book().BookListWithRecommend(ctx, model.BookListTabInput{
 			Limit: 10,
 		})
-		if err != nil {
-			return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
-		}
-		books = result.Items
 	case "new":
-		// TODO
+		result, err = service.Book().BookListWithNew(ctx, model.BookListTabInput{
+			Limit: 10,
+		})
 	case "finish":
-		// TODO
+		result, err = service.Book().BookListWithFinish(ctx, model.BookListTabInput{
+			Limit: 10,
+		})
 	}
+	if err != nil {
+		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+	}
+	books = result.Items
 	var reBooks []v1.Book
 	for _, bookVal := range books {
 		tags := []v1.BookTag{}

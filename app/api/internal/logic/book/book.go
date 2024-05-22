@@ -442,6 +442,42 @@ func (s *sBook) BookListWithRecommend(ctx context.Context, input model.BookListT
 	}, gerror.Cause(err)
 }
 
+// BookListWithNew 获取最新更新的数据
+func (s *sBook) BookListWithNew(ctx context.Context, input model.BookListTabInput) (*model.BookListTabOutput, error) {
+	var books []entity.Book
+	err := dao.Book.Ctx(ctx).OrderDesc("last_update_at").Limit(input.Limit).Scan(&books)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return nil, gerror.Cause(err)
+	}
+
+	reBooks := []model.Book{}
+	if len(books) > 0 {
+		reBooks, err = s.FormatBooks(ctx, books)
+	}
+
+	return &model.BookListTabOutput{
+		Items: reBooks,
+	}, gerror.Cause(err)
+}
+
+// BookListWithFinish 获取完结的书籍列表
+func (s *sBook) BookListWithFinish(ctx context.Context, input model.BookListTabInput) (*model.BookListTabOutput, error) {
+	var books []entity.Book
+	err := dao.Book.Ctx(ctx).Where("is_finish", book2.FinishEnd).OrderDesc("id").Limit(input.Limit).Scan(&books)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return nil, gerror.Cause(err)
+	}
+
+	reBooks := []model.Book{}
+	if len(books) > 0 {
+		reBooks, err = s.FormatBooks(ctx, books)
+	}
+
+	return &model.BookListTabOutput{
+		Items: reBooks,
+	}, gerror.Cause(err)
+}
+
 func (s *sBook) Delete(ctx context.Context, input model.BookDelInput) error {
 	// TODO::删除书籍
 	panic("TODO")

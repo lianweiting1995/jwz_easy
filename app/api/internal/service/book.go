@@ -21,6 +21,10 @@ type (
 		ChaptersSource(ctx context.Context, input model.BookChapterSourceIntput) (*model.BookChapterSourceOutput, error)
 		// BookListWithRecommend 获取推荐列表
 		BookListWithRecommend(ctx context.Context, input model.BookListTabInput) (*model.BookListTabOutput, error)
+		// BookListWithNew 获取最新更新的数据
+		BookListWithNew(ctx context.Context, input model.BookListTabInput) (*model.BookListTabOutput, error)
+		// BookListWithFinish 获取完结的书籍列表
+		BookListWithFinish(ctx context.Context, input model.BookListTabInput) (*model.BookListTabOutput, error)
 		Delete(ctx context.Context, input model.BookDelInput) error
 	}
 )
