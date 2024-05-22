@@ -18,6 +18,7 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 		Keyword:    req.Keyword,
 		CategoryId: req.CategoryId,
 		TagId:      req.TagId,
+		Page:       req.Page,
 	})
 	if err != nil {
 		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())

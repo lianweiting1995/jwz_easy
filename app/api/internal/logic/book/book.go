@@ -123,9 +123,9 @@ func (s *sBook) search(ctx context.Context, input model.BookListInput) (*model.B
 		return nil, err
 	}
 	var books []model.Book
-	if count > 0 && input.LastId <= count {
+	if count > 0 {
 		var eBooks []entity.Book
-		err = bookDao.Page((input.Page-1)*input.PageSize, input.PageSize).OrderDesc("id").Scan(&eBooks)
+		err = bookDao.Page(input.Page, input.PageSize).OrderDesc("id").Scan(&eBooks)
 		if err != nil && !errors.Is(err, sql.ErrNoRows) {
 			return nil, gerror.Cause(err)
 		}
@@ -155,22 +155,66 @@ func (s *sBook) FormatBooks(ctx context.Context, eBooks []entity.Book) ([]model.
 
 	// 获取标签数据
 	err := dao.BookTagRelation.Ctx(ctx).WhereIn("book_id", bookIds).Scan(&tagsRelation)
-
-	var tags []entity.BookTag
-	err = dao.BookTag.Ctx(ctx).Where("id in ?", dao.BookTagRelation.Ctx(ctx).WhereIn("book_id", bookIds).Fields("tag_id")).Scan(&tags)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, err
+		return nil, gerror.Cause(err)
 	}
-	var bookTag []model.BookTag
-	for _, val := range tags {
-		bookTag = append(bookTag, model.BookTag{
-			Name: val.Name,
-		})
+	bookTagMap := map[uint][]entity.BookTag{}
+	if len(tagsRelation) > 0 {
+		var tagIds []uint
+		for _, val := range tagsRelation {
+			tagIds = append(tagIds, val.TagId)
+		}
+
+		var tags []entity.BookTag
+		err = dao.BookTag.Ctx(ctx).WhereIn("id", tagIds).Scan(&tags)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return nil, gerror.Cause(err)
+		}
+
+		if len(tags) > 0 {
+			tagMap := map[uint]entity.BookTag{}
+			for _, val := range tags {
+				tagMap[val.Id] = val
+			}
+
+			for _, val := range tagsRelation {
+				if tag, ok := tagMap[val.TagId]; ok {
+					bookTagMap[val.BookId] = append(bookTagMap[val.BookId], tag)
+				}
+			}
+		}
 	}
 
 	// 获取分类数据
-	var categorys []entity.Category
-	err = dao.Category.Ctx(ctx).Where("id in ?", dao.BookCategoryRelation.Ctx(ctx).WhereIn("book_id", bookIds).Fields("category_id")).Scan(&categorys)
+	cateRelation := []entity.BookCategoryRelation{}
+	err = dao.BookCategoryRelation.Ctx(ctx).WhereIn("book_id", bookIds).Scan(&cateRelation)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return nil, gerror.Cause(err)
+	}
+	bookCateMap := map[uint][]entity.Category{}
+	if len(cateRelation) > 0 {
+		var cateIds []uint
+		for _, val := range cateRelation {
+			cateIds = append(cateIds, val.CategoryId)
+		}
+		var categorys []entity.Category
+		err = dao.Category.Ctx(ctx).WhereIn("id", cateIds).Scan(&categorys)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return nil, gerror.Cause(err)
+		}
+		if len(categorys) > 0 {
+			cateMap := map[uint]entity.Category{}
+			for _, val := range categorys {
+				cateMap[val.Id] = val
+			}
+			for _, val := range cateRelation {
+				if cate, ok := cateMap[val.CategoryId]; ok {
+					bookCateMap[val.BookId] = append(bookCateMap[val.BookId], cate)
+				}
+			}
+		}
+	}
+
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, gerror.Cause(err)
 	}
@@ -186,8 +230,26 @@ func (s *sBook) FormatBooks(ctx context.Context, eBooks []entity.Book) ([]model.
 	}
 	for _, eBook := range eBooks {
 		var authorStr string
-		if a, ok := authors[eBook.AuthorId]; ok {
-			authorStr = a
+		if authorName, ok := authors[eBook.AuthorId]; ok {
+			authorStr = authorName
+		}
+		tags := []model.BookTag{}
+		cates := []model.BookCate{}
+		if bookTags, ok := bookTagMap[eBook.Id]; ok && len(bookTags) > 0 {
+			for _, val := range bookTags {
+				tags = append(tags, model.BookTag{
+					Id:   val.Id,
+					Name: val.Name,
+				})
+			}
+		}
+		if bookCates, ok := bookCateMap[eBook.Id]; ok && len(bookCates) > 0 {
+			for _, val := range bookCates {
+				cates = append(cates, model.BookCate{
+					ID:   val.Id,
+					Name: val.Name,
+				})
+			}
 		}
 		books = append(books, model.Book{
 			Id:          eBook.Id,
@@ -195,7 +257,8 @@ func (s *sBook) FormatBooks(ctx context.Context, eBooks []entity.Book) ([]model.
 			Title:       eBook.Title,
 			Cover:       eBook.Cover,
 			Description: eBook.Description,
-			Tags:        bookTag,
+			Tags:        tags,
+			Cates:       cates,
 		})
 	}
 
