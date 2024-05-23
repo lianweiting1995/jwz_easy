@@ -14,6 +14,7 @@ type Ad struct {
 	g.Meta    `orm:"table:ad, do:true"`
 	Id        interface{} //
 	Title     interface{} //
+	Desc      interface{} // 详情
 	Link      interface{} //
 	Cover     interface{} //
 	Type      interface{} // 类型：1=首页滚动,2=详情,3=内容,4=弹窗

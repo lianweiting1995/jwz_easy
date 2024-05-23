@@ -22,6 +22,7 @@ type AdDao struct {
 type AdColumns struct {
 	Id        string //
 	Title     string //
+	Desc      string // 详情
 	Link      string //
 	Cover     string //
 	Type      string // 类型：1=首页滚动,2=详情,3=内容,4=弹窗
@@ -37,6 +38,7 @@ type AdColumns struct {
 var adColumns = AdColumns{
 	Id:        "id",
 	Title:     "title",
+	Desc:      "desc",
 	Link:      "link",
 	Cover:     "cover",
 	Type:      "type",

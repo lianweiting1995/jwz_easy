@@ -23,12 +23,12 @@ type BookListRes struct {
 }
 
 type BookListDetail struct {
-	ID     uint `json:"id"`
-	Title  string
-	Desc   string
-	Icon   string
-	Author string
-	Tags   []BookTag
+	ID     uint      `json:"id"`
+	Title  string    `json:"title"`
+	Desc   string    `json:"desc"`
+	Icon   string    `json:"icon"`
+	Author string    `json:"author"`
+	Tags   []BookTag `json:"tags"`
 }
 
 type BookCategory struct {
@@ -48,13 +48,13 @@ type BookDetailReq struct {
 
 type BookDetailRes struct {
 	g.Meta              `mime:"application/json"`
-	ID                  uint `p:"id"`
-	Title               string
-	Desc                string
-	Icon                string
-	Author              string
-	IsCollect           bool      `p:"is_collect"` // 是否收藏
-	Sources             []Source  // 阅读源
+	ID                  uint      `p:"id"`
+	Title               string    `p:"title"`
+	Desc                string    `p:"desc"`
+	Icon                string    `p:"icon"`
+	Author              string    `p:"author"`
+	IsCollect           bool      `p:"is_collect"`          // 是否收藏
+	Sources             []Source  `p:"sources"`             // 阅读源
 	LastReadSourceId    uint      `p:"last_read_source_id"` // 上一份阅读源ID
 	LastIndex           uint      `p:"last_index"`          // 上一个阅读位置
 	LastReadTime        time.Time `p:"last_read_time"`      // 上一次阅读的时间
@@ -65,16 +65,16 @@ type BookDetailRes struct {
 }
 
 type Chapter struct {
-	Url   string
-	Name  string
-	Index int
+	Url   string `p:"url"`
+	Name  string `p:"name"`
+	Index int    `p:"index"`
 }
 
 type Source struct {
-	Id          uint
-	Url         string
-	WebName     string
-	LastChapter string
-	Rule        string
-	CustomRule  string
+	Id          uint   `p:"id"`
+	Url         string `p:"url"`
+	WebName     string `p:"web_name"`
+	LastChapter string `p:"last_chapter"`
+	Rule        string `p:"rule"`
+	CustomRule  string `p:"custom_rule"`
 }

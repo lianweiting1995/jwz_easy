@@ -14,22 +14,22 @@ type BookListRes struct {
 }
 
 type Book struct {
-	Id          uint
-	Author      string
-	Title       string
-	Cover       string
-	Description string
-	Tags        []BookTag
-	Cates       []BookCate
-	IsFinish    bool
+	Id          uint       `p:"id"`
+	Author      string     `p:"author"`
+	Title       string     `p:"title"`
+	Cover       string     `p:"cover"`
+	Description string     `p:"description"`
+	Tags        []BookTag  `p:"tags"`
+	Cates       []BookCate `p:"cates"`
+	IsFinish    bool       `p:"is_finish"`
 }
 
 type BookCate struct {
-	ID   uint
-	Name string
+	ID   uint   `p:"id"`
+	Name string `p:"name"`
 }
 
 type BookTag struct {
-	Id   uint
-	Name string
+	Id   uint   `p:"id"`
+	Name string `p:"name"`
 }

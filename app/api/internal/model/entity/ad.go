@@ -12,6 +12,7 @@ import (
 type Ad struct {
 	Id        uint        `json:"id"         orm:"id"         ` //
 	Title     string      `json:"title"      orm:"title"      ` //
+	Desc      string      `json:"desc"       orm:"desc"       ` // 详情
 	Link      string      `json:"link"       orm:"link"       ` //
 	Cover     string      `json:"cover"      orm:"cover"      ` //
 	Type      int         `json:"type"       orm:"type"       ` // 类型：1=首页滚动,2=详情,3=内容,4=弹窗

@@ -463,7 +463,7 @@ func (s *sBook) BookListWithNew(ctx context.Context, input model.BookListTabInpu
 // BookListWithFinish 获取完结的书籍列表
 func (s *sBook) BookListWithFinish(ctx context.Context, input model.BookListTabInput) (*model.BookListTabOutput, error) {
 	var books []entity.Book
-	err := dao.Book.Ctx(ctx).Where("is_finish", book2.FinishEnd).OrderDesc("id").Limit(input.Limit).Scan(&books)
+	err := dao.Book.Ctx(ctx).Where("is_finsh", book2.FinishEnd).OrderDesc("id").Limit(input.Limit).Scan(&books)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, gerror.Cause(err)
 	}

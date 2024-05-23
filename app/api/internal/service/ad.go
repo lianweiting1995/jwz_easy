@@ -12,7 +12,7 @@ import (
 
 type (
 	IAd interface {
-		List(ctx context.Context, input model.AdInput) (model.AdOutput, error)
+		List(ctx context.Context, input model.AdInput) (*model.AdOutput, error)
 	}
 )
 
