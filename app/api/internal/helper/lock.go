@@ -1,7 +1,6 @@
 package helper
 
 import (
-	"fmt"
 	"sync"
 )
 
@@ -16,7 +15,9 @@ func NewKeyLock() *KeyLock {
 }
 
 func (kl *KeyLock) lock(key string) {
-	kl.mu[key] = &sync.Mutex{}
+	if _, ok := kl.mu[key]; !ok {
+		kl.mu[key] = &sync.Mutex{}
+	}
 	kl.mu[key].Lock()
 }
 
@@ -29,7 +30,8 @@ func (kl *KeyLock) unlock(key string) {
 
 func (kl *KeyLock) Lock(key string, fn func()) {
 	kl.lock(key)
-	defer kl.unlock(key)
+	defer func() {
+		kl.unlock(key)
+	}()
 	fn()
-	fmt.Println("loading......")
 }
