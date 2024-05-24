@@ -10,7 +10,8 @@ type BookListReq struct {
 }
 
 type BookListRes struct {
-	Items []Book
+	g.Meta `mime:"application/json"`
+	Items  []Book
 }
 
 type Book struct {

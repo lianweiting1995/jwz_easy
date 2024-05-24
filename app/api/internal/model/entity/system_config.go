@@ -6,6 +6,6 @@ package entity
 
 // SystemConfig is the golang structure for table system_config.
 type SystemConfig struct {
-	Key   string `json:"key"   orm:"key"   ` // 键值
-	Value string `json:"value" orm:"value" ` // 值
+	Key   string `json:"key"   ` // 键值
+	Value string `json:"value" ` // 值
 }

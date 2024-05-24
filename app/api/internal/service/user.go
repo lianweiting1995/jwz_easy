@@ -15,6 +15,7 @@ type (
 		CreateWithEmail(ctx context.Context, input model.CreateInput) (*model.CreateOutput, error)
 		// LoginWithEmail 通过Uid 登录
 		LoginWithEmail(ctx context.Context, input model.LoginInput) (*model.LoginOutput, error)
+		GetUserWithId(ctx context.Context, input model.UserInput) (*model.UserOutput, error)
 	}
 )
 

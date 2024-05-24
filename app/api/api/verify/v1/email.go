@@ -10,4 +10,5 @@ type EmailSendReq struct {
 }
 
 type EmailSendRes struct {
+	g.Meta `mime:"application/json"`
 }

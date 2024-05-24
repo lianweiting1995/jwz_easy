@@ -17,3 +17,14 @@ type LoginInput struct {
 type LoginOutput struct {
 	Uid uint
 }
+
+type UserInput struct {
+	Id int64
+}
+
+type UserOutput struct {
+	Avatar   string
+	Nickname string
+	Id       uint
+	Email    string
+}

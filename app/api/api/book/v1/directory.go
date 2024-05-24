@@ -8,7 +8,8 @@ type DirectoryReq struct {
 }
 
 type DirectoryRes struct {
-	Items []BookChapter
+	g.Meta `mime:"application/json"`
+	Items  []BookChapter
 }
 
 type BookChapter struct {

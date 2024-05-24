@@ -8,7 +8,7 @@ func MiddlewareAuth(r *ghttp.Request) {
 
 	uid := r.GetCtxVar("uid").Int64()
 	if uid != 0 {
-		r.Response.Write("uid is not exists")
+		r.Response.Write("uid is not login")
 		return
 	}
 

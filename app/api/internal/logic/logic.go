@@ -7,5 +7,6 @@ import (
 	_ "jwz_easy/app/api/internal/logic/collect"
 	_ "jwz_easy/app/api/internal/logic/collect_web"
 	_ "jwz_easy/app/api/internal/logic/source"
+	_ "jwz_easy/app/api/internal/logic/system"
 	_ "jwz_easy/app/api/internal/logic/user"
 )

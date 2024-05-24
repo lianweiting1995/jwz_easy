@@ -10,6 +10,7 @@ type ContentReq struct {
 }
 
 type ContentRes struct {
+	g.Meta      `mime:"application/json"`
 	Content     []byte
 	NextChapter NextChapter
 	Analysis    Analysis

@@ -2,6 +2,7 @@ package user
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 
 	"github.com/gogf/gf/v2/errors/gerror"
@@ -70,4 +71,22 @@ func (s *sUser) LoginWithEmail(ctx context.Context, input model.LoginInput) (*mo
 	return &model.LoginOutput{
 		Uid: user.Id,
 	}, gerror.Cause(err)
+}
+
+func (s *sUser) GetUserWithId(ctx context.Context, input model.UserInput) (*model.UserOutput, error) {
+	var user entity.User
+	err := dao.User.Ctx(ctx).Where("id = ?", input.Id).Scan(&user)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, errors.New("用户不存在")
+		}
+		return nil, gerror.Cause(err)
+	}
+
+	return &model.UserOutput{
+		Nickname: user.Nickname,
+		Id:       user.Id,
+		Avatar:   user.Avatar,
+		Email:    user.Email,
+	}, nil
 }

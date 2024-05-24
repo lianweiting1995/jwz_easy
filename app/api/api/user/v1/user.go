@@ -7,7 +7,11 @@ type UserReq struct {
 }
 
 type UserRes struct {
-	g.Meta `mime:"application/json"`
+	g.Meta   `mime:"application/json"`
+	Nickname string `p:"nickname"`
+	Avatar   string `p:"avatar"`
+	Id       uint   `p:"id"`
+	Email    string `p:"email"`
 }
 
 type LoginReq struct {
@@ -26,6 +30,7 @@ type LogoutReq struct {
 }
 
 type LogoutRes struct {
+	g.Meta `mime:"application/json"`
 }
 
 type SigOutReq struct {
@@ -44,4 +49,5 @@ type RegisterReq struct {
 }
 
 type RegisterRes struct {
+	g.Meta `mime:"application/json"`
 }

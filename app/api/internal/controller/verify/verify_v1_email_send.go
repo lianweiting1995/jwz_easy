@@ -47,6 +47,8 @@ var template = `<div><br></div><div style="position: relative;"><includetail><di
 </div></includetail></div>`
 
 func (c *ControllerV1) EmailSend(ctx context.Context, req *v1.EmailSendReq) (res *v1.EmailSendRes, err error) {
+	// 限制发送频率
+
 	v := helper.NewVerify()
 	code := v.GenerateCode(6)
 	e := email.New()
