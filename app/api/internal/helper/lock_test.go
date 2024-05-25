@@ -14,7 +14,7 @@ func TestKeyLock_Lock(t *testing.T) {
 	key := "demo"
 	for i := 0; i < 40; i++ {
 		go func(num int) {
-			k.Lock(key, func() {
+			k.LockHandle(key, func() {
 				fmt.Println(num)
 			})
 		}(i)

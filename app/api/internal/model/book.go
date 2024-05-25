@@ -17,6 +17,7 @@ type BookListInput struct {
 	PageSize   int
 	LastId     int
 	Page       int
+	Type       string
 }
 
 type BookListOutput struct {

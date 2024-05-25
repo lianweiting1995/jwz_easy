@@ -23,9 +23,9 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 	if err != nil {
 		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
 	}
-	items := []v1.BookListDetail{}
+	var items []v1.BookListDetail
 	for _, val := range result.Books {
-		tags := []v1.BookTag{}
+		var tags []v1.BookTag
 		items = append(items, v1.BookListDetail{
 			ID:     val.Id,
 			Title:  val.Title,

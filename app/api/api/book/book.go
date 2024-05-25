@@ -13,6 +13,9 @@ import (
 type IBookV1 interface {
 	BookList(ctx context.Context, req *v1.BookListReq) (res *v1.BookListRes, err error)
 	BookDetail(ctx context.Context, req *v1.BookDetailReq) (res *v1.BookDetailRes, err error)
+	RecommendBookList(ctx context.Context, req *v1.RecommendBookListReq) (res *v1.RecommendBookListRes, err error)
+	NewBookList(ctx context.Context, req *v1.NewBookListReq) (res *v1.NewBookListRes, err error)
+	FinishBookList(ctx context.Context, req *v1.FinishBookListReq) (res *v1.FinishBookListRes, err error)
 	Content(ctx context.Context, req *v1.ContentReq) (res *v1.ContentRes, err error)
 	ContentSave(ctx context.Context, req *v1.ContentSaveReq) (res *v1.ContentSaveRes, err error)
 	Directory(ctx context.Context, req *v1.DirectoryReq) (res *v1.DirectoryRes, err error)

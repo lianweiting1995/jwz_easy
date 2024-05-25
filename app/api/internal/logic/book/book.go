@@ -36,11 +36,129 @@ type sBook struct {
 }
 
 func (s *sBook) List(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
+	if input.Type != "" {
+		switch input.Type {
+		case "recommend":
+			return s.listWithRecommend(ctx, input)
+		case "new":
+			return s.listWithNew(ctx, input)
+		case "finish":
+			return s.listWithFinish(ctx, input)
+		}
+	}
 	if input.Keyword != "" {
 		return s.searchWithKeyWord(ctx, input)
 	} else {
 		return s.search(ctx, input)
 	}
+}
+
+// listWithRecommend 获取推荐的书籍列表
+func (s *sBook) listWithRecommend(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
+	m := dao.BookRecommend.Ctx(ctx).
+		OrderDesc("weight").
+		Where("book_id in ?", dao.Book.Ctx(ctx).Fields("id"))
+
+	count, err := m.Count()
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	if count == 0 {
+		return &model.BookListOutput{}, nil
+	}
+
+	recommendRecord, err := m.Fields("book_id").Page(input.Page, input.PageSize).All()
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	if recommendRecord.IsEmpty() {
+		return &model.BookListOutput{}, nil
+	}
+
+	var recommendBooks []entity.BookRecommend
+	err = recommendRecord.Structs(&recommendBooks)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	var bookIds []uint
+	for _, val := range recommendBooks {
+		bookIds = append(bookIds, val.BookId)
+	}
+	booksRecord, err := dao.Book.Ctx(ctx).WhereIn("id", bookIds).All()
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	if booksRecord.IsEmpty() {
+		return &model.BookListOutput{}, nil
+	}
+	var books []entity.Book
+	err = booksRecord.Structs(&books)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	reBooks, err := s.FormatBooks(ctx, books)
+
+	return &model.BookListOutput{
+		Books: reBooks,
+		Count: count,
+	}, gerror.Cause(err)
+}
+
+// listWithNew 获取新书列表
+func (s *sBook) listWithNew(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
+	m := dao.Book.Ctx(ctx)
+	count, err := m.Count()
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	if count == 0 {
+		return &model.BookListOutput{}, nil
+	}
+
+	var books []entity.Book
+	err = m.OrderDesc("last_update_at").Page(input.Page, input.PageSize).Scan(&books)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	reBooks := []model.Book{}
+	if len(books) > 0 {
+		reBooks, err = s.FormatBooks(ctx, books)
+	}
+
+	return &model.BookListOutput{
+		Books: reBooks,
+		Count: count,
+	}, gerror.Cause(err)
+}
+
+// listWithFinish 获取完结书籍
+func (s *sBook) listWithFinish(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
+	m := dao.Book.Ctx(ctx).Where("is_finsh", book2.FinishEnd)
+
+	count, err := m.Count()
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	if count == 0 {
+		return &model.BookListOutput{}, nil
+	}
+
+	var books []entity.Book
+	err = m.OrderDesc("id").Page(input.Page, input.PageSize).Scan(&books)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	var reBooks []model.Book
+	if len(books) > 0 {
+		reBooks, err = s.FormatBooks(ctx, books)
+	}
+
+	return &model.BookListOutput{
+		Books: reBooks,
+		Count: count,
+	}, gerror.Cause(err)
 }
 
 func (s *sBook) searchWithKeyWord(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
@@ -402,80 +520,6 @@ func (s *sBook) ChaptersSource(ctx context.Context, input model.BookChapterSourc
 		}, book.IsFinsh),
 		LastCollect: bookSource.LastCollectAt.Time,
 	}, nil
-}
-
-// BookListWithRecommend 获取推荐列表
-func (s *sBook) BookListWithRecommend(ctx context.Context, input model.BookListTabInput) (*model.BookListTabOutput, error) {
-	recommendRecord, err := dao.BookRecommend.Ctx(ctx).OrderDesc("weight").
-		Fields("book_id").Limit(input.Limit).All()
-	if err != nil {
-		return nil, gerror.Cause(err)
-	}
-	if recommendRecord.IsEmpty() {
-		return &model.BookListTabOutput{}, nil
-	}
-	var recommendBooks []entity.BookRecommend
-	err = recommendRecord.Structs(&recommendBooks)
-	if err != nil {
-		return nil, gerror.Cause(err)
-	}
-	var bookIds []uint
-	for _, val := range recommendBooks {
-		bookIds = append(bookIds, val.BookId)
-	}
-	booksRecord, err := dao.Book.Ctx(ctx).WhereIn("id", bookIds).All()
-	if err != nil {
-		return nil, gerror.Cause(err)
-	}
-	if booksRecord.IsEmpty() {
-		return &model.BookListTabOutput{}, nil
-	}
-	var books []entity.Book
-	err = booksRecord.Structs(&books)
-	if err != nil {
-		return nil, gerror.Cause(err)
-	}
-	reBooks, err := s.FormatBooks(ctx, books)
-
-	return &model.BookListTabOutput{
-		Items: reBooks,
-	}, gerror.Cause(err)
-}
-
-// BookListWithNew 获取最新更新的数据
-func (s *sBook) BookListWithNew(ctx context.Context, input model.BookListTabInput) (*model.BookListTabOutput, error) {
-	var books []entity.Book
-	err := dao.Book.Ctx(ctx).OrderDesc("last_update_at").Limit(input.Limit).Scan(&books)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, gerror.Cause(err)
-	}
-
-	reBooks := []model.Book{}
-	if len(books) > 0 {
-		reBooks, err = s.FormatBooks(ctx, books)
-	}
-
-	return &model.BookListTabOutput{
-		Items: reBooks,
-	}, gerror.Cause(err)
-}
-
-// BookListWithFinish 获取完结的书籍列表
-func (s *sBook) BookListWithFinish(ctx context.Context, input model.BookListTabInput) (*model.BookListTabOutput, error) {
-	var books []entity.Book
-	err := dao.Book.Ctx(ctx).Where("is_finsh", book2.FinishEnd).OrderDesc("id").Limit(input.Limit).Scan(&books)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, gerror.Cause(err)
-	}
-
-	reBooks := []model.Book{}
-	if len(books) > 0 {
-		reBooks, err = s.FormatBooks(ctx, books)
-	}
-
-	return &model.BookListTabOutput{
-		Items: reBooks,
-	}, gerror.Cause(err)
 }
 
 func (s *sBook) Delete(ctx context.Context, input model.BookDelInput) error {
