@@ -6,12 +6,16 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
+	"github.com/gogf/gf/v2/database/gredis"
 	"github.com/gogf/gf/v2/errors/gerror"
+	"github.com/gogf/gf/v2/frame/g"
 	model2 "github.com/sea-team/gofound/searcher/model"
 	"golang.org/x/net/context"
 
 	book2 "jwz_easy/app/api/internal/const/book"
+	"jwz_easy/app/api/internal/const/book_log"
 	"jwz_easy/app/api/internal/const/collect_web"
 
 	"jwz_easy/app/api/internal/composer/gofund"
@@ -35,15 +39,24 @@ func New() service.IBook {
 type sBook struct {
 }
 
+const (
+	cacheRankNew       = "rank:new"
+	cacheRankRecommend = "rank:recommend"
+	cacheRankUpdate    = "rank:update"
+	cacheRankFinish    = "rank:finish"
+)
+
 func (s *sBook) List(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
 	if input.Type != "" {
 		switch input.Type {
-		case "recommend":
+		case "recommend": // 推荐
 			return s.listWithRecommend(ctx, input)
-		case "new":
+		case "new": // 新书
 			return s.listWithNew(ctx, input)
-		case "finish":
+		case "finish": // 完结
 			return s.listWithFinish(ctx, input)
+		case "update": // 最近更新
+
 		}
 	}
 	if input.Keyword != "" {
@@ -58,6 +71,10 @@ func (s *sBook) listWithRecommend(ctx context.Context, input model.BookListInput
 	m := dao.BookRecommend.Ctx(ctx).
 		OrderDesc("weight").
 		Where("book_id in ?", dao.Book.Ctx(ctx).Fields("id"))
+
+	if input.LastId > 0 {
+		m = m.Where("book_id <= ?", input.LastId)
+	}
 
 	count, err := m.Count()
 	if err != nil {
@@ -106,7 +123,11 @@ func (s *sBook) listWithRecommend(ctx context.Context, input model.BookListInput
 
 // listWithNew 获取新书列表
 func (s *sBook) listWithNew(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
-	m := dao.Book.Ctx(ctx)
+	m := dao.Book.Ctx(ctx).Where("add_at > ?", time.Now().Add(-30*24*time.Hour).Format(time.DateTime))
+	if input.LastId > 0 {
+		m = m.Where("id <= ?", input.LastId)
+	}
+
 	count, err := m.Count()
 	if err != nil {
 		return nil, gerror.Cause(err)
@@ -116,12 +137,13 @@ func (s *sBook) listWithNew(ctx context.Context, input model.BookListInput) (*mo
 	}
 
 	var books []entity.Book
-	err = m.OrderDesc("last_update_at").Page(input.Page, input.PageSize).Scan(&books)
+
+	err = m.OrderDesc("add_at").Page(input.Page, input.PageSize).Scan(&books)
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
 
-	reBooks := []model.Book{}
+	var reBooks []model.Book
 	if len(books) > 0 {
 		reBooks, err = s.FormatBooks(ctx, books)
 	}
@@ -135,6 +157,10 @@ func (s *sBook) listWithNew(ctx context.Context, input model.BookListInput) (*mo
 // listWithFinish 获取完结书籍
 func (s *sBook) listWithFinish(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
 	m := dao.Book.Ctx(ctx).Where("is_finsh", book2.FinishEnd)
+
+	if input.LastId > 0 {
+		m = m.Where("id <= ?", input.LastId)
+	}
 
 	count, err := m.Count()
 	if err != nil {
@@ -520,6 +546,139 @@ func (s *sBook) ChaptersSource(ctx context.Context, input model.BookChapterSourc
 		}, book.IsFinsh),
 		LastCollect: bookSource.LastCollectAt.Time,
 	}, nil
+}
+
+// RankList 排行榜
+func (s *sBook) RankList(ctx context.Context, input model.RankInput) (*model.RankOutput, error) {
+	return nil, nil
+}
+
+// 新书排行榜
+func (s *sBook) rankWithNew(ctx context.Context, input model.RankOutput) (*model.RankOutput, error) {
+	return nil, nil
+}
+
+// CacheRankWithNew 缓存新书排行榜
+func (s *sBook) CacheRankWithNew(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
+	var bookLogs []entity.BookLog
+	// 获取新书列表
+	err := dao.BookLog.Ctx(ctx).
+		Where("source = ?", book_log.SourceForeign).
+		Where("book_id in ?", dao.Book.Ctx(ctx).Where("add_at >= ?", time.Now().Add(-30*24*time.Hour).Format(time.DateTime)).Fields("id")).
+		Fields("book_id", "pv").
+		OrderDesc("pv").
+		Limit(200).Scan(&bookLogs)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return nil, gerror.Cause(err)
+	}
+
+	return s.cacheRank(ctx, model.CacheRankInput{
+		CacheKey: cacheRankNew,
+		BookLogs: bookLogs,
+	})
+}
+
+// CacheRankWithUpdate 缓存更新排行榜
+func (s *sBook) CacheRankWithUpdate(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
+	var bookLogs []entity.BookLog
+	err := dao.BookLog.Ctx(ctx).
+		Where("book_id in ?", dao.Book.Ctx(ctx).Where("last_update_at > ?", time.Now().Add(-24*time.Hour).Format(time.DateTime)).Fields("id")).
+		Limit(200).
+		OrderDesc("pv").
+		Scan(&bookLogs)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return nil, gerror.Cause(err)
+	}
+
+	return s.cacheRank(ctx, model.CacheRankInput{
+		CacheKey: cacheRankUpdate,
+		BookLogs: bookLogs,
+	})
+}
+
+// CacheRankWithRecommend 缓存推荐数据
+func (s *sBook) CacheRankWithRecommend(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
+	var bookLogs []entity.BookLog
+	err := dao.BookLog.Ctx(ctx).
+		Where("book_id in ?", dao.BookRecommend.Ctx(ctx).Fields("book_id")).
+		Limit(200).
+		OrderDesc("pv").
+		Scan(&bookLogs)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return nil, gerror.Cause(err)
+	}
+
+	return s.cacheRank(ctx, model.CacheRankInput{
+		CacheKey: cacheRankRecommend,
+		BookLogs: bookLogs,
+	})
+}
+
+// CacheRankWithFinish 缓存完本数据
+func (s *sBook) CacheRankWithFinish(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
+	var bookLogs []entity.BookLog
+	err := dao.BookLog.Ctx(ctx).
+		Where("book_id in ?", dao.Book.Ctx(ctx).Where("is_finsh = ?", book2.FinishEnd).Fields("id")).
+		Limit(200).
+		OrderDesc("pv").
+		Scan(&bookLogs)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return nil, gerror.Cause(err)
+	}
+
+	return s.cacheRank(ctx, model.CacheRankInput{
+		CacheKey: cacheRankFinish,
+		BookLogs: bookLogs,
+	})
+}
+
+func (s *sBook) cacheRank(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
+	bookLogs := input.BookLogs
+	key := input.CacheKey
+
+	if len(bookLogs) > 0 {
+
+		var members []gredis.ZAddMember
+
+		for _, val := range bookLogs {
+			members = append(members, gredis.ZAddMember{
+				Score:  float64(val.Pv),
+				Member: val.BookId,
+			})
+		}
+
+		option := gredis.ZAddOption{}
+		if len(members) > 1 {
+			_, err := g.Redis().ZAdd(ctx, key, &option, members[0], members[1:]...)
+			if err != nil {
+				return nil, gerror.Cause(err)
+			}
+		} else {
+			_, err := g.Redis().ZAdd(ctx, key, &option, members[0])
+			if err != nil {
+				return nil, gerror.Cause(err)
+			}
+		}
+
+	}
+
+	return nil, nil
+}
+
+// 更新排行榜
+func (s *sBook) rankWithUpdate(ctx context.Context, input model.RankOutput) (*model.RankOutput, error) {
+
+	return nil, nil
+}
+
+// 推荐排行榜
+func (s *sBook) rankWithRecommend(ctx context.Context, input model.RankOutput) (*model.RankOutput, error) {
+	return nil, nil
+}
+
+// 完结排行榜
+func (s *sBook) rankWithFinish(ctx context.Context, input model.RankOutput) (*model.RankOutput, error) {
+	return nil, nil
 }
 
 func (s *sBook) Delete(ctx context.Context, input model.BookDelInput) error {

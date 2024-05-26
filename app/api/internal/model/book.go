@@ -1,6 +1,10 @@
 package model
 
-import "time"
+import (
+	"time"
+
+	"jwz_easy/app/api/internal/model/entity"
+)
 
 type BookInput struct {
 	AuthorId      uint
@@ -78,4 +82,26 @@ type BookListTabInput struct {
 
 type BookListTabOutput struct {
 	Items []Book
+}
+
+type RankInput struct {
+	Type     string
+	LastId   int
+	Page     int
+	PageSize int
+}
+
+type RankOutput struct {
+	Count int
+	Books []Book
+}
+
+type CacheRankInput struct {
+	CacheKey string
+	BookLogs []entity.BookLog
+}
+
+type CacheRankOutput struct {
+	Count int
+	Books []Book
 }

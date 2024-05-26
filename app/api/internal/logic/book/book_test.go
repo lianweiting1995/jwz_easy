@@ -6,6 +6,7 @@ import (
 	"time"
 
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
+	_ "github.com/gogf/gf/contrib/nosql/redis/v2"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/sea-team/gofound/global"
 	"golang.org/x/net/context"
@@ -77,4 +78,40 @@ func TestSBook_Detail(t *testing.T) {
 		panic(err)
 	}
 	fmt.Printf("%+v\n", result)
+}
+
+func TestSBook_CacheRankWithNew(t *testing.T) {
+	b := book.New()
+	ctx := context.Background()
+	_, err := b.CacheRankWithNew(ctx, model.CacheRankInput{})
+	if err != nil {
+		panic(err)
+	}
+}
+
+func TestSBook_CacheRankWithFinish(t *testing.T) {
+	b := book.New()
+	ctx := context.Background()
+	_, err := b.CacheRankWithFinish(ctx, model.CacheRankInput{})
+	if err != nil {
+		panic(err)
+	}
+}
+
+func TestSBook_CacheRankWithUpdate(t *testing.T) {
+	b := book.New()
+	ctx := context.Background()
+	_, err := b.CacheRankWithUpdate(ctx, model.CacheRankInput{})
+	if err != nil {
+		panic(err)
+	}
+}
+
+func TestSBook_CacheRankWithRecommend(t *testing.T) {
+	b := book.New()
+	ctx := context.Background()
+	_, err := b.CacheRankWithRecommend(ctx, model.CacheRankInput{})
+	if err != nil {
+		panic(err)
+	}
 }

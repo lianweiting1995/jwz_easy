@@ -23,12 +23,13 @@ type BookListRes struct {
 }
 
 type BookListDetail struct {
-	ID     uint      `json:"id"`
-	Title  string    `json:"title"`
-	Desc   string    `json:"desc"`
-	Icon   string    `json:"icon"`
-	Author string    `json:"author"`
-	Tags   []BookTag `json:"tags"`
+	ID     uint           `json:"id"`
+	Title  string         `json:"title"`
+	Desc   string         `json:"desc"`
+	Icon   string         `json:"icon"`
+	Author string         `json:"author"`
+	Tags   []BookTag      `json:"tags"`
+	Cates  []BookCategory `json:"cates"`
 }
 
 type BookCategory struct {
@@ -113,6 +114,19 @@ type FinishBookListReq struct {
 }
 
 type FinishBookListRes struct {
+	g.Meta `mime:"application/json"`
+	Items  []BookListDetail `json:"items"`
+	Total  int
+}
+
+type RankListReq struct {
+	g.Meta   `path:"/rank/:type" tags:"rank" method:"get" summary:"get book rank list"`
+	LastId   int `p:"last_id" v:"required#input id"`
+	PageSize int `p:"page_size" v:"required|between:1,20#input limit|overwrite number"`
+	Page     int `v:"required|min:1#page is empty|invalid page"`
+}
+
+type RankListRes struct {
 	g.Meta `mime:"application/json"`
 	Items  []BookListDetail `json:"items"`
 	Total  int
