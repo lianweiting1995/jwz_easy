@@ -9,10 +9,10 @@ type DirectoryReq struct {
 
 type DirectoryRes struct {
 	g.Meta `mime:"application/json"`
-	Items  []BookChapter
+	Items  []BookChapter `json:"items"`
 }
 
 type BookChapter struct {
-	Name string
-	Url  string
+	Name string `json:"name"`
+	Url  string `json:"url"`
 }

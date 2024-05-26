@@ -121,9 +121,9 @@ type FinishBookListRes struct {
 
 type RankListReq struct {
 	g.Meta   `path:"/rank/:type" tags:"rank" method:"get" summary:"get book rank list"`
-	LastId   int `p:"last_id" v:"required#input id"`
-	PageSize int `p:"page_size" v:"required|between:1,20#input limit|overwrite number"`
-	Page     int `v:"required|min:1#page is empty|invalid page"`
+	Type     string `v:"required"`
+	PageSize int    `p:"page_size" v:"required|between:1,20#input limit|overwrite number"`
+	Page     int    `v:"required|min:1#page is empty|invalid page"`
 }
 
 type RankListRes struct {

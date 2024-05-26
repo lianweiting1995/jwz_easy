@@ -21,8 +21,8 @@ type LoginReq struct {
 }
 
 type LoginRes struct {
-	Token  string // 登录token
-	Expire int64  // 过期时间
+	Token  string `json:"token"`  // 登录token
+	Expire int64  `json:"expire"` // 过期时间
 }
 
 type LogoutReq struct {

@@ -115,3 +115,21 @@ func TestSBook_CacheRankWithRecommend(t *testing.T) {
 		panic(err)
 	}
 }
+
+func TestSBook_RankList(t *testing.T) {
+	b := book.New()
+	ctx := context.Background()
+	result, err := b.RankList(ctx, model.RankInput{
+		Page:     2,
+		PageSize: 3,
+		Type:     "rank:finish",
+	})
+
+	if err != nil {
+		panic(err)
+	}
+	for _, val := range result.Books {
+		fmt.Println(val)
+	}
+	fmt.Printf("count is %d", result.Count)
+}

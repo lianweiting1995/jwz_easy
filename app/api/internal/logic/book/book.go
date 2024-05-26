@@ -548,16 +548,6 @@ func (s *sBook) ChaptersSource(ctx context.Context, input model.BookChapterSourc
 	}, nil
 }
 
-// RankList 排行榜
-func (s *sBook) RankList(ctx context.Context, input model.RankInput) (*model.RankOutput, error) {
-	return nil, nil
-}
-
-// 新书排行榜
-func (s *sBook) rankWithNew(ctx context.Context, input model.RankOutput) (*model.RankOutput, error) {
-	return nil, nil
-}
-
 // CacheRankWithNew 缓存新书排行榜
 func (s *sBook) CacheRankWithNew(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
 	var bookLogs []entity.BookLog
@@ -665,20 +655,54 @@ func (s *sBook) cacheRank(ctx context.Context, input model.CacheRankInput) (*mod
 	return nil, nil
 }
 
-// 更新排行榜
-func (s *sBook) rankWithUpdate(ctx context.Context, input model.RankOutput) (*model.RankOutput, error) {
+// RankList 排行榜
+func (s *sBook) RankList(ctx context.Context, input model.RankInput) (*model.RankOutput, error) {
+	bookIds, count, err := s.rankFromCache(ctx, input)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
 
-	return nil, nil
+	if len(bookIds) == 0 {
+		return &model.RankOutput{}, nil
+	}
+	var books []entity.Book
+	err = dao.Book.Ctx(ctx).WhereIn("id", bookIds).Scan(&books)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return nil, gerror.Cause(err)
+	}
+
+	reBooks, err := s.FormatBooks(ctx, books)
+
+	return &model.RankOutput{
+		Count: count,
+		Books: reBooks,
+	}, gerror.Cause(err)
 }
 
-// 推荐排行榜
-func (s *sBook) rankWithRecommend(ctx context.Context, input model.RankOutput) (*model.RankOutput, error) {
-	return nil, nil
-}
+func (s *sBook) rankFromCache(ctx context.Context, input model.RankInput) ([]int, int, error) {
+	gVar, err := g.Redis().ZRevRange(ctx, input.Type, 0, -1)
+	if err != nil {
+		return nil, 0, gerror.Cause(err)
+	}
 
-// 完结排行榜
-func (s *sBook) rankWithFinish(ctx context.Context, input model.RankOutput) (*model.RankOutput, error) {
-	return nil, nil
+	var bookIds []int
+	err = gVar.Scan(&bookIds)
+	if err != nil {
+		return nil, 0, gerror.Cause(err)
+	}
+
+	count := len(bookIds)
+	start := (input.Page - 1) * input.PageSize
+	end := start + input.PageSize
+	if start > count {
+		return nil, count, nil
+	}
+	if end > count {
+		end = count
+	}
+	bookIds = bookIds[start:end]
+
+	return bookIds, count, nil
 }
 
 func (s *sBook) Delete(ctx context.Context, input model.BookDelInput) error {

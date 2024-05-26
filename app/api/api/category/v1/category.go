@@ -8,20 +8,20 @@ type CategoryReq struct {
 
 type CategoryRes struct {
 	g.Meta `mime:"application/json"`
-	Items  []Item
+	Items  []Item `json:"items"`
 }
 
 type Item struct {
-	Id       uint
-	Number   uint
-	Icon     string
-	Name     string
-	Children []ItemChild
+	Id       uint        `json:"id"`
+	Number   uint        `json:"number"`
+	Icon     string      `json:"icon"`
+	Name     string      `json:"name"`
+	Children []ItemChild `json:"children"`
 }
 
 type ItemChild struct {
-	Id     uint
-	Number uint
-	Icon   string
-	Name   string
+	Id     uint   `json:"id"`
+	Number uint   `json:"number"`
+	Icon   string `json:"icon"`
+	Name   string `json:"name"`
 }

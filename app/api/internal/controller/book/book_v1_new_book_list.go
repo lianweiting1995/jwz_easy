@@ -21,43 +21,9 @@ func (c *ControllerV1) NewBookList(ctx context.Context, req *v1.NewBookListReq) 
 	if err != nil {
 		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
 	}
-	var items []v1.BookListDetail
-	for _, val := range result.Books {
-		var (
-			tags       []v1.BookTag
-			categories []v1.BookCategory
-		)
-
-		if val.Tags != nil {
-			for _, val := range val.Tags {
-				tags = append(tags, v1.BookTag{
-					ID:   val.Id,
-					Name: val.Name,
-				})
-			}
-		}
-
-		if val.Cates != nil {
-			for _, val := range val.Cates {
-				categories = append(categories, v1.BookCategory{
-					ID:   val.ID,
-					Name: val.Name,
-				})
-			}
-		}
-		items = append(items, v1.BookListDetail{
-			ID:     val.Id,
-			Title:  val.Title,
-			Desc:   val.Description,
-			Icon:   val.Cover,
-			Author: val.Author,
-			Tags:   tags,
-			Cates:  categories,
-		})
-	}
 
 	return &v1.NewBookListRes{
-		Items: items,
+		Items: modelBookListCover(result.Books),
 		Total: result.Count,
 	}, nil
 }

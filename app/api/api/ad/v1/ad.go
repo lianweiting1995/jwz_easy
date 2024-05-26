@@ -10,12 +10,12 @@ type AdReq struct {
 
 type AdRes struct {
 	g.Meta `mime:"application/json"`
-	Ads    []Ad `p:"ads"`
+	Ads    []Ad `json:"ads"`
 }
 
 type Ad struct {
-	Image string `p:"image"`
-	Url   string `p:"url"`
-	Title string `p:"title"`
-	Desc  string `p:"desc"`
+	Image string `json:"image"`
+	Url   string `json:"url"`
+	Title string `json:"title"`
+	Desc  string `json:"desc"`
 }

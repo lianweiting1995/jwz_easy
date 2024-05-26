@@ -11,19 +11,19 @@ type ContentReq struct {
 
 type ContentRes struct {
 	g.Meta      `mime:"application/json"`
-	Content     []byte
-	NextChapter NextChapter
-	Analysis    Analysis
+	Content     []byte      `json:"content"`
+	NextChapter NextChapter `json:"next_chapter"`
+	Analysis    Analysis    `json:"analysis"`
 }
 
 type NextChapter struct {
-	BookId       uint
-	BookSourceId uint
+	BookId       uint `json:"book_id"`
+	BookSourceId uint `json:"book_source_id"`
 }
 
 type Analysis struct {
-	Count uint // 总计章节
-	Index uint // 当前的章节
+	Count uint `json:"count"` // 总计章节
+	Index uint `json:"index"` // 当前的章节
 }
 
 type ContentSaveReq struct {
