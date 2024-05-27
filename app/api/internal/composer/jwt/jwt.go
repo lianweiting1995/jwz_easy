@@ -2,6 +2,10 @@ package jwt
 
 import (
 	"context"
+	"crypto/md5"
+	"encoding/hex"
+	"github.com/gogf/gf/v2/database/gredis"
+	err2 "jwz_easy/app/api/internal/err"
 	"time"
 
 	"github.com/gogf/gf/v2/errors/gerror"
@@ -58,8 +62,11 @@ func getCfg(ctx context.Context) (*cfg, error) {
 
 func (c UserClaims) GetUid(ctx context.Context, tokenStr string) (int64, error) {
 	claim, err := c.Parse(ctx, tokenStr)
+	if err != nil {
+		return 0, gerror.Cause(err)
+	}
 
-	return claim.Uid, gerror.Cause(err)
+	return claim.Uid, nil
 }
 
 func (c UserClaims) Parse(ctx context.Context, tokenStr string) (*UserClaims, error) {
@@ -73,12 +80,47 @@ func (c UserClaims) Parse(ctx context.Context, tokenStr string) (*UserClaims, er
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
+	// 判断是否拉黑
+	key := c.key(tokenStr)
+	blackVar, err := g.Redis().Get(ctx, key)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	if !blackVar.IsEmpty() {
+		return nil, err2.JwtBlackErr
+	}
 	claim, ok := token.Claims.(*UserClaims)
 	if ok {
 		return claim, nil
 	}
 
 	return nil, gerror.New("invalid token")
+}
+
+// Invalid token无效化
+func (c UserClaims) Invalid(ctx context.Context, tokenStr string) error {
+	key := c.key(tokenStr)
+
+	// 获取有效期
+	claim, err := c.Parse(ctx, tokenStr)
+	if err != nil {
+		return gerror.Cause(err)
+	}
+
+	expire := int64(claim.ExpiresAt.Sub(time.Now()).Seconds())
+	_, err = g.Redis().Set(ctx, key, time.Now().Format(time.DateTime), gredis.SetOption{
+		TTLOption: gredis.TTLOption{
+			EX: &expire,
+		},
+	})
+
+	return gerror.Cause(err)
+}
+
+func (c UserClaims) key(token string) string {
+	hash := md5.New()
+	hash.Write([]byte(token))
+	return "jwt:black:" + hex.EncodeToString(hash.Sum(nil))
 }
 
 func NewUserClaim() UserClaims {
