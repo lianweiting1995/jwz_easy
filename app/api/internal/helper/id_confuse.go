@@ -10,40 +10,46 @@ import (
 )
 
 type IDConfuse struct {
+	key []byte
 }
 
-func NewIDConfuse() IDConfuse {
-	return IDConfuse{}
+func NewIDConfuse(key []byte) IDConfuse {
+	return IDConfuse{
+		key: key,
+	}
 }
 
-func (ic IDConfuse) Decode(id string, key []byte) (int64, error) {
-	confuseBytes, err := base64.URLEncoding.DecodeString(id)
+func (ic IDConfuse) Decode(encodeId string) (int64, error) {
+	confuseBytes, err := base64.URLEncoding.DecodeString(encodeId)
 	if err != nil {
 		return 0, gerror.Cause(err)
 	}
-	idLength := len(fmt.Sprintf("%d", ^int64(0)))
-	if len(confuseBytes) < idLength+len(key) {
-		return 0, errors.New("invalid confused string")
+
+	if len(confuseBytes)-len(ic.key)-1 < 0 {
+		return 0, errors.New("invalid id")
 	}
 
-	idInt, err := strconv.ParseInt(string(confuseBytes[:idLength]), 10, 64)
+	idBytes := confuseBytes[:len(confuseBytes)-len(ic.key)-1]
+	lastBytes := confuseBytes[len(confuseBytes)-1]
+
+	id, err := strconv.ParseInt(string(idBytes), 10, 64)
 	if err != nil {
 		return 0, gerror.Cause(err)
 	}
-	if confuseBytes[len(confuseBytes)-1] != byte(idInt%256) {
-		return 0, errors.New("invalid confusion factor")
+	if byte(id%256) != lastBytes {
+		return 0, errors.New("last key is invalid")
 	}
 
-	return idInt, nil
+	return id, nil
 }
 
-func (ic IDConfuse) Encode(id int64, key []byte) (string, error) {
-	if len(key) == 0 {
+func (ic IDConfuse) Encode(id int64) (string, error) {
+	if len(ic.key) == 0 {
 		return "", errors.New("key is empty")
 	}
 
 	idBytes := []byte(fmt.Sprintf("%d", id))
-	confuseBytes := append(idBytes, key...)
+	confuseBytes := append(idBytes, ic.key...)
 	confuseBytes = append(confuseBytes, byte(id%256))
 
 	return base64.URLEncoding.EncodeToString(confuseBytes), nil

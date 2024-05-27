@@ -23,7 +23,7 @@ type BookListRes struct {
 }
 
 type BookListDetail struct {
-	ID     uint           `json:"id"`
+	ID     string         `json:"id"`
 	Title  string         `json:"title"`
 	Desc   string         `json:"desc"`
 	Icon   string         `json:"icon"`
@@ -44,12 +44,12 @@ type BookTag struct {
 
 type BookDetailReq struct {
 	g.Meta `path:"/book/:id" tags:"Book" method:"get" summary:"get book detail"`
-	ID     uint `p:"id"`
+	ID     string `p:"id"`
 }
 
 type BookDetailRes struct {
 	g.Meta              `mime:"application/json"`
-	ID                  uint      `p:"id"`
+	ID                  string    `p:"id"`
 	Title               string    `p:"title"`
 	Desc                string    `p:"desc"`
 	Icon                string    `p:"icon"`

@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"context"
+	"jwz_easy/app/api/internal/helper"
 	"net/http"
 	"net/url"
 	"os"
@@ -45,6 +46,9 @@ var (
 				staticServer.ServeHTTP(r.Response.Writer, r.Request)
 			}
 			s.BindHandler("GET:/*", staticFn)
+
+			// 初始化ID混淆器
+			initIdConfuse(ctx)
 
 			// 队列任务
 			go initQueueRun(ctx)
@@ -152,4 +156,16 @@ func initGoFund(ctx context.Context) error {
 func registerListener(ctx context.Context) {
 	global2.Event = &event.Event{}
 	global2.Event.Init(conf.Listeners)
+}
+
+// 初始化ID混淆器
+func initIdConfuse(ctx context.Context) {
+	// 获取混淆ID的键值
+	keyVar, err := g.Cfg().Get(ctx, "id_encode_key")
+	if err != nil {
+		panic(err)
+	}
+	key := keyVar.String()
+
+	global2.IdConfuse = helper.NewIDConfuse([]byte(key))
 }

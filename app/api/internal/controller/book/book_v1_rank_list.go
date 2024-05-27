@@ -17,12 +17,18 @@ func (c *ControllerV1) RankList(ctx context.Context, req *v1.RankListReq) (res *
 		Page:     req.Page,
 		PageSize: req.PageSize,
 	})
+
+	var list []v1.BookListDetail
+	if err == nil {
+		list, err = modelBookListCover(ctx, result.Books)
+	}
+
 	if err != nil {
 		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
 	}
 
 	return &v1.RankListRes{
 		Total: result.Count,
-		Items: modelBookListCover(result.Books),
+		Items: list,
 	}, nil
 }

@@ -2,6 +2,7 @@ package book
 
 import (
 	"context"
+	err2 "jwz_easy/app/api/internal/err"
 	"slices"
 	"strings"
 	"time"
@@ -24,8 +25,13 @@ import (
 )
 
 func (c *ControllerV1) BookDetail(ctx context.Context, req *v1.BookDetailReq) (res *v1.BookDetailRes, err error) {
+	bookId, err := global.IdConfuse.Decode(req.ID)
+	if err != nil {
+		return nil, gerror.NewCode(gcode.CodeOperationFailed, err2.BookIdInvalidErr.Error())
+	}
+
 	result, err := service.Book().Detail(ctx, model.BookDetailInput{
-		ID: int(req.ID),
+		ID: int(bookId),
 	})
 
 	if err != nil {
@@ -67,7 +73,7 @@ func (c *ControllerV1) BookDetail(ctx context.Context, req *v1.BookDetailReq) (r
 
 	// 获取章节目录
 	bookSourceOutput, err := service.BookSource().GetCollectSources(ctx, model.GetCollectSourcesInput{
-		BookId: int(req.ID),
+		BookId: int(bookId),
 	})
 	if err != nil {
 		return
@@ -94,12 +100,12 @@ func (c *ControllerV1) BookDetail(ctx context.Context, req *v1.BookDetailReq) (r
 	if len(bookSourceOutput.Sources) > 0 {
 		// 获取已经采集过的章节源
 		var detailSource *model.CollectSource
-		// for _, val := range bookSourceOutput.Sources {
-		// 	if val.Content != nil {
-		// 		detailSource = &val
-		// 		break
-		// 	}
-		// }
+		for _, val := range bookSourceOutput.Sources {
+			if val.Content != nil {
+				detailSource = &val
+				break
+			}
+		}
 		if detailSource == nil {
 			detailSource = &bookSourceOutput.Sources[0]
 		}
@@ -174,7 +180,7 @@ func (c *ControllerV1) BookDetail(ctx context.Context, req *v1.BookDetailReq) (r
 	t := time.Now().Format(time.TimeOnly)
 	tArr := strings.Split(t, ":")
 	_ = global.Event.Process(context.Background(), event.BookLogEvent, event.BookLogPayload{
-		BookId:       req.ID,
+		BookId:       uint(bookId),
 		FromAnalysis: book_log.SourceLocal,
 		Date:         time.Now().Format(time.DateOnly),
 		Hour:         tArr[0],

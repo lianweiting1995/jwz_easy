@@ -1,13 +1,19 @@
 package book
 
 import (
+	"github.com/gogf/gf/v2/errors/gerror"
+	"golang.org/x/net/context"
 	v1 "jwz_easy/app/api/api/book/v1"
+	"jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/model"
 )
 
 // modelBookListCover 模型列表转化为输出列表
-func modelBookListCover(books []model.Book) []v1.BookListDetail {
+func modelBookListCover(ctx context.Context, books []model.Book) ([]v1.BookListDetail, error) {
 	var items []v1.BookListDetail
+
+	confuse := global.IdConfuse
+
 	for _, val := range books {
 		var (
 			tags       []v1.BookTag
@@ -32,8 +38,12 @@ func modelBookListCover(books []model.Book) []v1.BookListDetail {
 			}
 		}
 
+		id, err := confuse.Encode(int64(val.Id))
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
 		items = append(items, v1.BookListDetail{
-			ID:     val.Id,
+			ID:     id,
 			Title:  val.Title,
 			Desc:   val.Description,
 			Icon:   val.Cover,
@@ -43,5 +53,5 @@ func modelBookListCover(books []model.Book) []v1.BookListDetail {
 		})
 	}
 
-	return items
+	return items, nil
 }

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/gogf/gf/v2/frame/g"
+	err2 "jwz_easy/app/api/internal/err"
 	"jwz_easy/app/api/internal/event"
 	"jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/model"
@@ -19,22 +20,28 @@ import (
 )
 
 func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res *v1.DirectoryRes, err error) {
-	sourceId := req.SourceId
+	sourceEncodeId := req.SourceId
+
+	// 解析ID，判断ID是否异常
+	sourceId, err := global.IdConfuse.Decode(sourceEncodeId)
+	if err != nil {
+		return nil, gerror.NewCode(gcode.CodeOperationFailed, err2.BookIdInvalidErr.Error())
+	}
 
 	// 前置拦截器，判断链接是否异常
-	if errVal := getSourceErr(ctx, sourceId); errVal != nil {
+	if errVal := getSourceErr(ctx, int(sourceId)); errVal != nil {
 		return nil, gerror.NewCode(gcode.CodeOperationFailed, errVal.Error())
 	}
 
 	defer func() {
 		if err != nil && strings.Contains(err.Error(), "Client.Timeout exceeded") {
-			_ = pushSourceErr(ctx, sourceId, err)
+			_ = pushSourceErr(ctx, int(sourceId), err)
 		}
 	}()
 
 	// 获取源信息
 	sourceResult, err := service.Book().ChaptersSource(ctx, model.BookChapterSourceIntput{
-		BookSourceId: sourceId,
+		BookSourceId: int(sourceId),
 	})
 	if err != nil {
 		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
@@ -59,13 +66,13 @@ func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res
 	// 插入信息
 	if contentResult.Content != nil && data == nil {
 		_ = global.Event.Process(context.TODO(), event.BookSourceEvent, event.BookSourcePayload{
-			SourceId: sourceId,
+			SourceId: int(sourceId),
 			Content:  contentResult.Content,
 			Date:     time.Now(),
 		}, false)
 	}
 
-	items := []v1.BookChapter{}
+	var items []v1.BookChapter
 	for _, val := range contentResult.Chapters {
 		items = append(items, v1.BookChapter{
 			Name: val.Name,

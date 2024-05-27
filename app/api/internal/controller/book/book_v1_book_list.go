@@ -20,12 +20,18 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 		TagId:      req.TagId,
 		Page:       req.Page,
 	})
+
+	var list []v1.BookListDetail
+	if err == nil {
+		list, err = modelBookListCover(ctx, result.Books)
+	}
+
 	if err != nil {
 		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
 	}
 
 	return &v1.BookListRes{
-		Items: modelBookListCover(result.Books),
+		Items: list,
 		Total: result.Count,
 	}, nil
 }

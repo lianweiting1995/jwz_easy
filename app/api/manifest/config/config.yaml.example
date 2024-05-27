@@ -1,17 +1,20 @@
 server:
   address: ":8010"
-  serverRoot: "/project/dir"
+  serverRoot: "/path/jwz_easy/app/api"
   openapiPath: "/api.json"
   swaggerPath: "/swagger"
-  coverPath: "/project/pic" # 图片存储路径
-  job_switch: false # 是否开启任务
-  cron_switch: false # 是否开启定时任务
-  img_domain: http://img.xxx.xxx # 图片域名
-  cros_domain: # 允许跨域的域名
-    - 127.0.0.1:8010
+coverPath: "/path/pic" # 图片存储路径
+job_switch: false # 是否开启任务
+cron_switch: false # 是否开启定时任务
+img_domain: http://img.lian.digital # 图片域名
+id_encode_key: "*A#@" # ID混淆key
+cros_domain: # 允许跨域的域名
+  - 127.0.0.1:8010
+  - lian.digital
+book_chapter_path: /path/book # 书籍存储路径
 database:
   default:
-    link: "mysql:user:pwd@tcp(host:port)/db"
+    link: "mysql:user:password@tcp(127.0.0.1:3306)/e_jwz_dev"
     debug: true
 redis:
   # 单实例配置示例1
@@ -21,9 +24,9 @@ redis:
     pass:
     idleTimeout: 600
   verify:
-    address: 127.0.0.1:6379
+    address: 127.0.0.1:6378
+    db: 1
     pass:
-    db: 2
     idleTimeout: 600
 asynq:
   address: 127.0.0.1:6378
@@ -32,21 +35,26 @@ asynq:
 logger:
   level: "all"
   stdout: true
+  collect_detail:
+    path: "/path"
+    level: "all"
+    stdout: true
 tg_robot:
   is_proxy: true
   proxy: http://127.0.0.1:7890
-  token: xxxx
-  log_group_id: xxxx
+  token: 6413672763:AAF7-1GSsn1iExF3wIi82V4wZxKiS5vWRoQ
+  log_group_id: -1001900124156
+flar_url: http://localhost:8191/v1 # 打破五秒盾的的容器路径
 proxy:
-  url: http://127.0.0.1:7890
+  url: http://10.0.1.242:7890
 gofund:
   db:
     - default
     - tag
     - book
   addr: 0.0.0.0:5678 #监听地址
-  data: /home/lian/GoProject/jwz_easy/app/api/data #数据目录
-  dictionary: /home/lian/GoProject/jwz_easy/app/api/data/dictionary.txt #词典目录
+  data: /path/data #数据目录
+  dictionary: /path/data/dictionary.txt #词典目录
   enableAdmin: true #是否启用admin
   gomaxprocs: 4 # 最大线程数
   #auth: admin:123456

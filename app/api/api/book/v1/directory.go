@@ -4,7 +4,7 @@ import "github.com/gogf/gf/v2/frame/g"
 
 type DirectoryReq struct {
 	g.Meta   `path:"/book/directory" tags:"Book" method:"get" summary:"get book directory"`
-	SourceId int `p:"source_id" v:"required"`
+	SourceId string `p:"source_id" v:"required"`
 }
 
 type DirectoryRes struct {

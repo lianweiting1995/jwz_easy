@@ -8,9 +8,9 @@ import (
 )
 
 func TestIDConfuse_Encode(t *testing.T) {
-	var id int64 = 2
-	obj := helper.NewIDConfuse()
-	result, err := obj.Encode(id, []byte("li"))
+	var id int64 = 7223
+	obj := helper.NewIDConfuse([]byte("*A#@"))
+	result, err := obj.Encode(id)
 	if err != nil {
 		panic(err)
 	}
@@ -18,9 +18,9 @@ func TestIDConfuse_Encode(t *testing.T) {
 }
 
 func TestIDConfuse_Decode(t *testing.T) {
-	id := "MmxpAg=="
-	obj := helper.NewIDConfuse()
-	result, err := obj.Decode(id, []byte("li"))
+	id := "MTAzMDIzbGlv"
+	obj := helper.NewIDConfuse([]byte("li"))
+	result, err := obj.Decode(id)
 	if err != nil {
 		panic(err)
 	}
