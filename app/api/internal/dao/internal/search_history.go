@@ -20,7 +20,9 @@ type SearchHistoryDao struct {
 
 // SearchHistoryColumns defines and stores column names for table search_history.
 type SearchHistoryColumns struct {
+	Id        string // ID
 	Key       string //
+	Uid       string // 检索的用户ID
 	Number    string // 检索次数
 	UpdatedAt string //
 	CreatedAt string //
@@ -28,7 +30,9 @@ type SearchHistoryColumns struct {
 
 // searchHistoryColumns holds the columns for table search_history.
 var searchHistoryColumns = SearchHistoryColumns{
+	Id:        "id",
 	Key:       "key",
+	Uid:       "uid",
 	Number:    "number",
 	UpdatedAt: "updated_at",
 	CreatedAt: "created_at",

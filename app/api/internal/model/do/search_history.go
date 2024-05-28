@@ -12,7 +12,9 @@ import (
 // SearchHistory is the golang structure of table search_history for DAO operations like Where/Data.
 type SearchHistory struct {
 	g.Meta    `orm:"table:search_history, do:true"`
+	Id        interface{} // ID
 	Key       interface{} //
+	Uid       interface{} // 检索的用户ID
 	Number    interface{} // 检索次数
 	UpdatedAt *gtime.Time //
 	CreatedAt *gtime.Time //
