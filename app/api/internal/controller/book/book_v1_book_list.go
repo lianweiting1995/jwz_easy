@@ -19,6 +19,7 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 		CategoryId: req.CategoryId,
 		TagId:      req.TagId,
 		Page:       req.Page,
+		AuthorId:   req.AuthorId,
 	})
 
 	var list []v1.BookListDetail

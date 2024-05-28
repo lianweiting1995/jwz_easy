@@ -23,7 +23,6 @@ type UserColumns struct {
 	Id            string //
 	Uuid          string // 唯一ID
 	Source        string // 来源
-	Avatar        string // 头像
 	Nickname      string // 昵称
 	Account       string // 账号
 	Password      string //
@@ -41,7 +40,6 @@ var userColumns = UserColumns{
 	Id:            "id",
 	Uuid:          "uuid",
 	Source:        "source",
-	Avatar:        "avatar",
 	Nickname:      "nickname",
 	Account:       "account",
 	Password:      "password",

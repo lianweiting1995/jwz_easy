@@ -55,8 +55,6 @@ func (s *sBook) List(ctx context.Context, input model.BookListInput) (*model.Boo
 			return s.listWithNew(ctx, input)
 		case "finish": // 完结
 			return s.listWithFinish(ctx, input)
-		case "update": // 最近更新
-
 		}
 	}
 	if input.Keyword != "" {
@@ -260,6 +258,10 @@ func (s *sBook) search(ctx context.Context, input model.BookListInput) (*model.B
 
 	if input.CategoryId > 0 {
 		bookDao = bookDao.Where("id in ?", dao.BookCategoryRelation.Ctx(ctx).Where("category_id = ?", input.CategoryId).Fields("book_id"))
+	}
+
+	if input.AuthorId > 0 {
+		bookDao = bookDao.Where("author_id = ?", input.AuthorId)
 	}
 
 	count, err := bookDao.Count()

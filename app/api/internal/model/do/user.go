@@ -15,7 +15,6 @@ type User struct {
 	Id            interface{} //
 	Uuid          interface{} // 唯一ID
 	Source        interface{} // 来源
-	Avatar        interface{} // 头像
 	Nickname      interface{} // 昵称
 	Account       interface{} // 账号
 	Password      interface{} //

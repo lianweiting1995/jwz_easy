@@ -20,20 +20,22 @@ type BookTagDao struct {
 
 // BookTagColumns defines and stores column names for table book_tag.
 type BookTagColumns struct {
-	Id        string //
-	Name      string //
-	CreatedAt string //
-	UpdatedAt string //
-	DeletedAt string //
+	Id           string //
+	Name         string //
+	SearchNumber string // 检索次数
+	CreatedAt    string //
+	UpdatedAt    string //
+	DeletedAt    string //
 }
 
 // bookTagColumns holds the columns for table book_tag.
 var bookTagColumns = BookTagColumns{
-	Id:        "id",
-	Name:      "name",
-	CreatedAt: "created_at",
-	UpdatedAt: "updated_at",
-	DeletedAt: "deleted_at",
+	Id:           "id",
+	Name:         "name",
+	SearchNumber: "search_number",
+	CreatedAt:    "created_at",
+	UpdatedAt:    "updated_at",
+	DeletedAt:    "deleted_at",
 }
 
 // NewBookTagDao creates and returns a new DAO object for table data access.

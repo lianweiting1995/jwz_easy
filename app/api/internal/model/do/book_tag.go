@@ -11,10 +11,11 @@ import (
 
 // BookTag is the golang structure of table book_tag for DAO operations like Where/Data.
 type BookTag struct {
-	g.Meta    `orm:"table:book_tag, do:true"`
-	Id        interface{} //
-	Name      interface{} //
-	CreatedAt *gtime.Time //
-	UpdatedAt *gtime.Time //
-	DeletedAt *gtime.Time //
+	g.Meta       `orm:"table:book_tag, do:true"`
+	Id           interface{} //
+	Name         interface{} //
+	SearchNumber interface{} // 检索次数
+	CreatedAt    *gtime.Time //
+	UpdatedAt    *gtime.Time //
+	DeletedAt    *gtime.Time //
 }

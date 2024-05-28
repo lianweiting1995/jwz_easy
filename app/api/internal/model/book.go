@@ -22,6 +22,7 @@ type BookListInput struct {
 	LastId     int
 	Page       int
 	Type       string
+	AuthorId   int
 }
 
 type BookListOutput struct {
