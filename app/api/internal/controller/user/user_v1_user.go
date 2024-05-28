@@ -24,5 +24,5 @@ func (c *ControllerV1) User(ctx context.Context, req *v1.UserReq) (res *v1.UserR
 		Avatar:   result.Avatar,
 		Email:    result.Email,
 		Id:       result.Id,
-	}, gerror.NewCode(gcode.CodeNotImplemented)
+	}, nil
 }

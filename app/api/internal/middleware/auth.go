@@ -1,17 +1,35 @@
 package middleware
 
 import (
+	"errors"
 	"github.com/gogf/gf/v2/net/ghttp"
+	"jwz_easy/app/api/internal/const/code"
+	"jwz_easy/app/api/internal/const/ctx"
+	err2 "jwz_easy/app/api/internal/err"
 )
 
-func MiddlewareAuth(r *ghttp.Request) {
+type response struct {
+	Code    int         `json:"code"`
+	Message string      `json:"message"`
+	Data    interface{} `json:"data"`
+}
 
-	uid := r.GetCtxVar("uid").Int64()
-	if uid != 0 {
-		r.Response.Write("uid is not login")
+func MiddlewareAuth(r *ghttp.Request) {
+	errVar := r.GetCtxVar(ctx.JwtErr)
+	if errVar.Interface() != nil {
+		if errors.Is(errVar.Interface().(error), err2.JwtBlackErr) {
+			r.Response.WriteJson(response{
+				Code:    code.UserLogout,
+				Message: "用户未登录",
+			})
+		} else {
+			r.Response.WriteJson(response{
+				Code:    code.UserNotLogin,
+				Message: errVar.Interface().(error).Error(),
+			})
+		}
 		return
 	}
 
-	r.SetCtxVar("uid", uid)
 	r.Middleware.Next()
 }

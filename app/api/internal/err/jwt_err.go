@@ -1,5 +1,7 @@
 package err
 
-import "github.com/gogf/gf/v2/errors/gerror"
+import (
+	"errors"
+)
 
-var JwtBlackErr = gerror.New("token is in black list")
+var JwtBlackErr = errors.New("token is in black list")

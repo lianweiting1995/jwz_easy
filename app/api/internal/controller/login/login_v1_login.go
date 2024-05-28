@@ -1,21 +1,21 @@
-package user
+package login
 
 import (
 	"context"
 	"encoding/json"
 	"errors"
-	"time"
-
-	"github.com/gogf/gf/v2/errors/gcode"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"golang.org/x/crypto/bcrypt"
-
-	"jwz_easy/app/api/api/user/v1"
 	"jwz_easy/app/api/internal/composer/jwt"
 	ctx2 "jwz_easy/app/api/internal/const/ctx"
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
+	"time"
+
+	"github.com/gogf/gf/v2/errors/gcode"
+	"github.com/gogf/gf/v2/errors/gerror"
+
+	"jwz_easy/app/api/api/login/v1"
 )
 
 var loginMap = helper.NewSafeMap()

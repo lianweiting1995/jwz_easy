@@ -10,12 +10,18 @@ import (
 func MiddlewareIdentity(r *ghttp.Request) {
 	token := r.GetHeader("token")
 
-	var uid int64
+	var (
+		uid    int64
+		jwtErr error
+	)
 	if token != "" {
 		claim := jwt.NewUserClaim()
-		uid, _ = claim.GetUid(r.GetCtx(), token)
+		uid, jwtErr = claim.GetUid(r.GetCtx(), token)
 	}
+	// 配置token
+	r.SetCtxVar(ctx.Token, token)
 	r.SetCtxVar(ctx.UID, uid)
+	r.SetCtxVar(ctx.JwtErr, jwtErr)
 
 	// 获取当前的用户IP
 	clientIp := r.GetClientIp()

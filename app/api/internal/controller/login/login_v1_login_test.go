@@ -1,21 +1,21 @@
-package user_test
+package login_test
 
 import (
 	"context"
 	"fmt"
+	"jwz_easy/app/api/internal/controller/login"
 	"sync"
 	"testing"
 
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
 
-	v12 "jwz_easy/app/api/api/user/v1"
+	v12 "jwz_easy/app/api/api/login/v1"
 	ctx2 "jwz_easy/app/api/internal/const/ctx"
-	"jwz_easy/app/api/internal/controller/user"
 	_ "jwz_easy/app/api/internal/logic"
 )
 
 func TestControllerV1_Login(t *testing.T) {
-	v1 := &user.ControllerV1{}
+	v1 := &login.ControllerV1{}
 	ctx := context.Background()
 	ctx = context.WithValue(ctx, ctx2.ClientIp, "10.0.1.242")
 
