@@ -3,17 +3,19 @@ package collect_book_source_test
 import (
 	"context"
 	"encoding/json"
+	"sync"
+	"testing"
+	"time"
+
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/hibiken/asynq"
 	"github.com/sea-team/gofound/global"
+
 	"jwz_easy/app/api/internal/composer/gofund"
 	global2 "jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/job/collect_book_source"
 	_ "jwz_easy/app/api/internal/logic"
-	"sync"
-	"testing"
-	"time"
 )
 
 func TestCollectBookSourceJob_Handle(t *testing.T) {
@@ -25,8 +27,8 @@ func TestCollectBookSourceJob_Handle(t *testing.T) {
 	// 起始采集点 2681
 	ch := make(chan int, 20)
 	wg := sync.WaitGroup{}
-	start := 394325
-	for i := start; i < start+1000; i++ {
+	start := 7245
+	for i := start; i < start+100000; i++ {
 		ch <- 1
 		wg.Add(1)
 		go func() {

@@ -13,6 +13,7 @@ type User struct {
 	Id            uint        `json:"id"              orm:"id"              ` //
 	Uuid          string      `json:"uuid"            orm:"uuid"            ` // 唯一ID
 	Source        uint        `json:"source"          orm:"source"          ` // 来源
+	Avatar        string      `json:"avatar"          orm:"avatar"          ` // 头像
 	Nickname      string      `json:"nickname"        orm:"nickname"        ` // 昵称
 	Account       string      `json:"account"         orm:"account"         ` // 账号
 	Password      string      `json:"password"        orm:"password"        ` //

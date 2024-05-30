@@ -76,7 +76,7 @@ func (c *ControllerV1) SearchRecommend(ctx context.Context, req *v1.SearchRecomm
 			wg.Done()
 		}()
 
-		uid := ctx.Value(ctx2.UID).(int)
+		uid := ctx.Value(ctx2.UID).(int64)
 
 		if uid != 0 {
 			var userHistory []entity.SearchHistory
