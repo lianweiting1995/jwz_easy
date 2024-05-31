@@ -33,3 +33,13 @@ func (s *sCollectWeb) DetailWithDomain(ctx context.Context, input model.CollectW
 		Rules: collectWeb.Rule,
 	}, gerror.Cause(err)
 }
+
+func (s *sCollectWeb) DetailWithId(ctx context.Context, input model.CollectWebDetailInput) (*model.CollectWebDetailOutput, error) {
+	var collectWeb entity.CollectWeb
+
+	err := dao.CollectWeb.Ctx(ctx).Where("id=?", input.Id).Scan(&collectWeb)
+	if err != nil {
+
+	}
+
+}

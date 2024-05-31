@@ -5,8 +5,8 @@ import "github.com/gogf/gf/v2/frame/g"
 type ContentReq struct {
 	g.Meta       `path:"/book/content" tags:"Book" method:"get" summary:"get book content"`
 	SourceUrl    string `p:"source_url" v:"required#source url is required"`
-	BookSourceId uint   `p:"book_source_id" v:"required#source id is required"`
-	BookId       uint   `p:"book_id" v:"required#book id is required"`
+	BookSourceId string `p:"book_source_id" v:"required#source id is required"`
+	BookId       string `p:"book_id" v:"required#book id is required"`
 }
 
 type ContentRes struct {

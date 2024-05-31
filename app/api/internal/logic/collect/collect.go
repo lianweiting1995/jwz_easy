@@ -211,7 +211,7 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 	}
 
 	// 书籍的标签
-	keywords := []string{}
+	var keywords []string
 	if respBookInfo.BookKeywords != "" {
 		if strings.Index(respBookInfo.BookKeywords, ",") != -1 {
 			keywords = strings.Split(respBookInfo.BookKeywords, ",")
@@ -470,18 +470,43 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 		}
 	}
 
-	// 添加到goFund检索中
-	err = global.ComposerGoFund.AddIndex(ctx, "book", &model2.IndexDoc{
-		Id:   uint32(book.Id),
-		Text: fmt.Sprintf("%s+%s+%s", respBookInfo.BookAuthor, respBookInfo.BookName, respBookInfo.BookIntro),
-		Document: map[string]interface{}{
-			"cover":     ImgPath,
-			"tag":       keywords,
-			"author_id": author.Id,
-		},
+	//// 添加到goFund检索中
+	//err = global.ComposerGoFund.AddIndex(ctx, "book", &model2.IndexDoc{
+	//	Id:   uint32(book.Id),
+	//	Text: fmt.Sprintf("%s+%s+%s", respBookInfo.BookAuthor, respBookInfo.BookName, respBookInfo.BookIntro),
+	//	Document: map[string]interface{}{
+	//		"cover":     ImgPath,
+	//		"tag":       keywords,
+	//		"author_id": author.Id,
+	//	},
+	//})
+	err = s.PushGoFund(ctx, model.PushGofundInput{
+		BookId:   uint32(book.Id),
+		BookName: respBookInfo.BookName,
+		Author: struct {
+			Id   uint
+			Name string
+		}{Id: author.Id, Name: respBookInfo.BookAuthor},
+		Description: respBookInfo.BookIntro,
+		Cover:       ImgPath,
+		Tags:        keywords,
 	})
 
 	return err
+}
+
+// PushGoFund 将数据填充到GoFund
+func (s *sCollect) PushGoFund(ctx context.Context, input model.PushGofundInput) error {
+	// 添加到goFund检索中
+	return global.ComposerGoFund.AddIndex(ctx, "book", &model2.IndexDoc{
+		Id:   input.BookId,
+		Text: fmt.Sprintf("%s+%s+%s", input.Author.Name, input.BookName, input.Description),
+		Document: map[string]interface{}{
+			"cover":     input.Cover,
+			"tag":       input.Tags,
+			"author_id": input.Author.Id,
+		},
+	})
 }
 
 // Chapters 获取章节列表

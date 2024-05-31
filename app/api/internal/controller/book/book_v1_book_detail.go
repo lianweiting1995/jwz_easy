@@ -81,8 +81,12 @@ func (c *ControllerV1) BookDetail(ctx context.Context, req *v1.BookDetailReq) (r
 	var sources []v1.Source
 	if bookSourceOutput.Sources != nil {
 		for _, val := range bookSourceOutput.Sources {
+			id, err := global.IdConfuse.Encode(int64(val.Id))
+			if err != nil {
+				return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+			}
 			sources = append(sources, v1.Source{
-				Id:         val.Id,
+				Id:         id,
 				Url:        val.Url,
 				WebName:    val.WebName,
 				Rule:       val.Rule,

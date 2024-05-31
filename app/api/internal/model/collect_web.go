@@ -4,6 +4,7 @@ import "time"
 
 type CollectWebDetailInput struct {
 	Domain string
+	Id     int
 }
 
 type CollectWebDetailOutput struct {

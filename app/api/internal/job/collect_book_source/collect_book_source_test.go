@@ -27,7 +27,7 @@ func TestCollectBookSourceJob_Handle(t *testing.T) {
 	// 起始采集点 2681
 	ch := make(chan int, 20)
 	wg := sync.WaitGroup{}
-	start := 7245
+	start := 77792
 	for i := start; i < start+100000; i++ {
 		ch <- 1
 		wg.Add(1)

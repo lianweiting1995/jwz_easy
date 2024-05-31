@@ -68,3 +68,15 @@ type Chapter struct {
 	Url  string
 	Name string
 }
+
+type PushGofundInput struct {
+	BookId   uint32
+	BookName string
+	Author   struct {
+		Id   uint
+		Name string
+	}
+	Description string
+	Cover       string
+	Tags        []string
+}

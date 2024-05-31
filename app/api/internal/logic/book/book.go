@@ -58,6 +58,7 @@ func (s *sBook) List(ctx context.Context, input model.BookListInput) (*model.Boo
 		}
 	}
 	if input.Keyword != "" {
+		// 添加检索数据
 		return s.searchWithKeyWord(ctx, input)
 	} else {
 		return s.search(ctx, input)

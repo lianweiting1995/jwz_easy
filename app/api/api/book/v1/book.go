@@ -73,7 +73,7 @@ type Chapter struct {
 }
 
 type Source struct {
-	Id          uint   `p:"id"`
+	Id          string `p:"id"`
 	Url         string `p:"url"`
 	WebName     string `p:"web_name"`
 	LastChapter string `p:"last_chapter"`
