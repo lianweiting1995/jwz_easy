@@ -15,6 +15,7 @@ type (
 	ICollectWeb interface {
 		// DetailWithDomain 根据域名获取详情
 		DetailWithDomain(ctx context.Context, input model.CollectWebDetailInput) (*model.CollectWebDetailOutput, error)
+		DetailWithId(ctx context.Context, input model.CollectWebDetailInput) (*model.CollectWebDetailOutput, error)
 	}
 )
 

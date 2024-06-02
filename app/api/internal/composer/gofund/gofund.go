@@ -81,6 +81,18 @@ func (g *GoFund) DBHas(ctx context.Context, db string) bool {
 	return false
 }
 
+func (g *GoFund) DBClean(ctx context.Context) error {
+	dbs := g.database.Show()
+	for _, dbVal := range dbs {
+		err := g.database.Drop(dbVal.DatabaseName)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
 func NewGoFund() *GoFund {
 	return &GoFund{}
 }

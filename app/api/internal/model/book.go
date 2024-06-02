@@ -33,6 +33,7 @@ type BookListOutput struct {
 type Book struct {
 	Id          uint
 	Author      string
+	AuthorId    uint
 	Title       string
 	Cover       string
 	Description string

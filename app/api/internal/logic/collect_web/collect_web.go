@@ -42,4 +42,5 @@ func (s *sCollectWeb) DetailWithId(ctx context.Context, input model.CollectWebDe
 
 	}
 
+	return nil, nil
 }

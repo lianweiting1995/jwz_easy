@@ -16,9 +16,12 @@ type (
 		GetBookSource(ctx context.Context, input model.GetBookSourceInput) (*model.GetBookSourceOutput, error)
 		// SaveBookSource 保存书籍源数据
 		SaveBookSource(ctx context.Context, input model.SaveBookSourceInput) error
-		// Content 获取内容
-		Content(ctx context.Context, input model.CollectContentInput) (*model.CollectContentOutput, error)
+		// PushGoFund 将数据填充到GoFund
+		PushGoFund(ctx context.Context, input model.PushGofundInput) error
+		// Chapters 获取章节列表
 		Chapters(ctx context.Context, input model.CollectChapterInput) (*model.CollectChapterOutput, error)
+		// Content 获取章节内容
+		Content(ctx context.Context, input model.CollectContentInput) (*model.CollectContentOutput, error)
 	}
 )
 

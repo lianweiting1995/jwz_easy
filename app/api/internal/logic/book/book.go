@@ -401,6 +401,7 @@ func (s *sBook) FormatBooks(ctx context.Context, eBooks []entity.Book) ([]model.
 		books = append(books, model.Book{
 			Id:          eBook.Id,
 			Author:      authorStr,
+			AuthorId:    eBook.AuthorId,
 			Title:       eBook.Title,
 			Cover:       eBook.Cover,
 			Description: eBook.Description,
