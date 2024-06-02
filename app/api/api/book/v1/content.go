@@ -3,22 +3,18 @@ package v1
 import "github.com/gogf/gf/v2/frame/g"
 
 type ContentReq struct {
-	g.Meta       `path:"/book/content" tags:"Book" method:"get" summary:"get book content"`
-	SourceUrl    string `p:"source_url" v:"required#source url is required"`
+	g.Meta       `path:"/book/content/:book_source_id" tags:"Book" method:"get" summary:"get book content"`
 	BookSourceId string `p:"book_source_id" v:"required#source id is required"`
-	BookId       string `p:"book_id" v:"required#book id is required"`
+	Index        uint   `v:"required#index is required"`
 }
 
 type ContentRes struct {
 	g.Meta      `mime:"application/json"`
-	Content     []byte      `json:"content"`
-	NextChapter NextChapter `json:"next_chapter"`
-	Analysis    Analysis    `json:"analysis"`
-}
-
-type NextChapter struct {
-	BookId       uint `json:"book_id"`
-	BookSourceId uint `json:"book_source_id"`
+	Name        string   `json:"name"`
+	Content     string   `json:"content"`
+	LastChapter *Chapter `json:"last_chapter"`
+	NextChapter *Chapter `json:"next_chapter"`
+	Analysis    Analysis `json:"analysis"`
 }
 
 type Analysis struct {

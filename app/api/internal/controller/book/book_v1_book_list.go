@@ -20,6 +20,7 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 		TagId:      req.TagId,
 		Page:       req.Page,
 		AuthorId:   req.AuthorId,
+		FilterType: req.FilterType,
 	})
 
 	var list []v1.BookListDetail

@@ -8,7 +8,8 @@ type CollectWebDetailInput struct {
 }
 
 type CollectWebDetailOutput struct {
-	Rules string
+	Rules      string
+	CustomRule string
 }
 
 // CollectWebRule 数据库解析的结构体

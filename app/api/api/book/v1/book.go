@@ -12,6 +12,7 @@ type BookListReq struct {
 	TagId      int
 	AuthorId   int    `p:"author_id"`
 	Keyword    string `p:"keyword"`
+	FilterType int    `p:"filter_type"` // 检索方式
 	LastId     int    `p:"last_id" v:"required#input id"`
 	PageSize   int    `p:"page_size" v:"required|between:1,20#input limit|overwrite number"`
 	Page       int    `v:"required|min:1#page is empty|invalid page"`
@@ -50,20 +51,20 @@ type BookDetailReq struct {
 
 type BookDetailRes struct {
 	g.Meta              `mime:"application/json"`
-	ID                  string    `p:"id"`
-	Title               string    `p:"title"`
-	Desc                string    `p:"desc"`
-	Icon                string    `p:"icon"`
-	Author              string    `p:"author"`
-	IsCollect           bool      `p:"is_collect"`          // 是否收藏
-	Sources             []Source  `p:"sources"`             // 阅读源
-	LastReadSourceId    uint      `p:"last_read_source_id"` // 上一份阅读源ID
-	LastIndex           uint      `p:"last_index"`          // 上一个阅读位置
-	LastReadTime        time.Time `p:"last_read_time"`      // 上一次阅读的时间
-	AuthorId            uint      `p:"author_id"`
-	LastUpdate          time.Time `p:"last_update"`
+	ID                  string    `json:"id"`
+	Title               string    `json:"title"`
+	Desc                string    `json:"desc"`
+	Icon                string    `json:"icon"`
+	Author              string    `json:"author"`
+	IsCollect           bool      `json:"is_collect"`          // 是否收藏
+	Sources             []Source  `json:"sources"`             // 阅读源
+	LastReadSourceId    uint      `json:"last_read_source_id"` // 上一份阅读源ID
+	LastIndex           uint      `json:"last_index"`          // 上一个阅读位置
+	LastReadTime        time.Time `json:"last_read_time"`      // 上一次阅读的时间
+	AuthorId            uint      `json:"author_id"`
+	LastUpdate          time.Time `json:"last_update"`
 	Chapters            []Chapter
-	FirstChapterContent []string `p:"first_chapter_content"` // 第一章
+	FirstChapterContent []string `json:"first_chapter_content"` // 第一章
 }
 
 type Chapter struct {
@@ -73,12 +74,12 @@ type Chapter struct {
 }
 
 type Source struct {
-	Id          string `p:"id"`
-	Url         string `p:"url"`
-	WebName     string `p:"web_name"`
-	LastChapter string `p:"last_chapter"`
-	Rule        string `p:"rule"`
-	CustomRule  string `p:"custom_rule"`
+	Id          string `json:"id"`
+	Url         string `json:"url"`
+	WebName     string `json:"web_name"`
+	LastChapter string `json:"last_chapter"`
+	Rule        string `json:"rule"`
+	CustomRule  string `json:"custom_rule"`
 }
 
 type RecommendBookListReq struct {

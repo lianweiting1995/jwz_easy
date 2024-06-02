@@ -17,6 +17,7 @@ type BookInput struct {
 type BookListInput struct {
 	CategoryId int
 	Keyword    string
+	FilterType int // 检索方式：0=gofund的检索;1=数据库like检索
 	TagId      int
 	PageSize   int
 	LastId     int

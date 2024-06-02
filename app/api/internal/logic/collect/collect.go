@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"jwz_easy/app/api/internal/const/collect_web"
+	"jwz_easy/app/api/internal/event"
 	"net/url"
 	"os"
 	"regexp"
@@ -746,5 +748,106 @@ func (s *sCollect) Content(ctx context.Context, input model.CollectContentInput)
 
 	return &model.CollectContentOutput{
 		Content: []byte(result),
+	}, nil
+}
+
+// ContentWithSourceId 根据资源ID获取章节信息
+func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectContentWithSourceInput) (*model.CollectContentWithSourceOutput, error) {
+	var bookSource entity.BookSource
+	err := dao.BookSource.Ctx(ctx).Where("id = ?", input.SourceId).Scan(&bookSource)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	var book entity.Book
+	err = dao.Book.Ctx(ctx).Where("id = ?", bookSource.BookId).Scan(&book)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	var collectWeb entity.CollectWeb
+	err = dao.CollectWeb.Ctx(ctx).Where("id = ? and status = ?", bookSource.CollectWebId, collect_web.StatusTrue).
+		Scan(&collectWeb)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	// 获取章节信息
+	data := bookSource.Content
+
+	if data == nil || len(data) == 0 || (book.IsFinsh == book2.FinishLoading && bookSource.LastCollectAt.Sub(gtime.Now()) > time.Hour*24) {
+		data = nil
+	}
+	// 解析章节数据
+	chaptersOutput, err := s.Chapters(ctx, model.CollectChapterInput{
+		Url:         bookSource.Url,
+		Rules:       collectWeb.Rule,
+		CustomRules: collectWeb.CustomRules,
+		Data:        data,
+		IsProxy:     collectWeb.IsUseProxy == collect_web.IsUseProxyTrue,
+	})
+
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	// 插入采集的数据
+	if data == nil && chaptersOutput.Content != nil {
+		_ = global.Event.Process(context.TODO(), event.BookSourceEvent, event.BookSourcePayload{
+			SourceId: input.SourceId,
+			Content:  chaptersOutput.Content,
+			Date:     time.Now(),
+		}, false)
+	}
+
+	chapterLen := len(chaptersOutput.Chapters)
+	if chapterLen < int(input.Index) {
+		return nil, gerror.New("chapter is not exists")
+	}
+	chapter := chaptersOutput.Chapters[input.Index-1]
+	contentOutput, err := s.Content(ctx, model.CollectContentInput{
+		BookName:     book.Title,
+		Rules:        collectWeb.Rule,
+		CustomRules:  collectWeb.CustomRules,
+		IsProxy:      collectWeb.IsUseProxy == collect_web.IsUseProxyTrue,
+		Index:        input.Index,
+		BookSourceId: bookSource.Id,
+		Url:          chapter.Url,
+		ChapterName:  chapter.Name,
+	})
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	var (
+		lastChapter *model.Chapter
+		NextChapter *model.Chapter
+	)
+
+	// 获取上一个章节
+	lastIndex := input.Index - 1
+	if chapterLen >= int(lastIndex) && int(lastIndex)-1 >= 0 {
+		lastChapter = &model.Chapter{
+			Index: lastIndex,
+			Name:  chaptersOutput.Chapters[lastIndex-1].Name,
+			Url:   chaptersOutput.Chapters[lastIndex-1].Url,
+		}
+	}
+	// 获取下一个章节
+	nextIndex := input.Index + 1
+	if chapterLen >= int(nextIndex) {
+		NextChapter = &model.Chapter{
+			Index: nextIndex,
+			Name:  chaptersOutput.Chapters[nextIndex-1].Name,
+			Url:   chaptersOutput.Chapters[nextIndex-1].Url,
+		}
+	}
+
+	return &model.CollectContentWithSourceOutput{
+		LastChapter: lastChapter,
+		NextChapter: NextChapter,
+		Content:     contentOutput.Content,
+		Count:       chapterLen,
+		Name:        chapter.Name,
 	}, nil
 }

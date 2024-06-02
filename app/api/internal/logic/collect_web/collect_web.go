@@ -3,6 +3,7 @@ package collect_web
 import (
 	"github.com/gogf/gf/v2/errors/gerror"
 	"golang.org/x/net/context"
+	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/entity"
@@ -29,8 +30,13 @@ func (s *sCollectWeb) DetailWithDomain(ctx context.Context, input model.CollectW
 		return nil, gerror.Cause(err)
 	}
 
+	if collectWeb.Status == collect_web.StatusFalse {
+		return nil, gerror.New("current source is disable")
+	}
+
 	return &model.CollectWebDetailOutput{
-		Rules: collectWeb.Rule,
+		Rules:      collectWeb.Rule,
+		CustomRule: collectWeb.CustomRules,
 	}, gerror.Cause(err)
 }
 

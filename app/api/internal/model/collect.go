@@ -51,6 +51,19 @@ type CollectContentOutput struct {
 	Content []byte
 }
 
+type CollectContentWithSourceInput struct {
+	SourceId int
+	Index    uint
+}
+
+type CollectContentWithSourceOutput struct {
+	Content     []byte
+	LastChapter *Chapter
+	NextChapter *Chapter
+	Count       int
+	Name        string
+}
+
 type CollectChapterInput struct {
 	Url         string
 	Rules       string
@@ -65,8 +78,9 @@ type CollectChapterOutput struct {
 }
 
 type Chapter struct {
-	Url  string
-	Name string
+	Url   string
+	Name  string
+	Index uint // 所在的位置
 }
 
 type PushGofundInput struct {

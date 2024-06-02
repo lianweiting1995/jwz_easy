@@ -22,6 +22,8 @@ type (
 		Chapters(ctx context.Context, input model.CollectChapterInput) (*model.CollectChapterOutput, error)
 		// Content 获取章节内容
 		Content(ctx context.Context, input model.CollectContentInput) (*model.CollectContentOutput, error)
+		// ContentWithSourceId 根据资源ID获取章节信息
+		ContentWithSourceId(ctx context.Context, input model.CollectContentWithSourceInput) (*model.CollectContentWithSourceOutput, error)
 	}
 )
 

@@ -57,7 +57,7 @@ func (s *sBook) List(ctx context.Context, input model.BookListInput) (*model.Boo
 			return s.listWithFinish(ctx, input)
 		}
 	}
-	if input.Keyword != "" {
+	if input.Keyword != "" && input.FilterType == 0 {
 		// 添加检索数据
 		return s.searchWithKeyWord(ctx, input)
 	} else {
@@ -263,6 +263,10 @@ func (s *sBook) search(ctx context.Context, input model.BookListInput) (*model.B
 
 	if input.AuthorId > 0 {
 		bookDao = bookDao.Where("author_id = ?", input.AuthorId)
+	}
+
+	if input.Keyword != "" {
+		bookDao = bookDao.WhereLike("title", "%"+input.Keyword+"%")
 	}
 
 	count, err := bookDao.Count()

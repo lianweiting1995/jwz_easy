@@ -42,7 +42,7 @@ var (
 					if err != nil {
 						panic(err)
 					}
-					if result.Count == 0 {
+					if result.Books == nil || len(result.Books) == 0 {
 						break
 					}
 					wg.Add(1)
