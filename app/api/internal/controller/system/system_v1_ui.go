@@ -28,8 +28,9 @@ func (c *ControllerV1) Ui(ctx context.Context, req *v1.UiReq) (res *v1.UiRes, er
 
 	for _, val := range result.IndexIcons {
 		indexIcons = append(indexIcons, v1.IndexIcon{
-			Img: val.Icon,
-			Url: val.Url,
+			Img:   val.Icon,
+			Url:   val.Url,
+			Title: val.Title,
 		})
 	}
 

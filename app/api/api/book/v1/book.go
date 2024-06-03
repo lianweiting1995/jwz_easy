@@ -35,13 +35,13 @@ type BookListDetail struct {
 }
 
 type BookCategory struct {
-	ID   uint   `p:"id"`
-	Name string `p:"name"`
+	ID   uint   `json:"id"`
+	Name string `json:"name"`
 }
 
 type BookTag struct {
-	ID   uint   `p:"id"`
-	Name string `p:"name"`
+	ID   uint   `json:"id"`
+	Name string `json:"name"`
 }
 
 type BookDetailReq struct {
@@ -68,9 +68,9 @@ type BookDetailRes struct {
 }
 
 type Chapter struct {
-	Url   string `p:"url"`
-	Name  string `p:"name"`
-	Index int    `p:"index"`
+	Url   string `json:"url"`
+	Name  string `json:"name"`
+	Index int    `json:"index"`
 }
 
 type Source struct {
@@ -80,6 +80,19 @@ type Source struct {
 	LastChapter string `json:"last_chapter"`
 	Rule        string `json:"rule"`
 	CustomRule  string `json:"custom_rule"`
+}
+
+type UpdateBookListReq struct {
+	g.Meta   `path:"/book/update" tags:"Book" method:"get" summary:"get update book list"`
+	LastId   int `p:"last_id" v:"required#input id"`
+	PageSize int `p:"page_size" v:"required|between:1,20#input limit|overwrite number"`
+	Page     int `v:"required|min:1#page is empty|invalid page"`
+}
+
+type UpdateBookListRes struct {
+	g.Meta `mime:"application/json"`
+	Items  []BookListDetail `json:"items"`
+	Total  int
 }
 
 type RecommendBookListReq struct {
@@ -131,5 +144,5 @@ type RankListReq struct {
 type RankListRes struct {
 	g.Meta `mime:"application/json"`
 	Items  []BookListDetail `json:"items"`
-	Total  int
+	Total  int              `json:"total"`
 }

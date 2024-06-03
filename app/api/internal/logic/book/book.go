@@ -55,6 +55,8 @@ func (s *sBook) List(ctx context.Context, input model.BookListInput) (*model.Boo
 			return s.listWithNew(ctx, input)
 		case "finish": // 完结
 			return s.listWithFinish(ctx, input)
+		case "update":
+			return s.listWithUpdate(ctx, input)
 		}
 	}
 	if input.Keyword != "" && input.FilterType == 0 {
@@ -138,6 +140,38 @@ func (s *sBook) listWithNew(ctx context.Context, input model.BookListInput) (*mo
 	var books []entity.Book
 
 	err = m.OrderDesc("add_at").Page(input.Page, input.PageSize).Scan(&books)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	var reBooks []model.Book
+	if len(books) > 0 {
+		reBooks, err = s.FormatBooks(ctx, books)
+	}
+
+	return &model.BookListOutput{
+		Books: reBooks,
+		Count: count,
+	}, gerror.Cause(err)
+}
+
+func (s *sBook) listWithUpdate(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
+	m := dao.Book.Ctx(ctx)
+	if input.LastId > 0 {
+		m = m.Where("id <= ?", input.LastId)
+	}
+
+	count, err := m.Count()
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	if count == 0 {
+		return &model.BookListOutput{}, nil
+	}
+
+	var books []entity.Book
+
+	err = m.OrderDesc("last_update_at").Page(input.Page, input.PageSize).Scan(&books)
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
