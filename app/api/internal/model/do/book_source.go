@@ -25,4 +25,5 @@ type BookSource struct {
 	CreatedAt       *gtime.Time //
 	UpdatedAt       *gtime.Time //
 	DeletedAt       *gtime.Time //
+	LastIndex       interface{} // 最后的章节位置
 }

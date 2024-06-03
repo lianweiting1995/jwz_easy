@@ -24,4 +24,5 @@ type Ad struct {
 	CreatedAt *gtime.Time //
 	UpdatedAt *gtime.Time //
 	DeletedAt *gtime.Time //
+	Target    interface{} // 跳转方式：1=内部跳转,2=外部跳转,3=拉起小窗口
 }

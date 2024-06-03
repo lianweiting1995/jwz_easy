@@ -1,6 +1,7 @@
 package logic
 
 import (
+	_ "jwz_easy/app/api/internal/logic/ad"
 	_ "jwz_easy/app/api/internal/logic/book"
 	_ "jwz_easy/app/api/internal/logic/book_source"
 	_ "jwz_easy/app/api/internal/logic/category"

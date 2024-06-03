@@ -14,8 +14,9 @@ type AdRes struct {
 }
 
 type Ad struct {
-	Image string `json:"image"`
-	Url   string `json:"url"`
-	Title string `json:"title"`
-	Desc  string `json:"desc"`
+	Image  string `json:"image"`
+	Url    string `json:"url"`
+	Title  string `json:"title"`
+	Desc   string `json:"desc"`
+	Target int    `json:"target"`
 }

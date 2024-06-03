@@ -32,6 +32,7 @@ type AdColumns struct {
 	CreatedAt string //
 	UpdatedAt string //
 	DeletedAt string //
+	Target    string // 跳转方式：1=内部跳转,2=外部跳转,3=拉起小窗口
 }
 
 // adColumns holds the columns for table ad.
@@ -48,6 +49,7 @@ var adColumns = AdColumns{
 	CreatedAt: "created_at",
 	UpdatedAt: "updated_at",
 	DeletedAt: "deleted_at",
+	Target:    "target",
 }
 
 // NewAdDao creates and returns a new DAO object for table data access.

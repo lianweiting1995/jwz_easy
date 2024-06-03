@@ -502,11 +502,13 @@ func (s *sCollect) PushGoFund(ctx context.Context, input model.PushGofundInput) 
 	// 添加到goFund检索中
 	return global.ComposerGoFund.AddIndex(ctx, "book", &model2.IndexDoc{
 		Id:   input.BookId,
-		Text: fmt.Sprintf("%s+%s+%s", input.Author.Name, input.BookName, input.Description),
+		Text: fmt.Sprintf("%s", input.BookName),
 		Document: map[string]interface{}{
-			"cover":     input.Cover,
-			"tag":       input.Tags,
-			"author_id": input.Author.Id,
+			"cover":       input.Cover,
+			"desc":        input.Description,
+			"tag":         input.Tags,
+			"author_id":   input.Author.Id,
+			"author_name": input.Author.Name,
 		},
 	})
 }

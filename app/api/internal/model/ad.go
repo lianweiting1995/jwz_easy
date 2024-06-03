@@ -10,8 +10,9 @@ type AdOutput struct {
 }
 
 type Ad struct {
-	Title string
-	Desc  string
-	Img   string
-	Url   string
+	Title  string
+	Desc   string
+	Img    string
+	Url    string
+	Target int
 }

@@ -33,6 +33,7 @@ type BookSourceColumns struct {
 	CreatedAt       string //
 	UpdatedAt       string //
 	DeletedAt       string //
+	LastIndex       string // 最后的章节位置
 }
 
 // bookSourceColumns holds the columns for table book_source.
@@ -50,6 +51,7 @@ var bookSourceColumns = BookSourceColumns{
 	CreatedAt:       "created_at",
 	UpdatedAt:       "updated_at",
 	DeletedAt:       "deleted_at",
+	LastIndex:       "last_index",
 }
 
 // NewBookSourceDao creates and returns a new DAO object for table data access.

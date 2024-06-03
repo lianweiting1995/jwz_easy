@@ -8,12 +8,12 @@ import (
 
 // MiddlewareCors 跨域中间件
 func MiddlewareCors(r *ghttp.Request) {
-	c, _ := g.Cfg().Get(context.TODO(), "cros_domain")
-	var crosDomains []string
-	_ = c.Scan(&crosDomains)
-	if len(crosDomains) > 0 {
+	c, _ := g.Cfg().Get(context.TODO(), "cors_domain")
+	var corsDomains []string
+	_ = c.Scan(&corsDomains)
+	if len(corsDomains) > 0 {
 		corsOptions := r.Response.DefaultCORSOptions()
-		corsOptions.AllowDomain = crosDomains
+		corsOptions.AllowDomain = corsDomains
 		r.Response.CORS(corsOptions)
 	}
 	r.Middleware.Next()

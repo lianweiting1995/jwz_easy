@@ -34,13 +34,14 @@ func (s *sAd) List(ctx context.Context, input model.AdInput) (*model.AdOutput, e
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, gerror.Cause(err)
 	}
-	reAds := []model.Ad{}
+	var reAds []model.Ad
 	for _, val := range ads {
 		reAds = append(reAds, model.Ad{
-			Title: val.Title,
-			Desc:  val.Desc,
-			Url:   val.Link,
-			Img:   val.Cover,
+			Title:  val.Title,
+			Desc:   val.Desc,
+			Url:    val.Link,
+			Img:    val.Cover,
+			Target: val.Target,
 		})
 	}
 

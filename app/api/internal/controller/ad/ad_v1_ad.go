@@ -20,13 +20,14 @@ func (c *ControllerV1) Ad(ctx context.Context, req *v1.AdReq) (res *v1.AdRes, er
 		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
 	}
 
-	re := []v1.Ad{}
+	var re []v1.Ad
 	for _, val := range ads.Items {
 		re = append(re, v1.Ad{
-			Title: val.Title,
-			Desc:  val.Desc,
-			Image: val.Img,
-			Url:   val.Url,
+			Title:  val.Title,
+			Desc:   val.Desc,
+			Image:  val.Img,
+			Url:    val.Url,
+			Target: val.Target,
 		})
 	}
 
