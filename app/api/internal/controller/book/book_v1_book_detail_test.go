@@ -19,7 +19,7 @@ func TestControllerV1_BookDetail(t *testing.T) {
 	ctx := context.Background()
 	ctx = context.WithValue(ctx, "uid", uid)
 	req := v1.BookDetailReq{
-		ID: 89,
+		ID: "Njg1NzU2KkEjQLw=",
 	}
 	n := book.NewV1()
 	result, err := n.BookDetail(ctx, &req)

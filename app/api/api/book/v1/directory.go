@@ -3,7 +3,7 @@ package v1
 import "github.com/gogf/gf/v2/frame/g"
 
 type DirectoryReq struct {
-	g.Meta   `path:"/book/directory" tags:"Book" method:"get" summary:"get book directory"`
+	g.Meta   `path:"/book/directory/:source_id" tags:"Book" method:"get" summary:"get book directory"`
 	SourceId string `p:"source_id" v:"required"`
 }
 
@@ -13,6 +13,6 @@ type DirectoryRes struct {
 }
 
 type BookChapter struct {
-	Name string `json:"name"`
-	Url  string `json:"url"`
+	Name  string `json:"name"`
+	Index int    `json:"index"`
 }

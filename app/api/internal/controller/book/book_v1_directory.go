@@ -73,10 +73,10 @@ func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res
 	}
 
 	var items []v1.BookChapter
-	for _, val := range contentResult.Chapters {
+	for index, val := range contentResult.Chapters {
 		items = append(items, v1.BookChapter{
-			Name: val.Name,
-			Url:  val.Url,
+			Name:  val.Name,
+			Index: index + 1,
 		})
 	}
 

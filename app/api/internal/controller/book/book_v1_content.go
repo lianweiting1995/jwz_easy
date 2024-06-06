@@ -8,6 +8,7 @@ import (
 	"jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
+	"strings"
 )
 
 func (c *ControllerV1) Content(ctx context.Context, req *v1.ContentReq) (res *v1.ContentRes, err error) {
@@ -33,7 +34,6 @@ func (c *ControllerV1) Content(ctx context.Context, req *v1.ContentReq) (res *v1
 	if result.LastChapter != nil {
 		last = &v1.Chapter{
 			Name:  result.LastChapter.Name,
-			Url:   result.LastChapter.Url,
 			Index: int(result.LastChapter.Index),
 		}
 	}
@@ -41,13 +41,12 @@ func (c *ControllerV1) Content(ctx context.Context, req *v1.ContentReq) (res *v1
 	if result.NextChapter != nil {
 		next = &v1.Chapter{
 			Name:  result.NextChapter.Name,
-			Url:   result.NextChapter.Url,
 			Index: int(result.NextChapter.Index),
 		}
 	}
 
 	return &v1.ContentRes{
-		Content:     string(result.Content),
+		Content:     strings.Split(string(result.Content), "\n"),
 		NextChapter: next,
 		LastChapter: last,
 		Name:        result.Name,

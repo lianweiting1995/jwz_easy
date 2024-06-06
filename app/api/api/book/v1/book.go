@@ -50,36 +50,30 @@ type BookDetailReq struct {
 }
 
 type BookDetailRes struct {
-	g.Meta              `mime:"application/json"`
-	ID                  string    `json:"id"`
-	Title               string    `json:"title"`
-	Desc                string    `json:"desc"`
-	Icon                string    `json:"icon"`
-	Author              string    `json:"author"`
-	IsCollect           bool      `json:"is_collect"`          // 是否收藏
-	Sources             []Source  `json:"sources"`             // 阅读源
-	LastReadSourceId    uint      `json:"last_read_source_id"` // 上一份阅读源ID
-	LastIndex           uint      `json:"last_index"`          // 上一个阅读位置
-	LastReadTime        time.Time `json:"last_read_time"`      // 上一次阅读的时间
-	AuthorId            uint      `json:"author_id"`
-	LastUpdate          time.Time `json:"last_update"`
-	Chapters            []Chapter
-	FirstChapterContent []string `json:"first_chapter_content"` // 第一章
+	g.Meta           `mime:"application/json"`
+	ID               string    `json:"id"`
+	Title            string    `json:"title"`
+	Desc             string    `json:"desc"`
+	Icon             string    `json:"icon"`
+	Author           string    `json:"author"`
+	IsCollect        bool      `json:"is_collect"`          // 是否收藏
+	Sources          []Source  `json:"sources"`             // 阅读源
+	LastReadSourceId string    `json:"last_read_source_id"` // 上一份阅读源ID
+	LastIndex        uint      `json:"last_index"`          // 上一个阅读位置
+	LastReadTime     time.Time `json:"last_read_time"`      // 上一次阅读的时间
+	AuthorId         uint      `json:"author_id"`
+	LastUpdate       time.Time `json:"last_update"`
 }
 
 type Chapter struct {
-	Url   string `json:"url"`
-	Name  string `json:"name"`
-	Index int    `json:"index"`
+	SourceId string `json:"source_id"`
+	Name     string `json:"name"`
+	Index    int    `json:"index"`
 }
 
 type Source struct {
-	Id          string `json:"id"`
-	Url         string `json:"url"`
-	WebName     string `json:"web_name"`
-	LastChapter string `json:"last_chapter"`
-	Rule        string `json:"rule"`
-	CustomRule  string `json:"custom_rule"`
+	Id      string `json:"id"`
+	WebName string `json:"web_name"`
 }
 
 type UpdateBookListReq struct {

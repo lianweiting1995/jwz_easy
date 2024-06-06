@@ -11,7 +11,7 @@ type ContentReq struct {
 type ContentRes struct {
 	g.Meta      `mime:"application/json"`
 	Name        string   `json:"name"`
-	Content     string   `json:"content"`
+	Content     []string `json:"content"`
 	LastChapter *Chapter `json:"last_chapter"`
 	NextChapter *Chapter `json:"next_chapter"`
 	Analysis    Analysis `json:"analysis"`
