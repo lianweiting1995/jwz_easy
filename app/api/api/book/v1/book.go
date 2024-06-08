@@ -1,8 +1,6 @@
 package v1
 
 import (
-	"time"
-
 	"github.com/gogf/gf/v2/frame/g"
 )
 
@@ -51,18 +49,19 @@ type BookDetailReq struct {
 
 type BookDetailRes struct {
 	g.Meta           `mime:"application/json"`
-	ID               string    `json:"id"`
-	Title            string    `json:"title"`
-	Desc             string    `json:"desc"`
-	Icon             string    `json:"icon"`
-	Author           string    `json:"author"`
-	IsCollect        bool      `json:"is_collect"`          // 是否收藏
-	Sources          []Source  `json:"sources"`             // 阅读源
-	LastReadSourceId string    `json:"last_read_source_id"` // 上一份阅读源ID
-	LastIndex        uint      `json:"last_index"`          // 上一个阅读位置
-	LastReadTime     time.Time `json:"last_read_time"`      // 上一次阅读的时间
-	AuthorId         uint      `json:"author_id"`
-	LastUpdate       time.Time `json:"last_update"`
+	ID               string   `json:"id"`
+	Title            string   `json:"title"`
+	Desc             string   `json:"desc"`
+	Icon             string   `json:"icon"`
+	Author           string   `json:"author"`
+	IsCollect        bool     `json:"is_collect"`          // 是否收藏
+	Sources          []Source `json:"sources"`             // 阅读源
+	Status           int      `json:"status"`              // 书籍状态
+	LastReadSourceId string   `json:"last_read_source_id"` // 上一份阅读源ID
+	LastIndex        uint     `json:"last_index"`          // 上一个阅读位置
+	LastReadTime     string   `json:"last_read_time"`      // 上一次阅读的时间
+	AuthorId         uint     `json:"author_id"`
+	LastUpdate       string   `json:"last_update"`
 }
 
 type Chapter struct {

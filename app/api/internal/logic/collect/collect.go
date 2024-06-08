@@ -627,9 +627,16 @@ func toRequestWeb(ctx context.Context, customRule model.CollectWebCustomRule, Is
 		timeout = 5 * time.Second
 	}
 
+	parse, err := url.Parse(requestUrl)
+	if err != nil {
+		return nil, 0, gerror.Cause(err)
+	}
+
 	return requestData(ctx, "GET", requestUrl, &requestParams{
 		Headers: map[string]string{
 			"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
+			"Host":       parse.Host,
+			"Accept":     "*/*",
 		},
 		IsProxy: IsProxy,
 		TimeOut: timeout,

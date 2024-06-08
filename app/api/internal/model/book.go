@@ -42,6 +42,7 @@ type Book struct {
 	Tags        []BookTag
 	Cates       []BookCate
 	IsFinish    bool
+	Status      int
 }
 
 type BookCate struct {

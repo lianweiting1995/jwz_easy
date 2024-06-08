@@ -3,7 +3,7 @@ package v1
 import "github.com/gogf/gf/v2/frame/g"
 
 type AdReq struct {
-	g.Meta `path:"/ad" method:"get" tags:"Ad" summary:"get advertise list"`
+	g.Meta `path:"/cds" method:"get" tags:"Ad" summary:"get advertise list"`
 	Type   int
 	Limit  int
 }

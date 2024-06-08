@@ -546,6 +546,7 @@ func (s *sBook) Detail(ctx context.Context, input model.BookDetailInput) (*model
 			book2.FinishEnd,
 			book2.FinishBreakUpdate,
 		}, book.IsFinsh),
+		Status: book.IsFinsh,
 	}, nil
 }
 

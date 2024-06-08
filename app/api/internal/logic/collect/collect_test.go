@@ -15,20 +15,34 @@ func TestSCollect_Content(t *testing.T) {
 	s := collect.New()
 	ctx := context.TODO()
 	result, err := s.Content(ctx, model.CollectContentInput{
-		BookName: "demo_2",
-		Rules:    `{"encoded": "utf-8", "chapter_url": {"rule": "<a href=\"(.+?)\" title=\"", "replace": ""}, "chapter_vip": {"rule": ""}, "chapter_name": {"rule": "title=\"(.+?)\">", "replace": ""}, "chapter_page": {"rule": "", "replace": ""}, "chapter_text": {"rule": "<div class=\"content\" id=\"content\">(.*?)</div>", "replace": ""}, "chapter_page_beat": {"rule": "》完整章节列表</dt>(.*?)</div></div>", "replace": ""}}`,
-		CustomRules: `{"index": {"url": 1, "title": 2}, "chapter": {"rule": "<dd><a href=\"(.*?)\" title=\".*?\">(.*?)</a></dd>", "replace": ""}, "is_flar": false, "is_all_prefix": false,"content": {"rule": "#content", "replace": [
-{"rule": "<\/p>"}, {"rule": "<p> "}
-]}}`,
+		BookName:     "demo_2",
+		Rules:        `{"encoded": "utf-8", "chapter_url": {"rule": "<dd><a href=\"(.+?)\" title=", "replace": ""}, "chapter_vip": {"rule": ""}, "chapter_name": {"rule": "<dd><a href=\".+?\" title=\"(.+?)\">", "replace": ""}, "chapter_page": {"rule": "", "replace": ""}, "chapter_text": {"rule": "<div id=\"content\">(.*)<div id=\"link\">", "replace": "</div>=>=>\n<script.+?</script>=>=>"}, "chapter_page_beat": {"rule": "》章节列表</dt>(.*)<div class=\"listend\"></div>", "replace": ""}}`,
+		CustomRules:  `{"index": {"url": 1, "title": 2}, "chapter": {"rule": "<dd>\\s*<a href=\"(.*?)\" title=\".*?\">\\s*(.*?)\\s*</a>\\s*</dd>", "replace": ""}, "content": {"rule": "#content"}, "is_flar": true, "is_all_prefix": false}`,
 		IsProxy:      true,
-		Index:        1,
-		BookSourceId: 7223,
-		Url:          "https://www.43kanshu.com/xiaoshuo/94037036/44385736.html",
-		ChapterName:  "第一章 加油吧！打工者！",
+		Index:        2,
+		BookSourceId: 1515,
+		Url:          "http://www.rmtxt.com/html/23/23813/11558890.html",
+		ChapterName:  "第四章 我是他的弟弟！",
 	})
 	if err != nil {
 		panic(err)
 	}
-	fmt.Println(result)
+	fmt.Println(string(result.Content))
+	time.Sleep(2 * time.Second)
+}
+
+func TestSCollect_Chapters(t *testing.T) {
+	s := collect.New()
+	ctx := context.TODO()
+	result, err := s.Chapters(ctx, model.CollectChapterInput{
+		Rules:       `{"encoded": "utf-8", "chapter_url": {"rule": "<dd><a href =\"(.+?)\">", "replace": ""}, "chapter_vip": {"rule": ""}, "chapter_name": {"rule": "html\">(.+?)</a></dd>", "replace": ""}, "chapter_page": {"rule": "", "replace": ""}, "chapter_text": {"rule": "<div id=\"content\" class=\"showtxt\">(.*?)<br /><br />", "replace": ""}, "chapter_page_beat": {"rule": "》正文卷</dt>(.*?)</div>", "replace": ""}}`,
+		CustomRules: `{"index": {"url": 1, "title": 2}, "chapter": {"rule": "<dd><a\\s*href\\s*=\"(.+?)\">(.+?)</a></dd>", "replace": ""}, "is_flar": false, "is_all_prefix": false}`,
+		IsProxy:     false,
+		Url:         "http://www.xtangsanshu.com/zhegewaiguaguoyuzhonger/",
+	})
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(result.Chapters)
 	time.Sleep(2 * time.Second)
 }
