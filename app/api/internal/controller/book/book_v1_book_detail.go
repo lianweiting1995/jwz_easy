@@ -39,7 +39,6 @@ func (c *ControllerV1) BookDetail(ctx context.Context, req *v1.BookDetailReq) (r
 		isCollect            bool      // 是否收藏
 		lastReadChapterIndex uint      // 阅读进度
 		lastReadTime         time.Time // 上次阅读时间
-		lastBookSourceId     uint      // 阅读源的ID
 	)
 	uid := ctx.Value("uid").(int64)
 	if uid != 0 {
@@ -63,9 +62,17 @@ func (c *ControllerV1) BookDetail(ctx context.Context, req *v1.BookDetailReq) (r
 			if err != nil {
 				return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
 			}
-			lastBookSourceId = read.SourceId
 			lastReadTime = read.UpdatedAt.Time
 			lastReadChapterIndex = read.ReadChapterIndex
+		}
+	}
+
+	// 生成最后的资源ID
+	var lastReadSourceId string
+	if result.LastBookSourceId != 0 {
+		lastReadSourceId, err = global.IdConfuse.Encode(int64(result.LastBookSourceId))
+		if err != nil {
+			return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
 		}
 	}
 
@@ -77,8 +84,16 @@ func (c *ControllerV1) BookDetail(ctx context.Context, req *v1.BookDetailReq) (r
 		return
 	}
 	var sources []v1.Source
+	if result.LastBookSourceId != 0 {
+		sources = append(sources, v1.Source{
+			Id: lastReadSourceId,
+		})
+	}
 	if bookSourceOutput.Sources != nil {
 		for _, val := range bookSourceOutput.Sources {
+			if result.LastBookSourceId != 0 && val.Id == uint(result.LastBookSourceId) {
+				continue
+			}
 			id, err := global.IdConfuse.Encode(int64(val.Id))
 			if err != nil {
 				return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
@@ -99,14 +114,6 @@ func (c *ControllerV1) BookDetail(ctx context.Context, req *v1.BookDetailReq) (r
 		Date:         time.Now().Format(time.DateOnly),
 		Hour:         tArr[0],
 	}, false)
-
-	var lastReadSourceId string
-	if lastBookSourceId != 0 {
-		lastReadSourceId, err = global.IdConfuse.Encode(int64(lastBookSourceId))
-		if err != nil {
-			return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
-		}
-	}
 
 	return &v1.BookDetailRes{
 		ID:               req.ID,

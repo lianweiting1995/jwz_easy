@@ -139,3 +139,13 @@ type RankListRes struct {
 	Items  []BookListDetail `json:"items"`
 	Total  int              `json:"total"`
 }
+
+type BookUpdateReq struct {
+	g.Meta       `path:"/book/:book_id" method:"put" summary:"update book info"`
+	BookId       string `v:"required"`
+	BookSourceId string `v:"required"`
+}
+
+type BookUpdateRes struct {
+	g.Meta `mime:"application/json"`
+}

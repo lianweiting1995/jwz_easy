@@ -13,6 +13,7 @@ type Book struct {
 	Id                uint        `json:"id"                  ` //
 	AuthorId          uint        `json:"author_id"           ` // author.id
 	CollectBookId     int         `json:"collect_book_id"     ` // 采集目标在源站ID
+	LastBookSourceId  uint64      `json:"last_book_source_id" ` // 最后使用的资源id:book_source.id
 	Title             string      `json:"title"               ` // 标题
 	UserCollectNumber int         `json:"user_collect_number" ` // 收藏数
 	Description       string      `json:"description"         ` // 简介

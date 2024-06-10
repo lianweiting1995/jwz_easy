@@ -19,8 +19,6 @@ type (
 		Detail(ctx context.Context, input model.BookDetailInput) (*model.Book, error)
 		// ChaptersSource 获取章节目录
 		ChaptersSource(ctx context.Context, input model.BookChapterSourceIntput) (*model.BookChapterSourceOutput, error)
-		// RankList 排行榜
-		RankList(ctx context.Context, input model.RankInput) (*model.RankOutput, error)
 		// CacheRankWithNew 缓存新书排行榜
 		CacheRankWithNew(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error)
 		// CacheRankWithUpdate 缓存更新排行榜
@@ -29,6 +27,9 @@ type (
 		CacheRankWithRecommend(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error)
 		// CacheRankWithFinish 缓存完本数据
 		CacheRankWithFinish(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error)
+		// RankList 排行榜
+		RankList(ctx context.Context, input model.RankInput) (*model.RankOutput, error)
+		UpdateWithId(ctx context.Context, input model.BookUpdateInput) error
 		Delete(ctx context.Context, input model.BookDelInput) error
 	}
 )

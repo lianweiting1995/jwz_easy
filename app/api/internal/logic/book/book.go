@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"jwz_easy/app/api/internal/model/do"
 	"slices"
 	"strings"
 	"time"
@@ -546,7 +547,8 @@ func (s *sBook) Detail(ctx context.Context, input model.BookDetailInput) (*model
 			book2.FinishEnd,
 			book2.FinishBreakUpdate,
 		}, book.IsFinsh),
-		Status: book.IsFinsh,
+		Status:           book.IsFinsh,
+		LastBookSourceId: book.LastBookSourceId,
 	}, nil
 }
 
@@ -746,6 +748,15 @@ func (s *sBook) rankFromCache(ctx context.Context, input model.RankInput) ([]int
 	bookIds = bookIds[start:end]
 
 	return bookIds, count, nil
+}
+
+func (s *sBook) UpdateWithId(ctx context.Context, input model.BookUpdateInput) error {
+	up := do.Book{
+		LastBookSourceId: input.BookSourceId,
+	}
+	_, err := dao.Book.Ctx(ctx).Where("id = ?", input.Id).Update(up)
+
+	return gerror.Cause(err)
 }
 
 func (s *sBook) Delete(ctx context.Context, input model.BookDelInput) error {

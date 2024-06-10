@@ -15,6 +15,7 @@ type Book struct {
 	Id                interface{} //
 	AuthorId          interface{} // author.id
 	CollectBookId     interface{} // 采集目标在源站ID
+	LastBookSourceId  interface{} // 最后使用的资源id:book_source.id
 	Title             interface{} // 标题
 	UserCollectNumber interface{} // 收藏数
 	Description       interface{} // 简介

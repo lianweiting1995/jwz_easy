@@ -32,17 +32,18 @@ type BookListOutput struct {
 }
 
 type Book struct {
-	Id          uint
-	Author      string
-	AuthorId    uint
-	Title       string
-	Cover       string
-	Description string
-	LastUpdate  time.Time
-	Tags        []BookTag
-	Cates       []BookCate
-	IsFinish    bool
-	Status      int
+	Id               uint
+	Author           string
+	AuthorId         uint
+	Title            string
+	Cover            string
+	Description      string
+	LastUpdate       time.Time
+	Tags             []BookTag
+	Cates            []BookCate
+	IsFinish         bool
+	Status           int
+	LastBookSourceId uint64
 }
 
 type BookCate struct {
@@ -108,4 +109,12 @@ type CacheRankInput struct {
 type CacheRankOutput struct {
 	Count int
 	Books []Book
+}
+
+type BookUpdateInput struct {
+	Id           int64
+	BookSourceId int64
+}
+
+type BookUpdateOutput struct {
 }
