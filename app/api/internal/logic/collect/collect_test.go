@@ -9,6 +9,10 @@ import (
 
 	"jwz_easy/app/api/internal/logic/collect"
 	"jwz_easy/app/api/internal/model"
+
+	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
+
+	_ "github.com/gogf/gf/contrib/nosql/redis/v2"
 )
 
 func TestSCollect_Content(t *testing.T) {
@@ -45,4 +49,18 @@ func TestSCollect_Chapters(t *testing.T) {
 	}
 	fmt.Println(result.Chapters)
 	time.Sleep(2 * time.Second)
+}
+
+func TestSCollect_ContentWithSourceId(t *testing.T) {
+	s := collect.New()
+	ctx := context.TODO()
+
+	result, err := s.ContentWithSourceId(ctx, model.CollectContentWithSourceInput{
+		SourceId: 1498,
+		Index:    4,
+	})
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(result)
 }
