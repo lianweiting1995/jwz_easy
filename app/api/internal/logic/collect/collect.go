@@ -608,43 +608,6 @@ func (s *sCollect) Chapters(ctx context.Context, input model.CollectChapterInput
 	}, nil
 }
 
-// toRequestWeb 请求站点信息
-func toRequestWeb(ctx context.Context, customRule model.CollectWebCustomRule, IsProxy bool, requestUrl string) ([]byte, int, error) {
-	var flarCfg FlarCfg
-	if customRule.IsFlar {
-		flarVar, err := g.Cfg().Get(ctx, "flar_url")
-		if err != nil {
-			return nil, 0, gerror.Cause(err)
-		}
-		flarCfg.Url = flarVar.String()
-	}
-
-	// 设置超时时间
-	var timeout time.Duration
-	if customRule.Timeout > 0 {
-		timeout = customRule.Timeout * time.Second
-	} else {
-		timeout = 5 * time.Second
-	}
-
-	parse, err := url.Parse(requestUrl)
-	if err != nil {
-		return nil, 0, gerror.Cause(err)
-	}
-
-	return requestData(ctx, "GET", requestUrl, &requestParams{
-		Headers: map[string]string{
-			"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
-			"Host":       parse.Host,
-			"Accept":     "*/*",
-		},
-		IsProxy: IsProxy,
-		TimeOut: timeout,
-		IsFlar:  customRule.IsFlar,
-		FlarCfg: flarCfg,
-	})
-}
-
 // Content 获取章节内容
 func (s *sCollect) Content(ctx context.Context, input model.CollectContentInput) (*model.CollectContentOutput, error) {
 	// 获取保存章节的路径
@@ -859,4 +822,23 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 		Count:       chapterLen,
 		Name:        chapter.Name,
 	}, nil
+}
+
+func (s *sCollect) ClientRequest(ctx context.Context, uri string, method string) ([]byte, int, error) {
+	parse, err := url.Parse(uri)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	body, code, err := clientRequest(ctx, method, uri, &requestParams{
+		Headers: map[string]string{
+			"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
+			"Host":       parse.Host,
+			"Accept":     "*/*",
+		},
+		TimeOut: 6 * time.Second,
+		IsProxy: true,
+	})
+
+	return body, code, err
 }

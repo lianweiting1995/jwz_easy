@@ -12,6 +12,7 @@ import (
 
 type (
 	ISystemUi interface {
+		// GetConfig 获取配置数据
 		GetConfig(ctx context.Context, input model.GetConfigInput) (*model.GetConfigOutput, error)
 	}
 )

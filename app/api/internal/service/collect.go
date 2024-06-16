@@ -24,6 +24,7 @@ type (
 		Content(ctx context.Context, input model.CollectContentInput) (*model.CollectContentOutput, error)
 		// ContentWithSourceId 根据资源ID获取章节信息
 		ContentWithSourceId(ctx context.Context, input model.CollectContentWithSourceInput) (*model.CollectContentWithSourceOutput, error)
+		ClientRequest(ctx context.Context, uri string, method string) ([]byte, int, error)
 	}
 )
 

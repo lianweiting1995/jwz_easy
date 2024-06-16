@@ -10,6 +10,7 @@ import (
 	"golang.org/x/net/context"
 	"io"
 	err2 "jwz_easy/app/api/internal/err"
+	"jwz_easy/app/api/internal/model"
 	"math/rand"
 	"net/http"
 	"net/url"
@@ -86,8 +87,7 @@ func clientRequest(ctx context.Context, method string, requestUrl string, params
 	transports := &http.Transport{
 		Proxy: nil,
 		// 跳过 https 验证
-		TLSClientConfig:    &tls.Config{InsecureSkipVerify: true},
-		ProxyConnectHeader: nil,
+		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
 	}
 
 	// 获取代理
@@ -110,10 +110,6 @@ func clientRequest(ctx context.Context, method string, requestUrl string, params
 		timeOut = params.TimeOut
 	}
 
-	client := http.Client{
-		Transport: transports,
-		Timeout:   timeOut,
-	}
 	var request *http.Request
 	if params.Body != nil {
 		request, err = http.NewRequestWithContext(ctx, method, requestUrl, bytes.NewBuffer(params.Body))
@@ -125,9 +121,18 @@ func clientRequest(ctx context.Context, method string, requestUrl string, params
 		return nil, 0, gerror.Cause(err)
 	}
 	if params.Headers != nil {
+		transports.ProxyConnectHeader = http.Header{}
 		for key, val := range params.Headers {
 			request.Header.Set(key, val)
+			transports.ProxyConnectHeader.Set(key, val)
 		}
+	} else {
+		transports.ProxyConnectHeader = nil
+	}
+
+	client := http.Client{
+		Transport: transports,
+		Timeout:   timeOut,
 	}
 
 	resp, err := client.Do(request)
@@ -232,4 +237,41 @@ func flarRequest(ctx context.Context, method string, requestUrl string, params *
 	}
 
 	return []byte(fs.Solution.Response), 200, nil
+}
+
+// toRequestWeb 请求站点信息
+func toRequestWeb(ctx context.Context, customRule model.CollectWebCustomRule, IsProxy bool, requestUrl string) ([]byte, int, error) {
+	var flarCfg FlarCfg
+	if customRule.IsFlar {
+		flarVar, err := g.Cfg().Get(ctx, "flar_url")
+		if err != nil {
+			return nil, 0, gerror.Cause(err)
+		}
+		flarCfg.Url = flarVar.String()
+	}
+
+	// 设置超时时间
+	var timeout time.Duration
+	if customRule.Timeout > 0 {
+		timeout = customRule.Timeout * time.Second
+	} else {
+		timeout = 5 * time.Second
+	}
+
+	parse, err := url.Parse(requestUrl)
+	if err != nil {
+		return nil, 0, gerror.Cause(err)
+	}
+
+	return requestData(ctx, "GET", requestUrl, &requestParams{
+		Headers: map[string]string{
+			"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
+			"Host":       parse.Host,
+			"Accept":     "*/*",
+		},
+		IsProxy: IsProxy,
+		TimeOut: timeout,
+		IsFlar:  customRule.IsFlar,
+		FlarCfg: flarCfg,
+	})
 }

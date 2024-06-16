@@ -2,6 +2,8 @@ package collect_test
 
 import (
 	"fmt"
+	"net/http"
+	"sync"
 	"testing"
 	"time"
 
@@ -49,6 +51,27 @@ func TestSCollect_Chapters(t *testing.T) {
 	}
 	fmt.Println(result.Chapters)
 	time.Sleep(2 * time.Second)
+}
+
+func TestSCollect_ClientRequest(t *testing.T) {
+	s := collect.New()
+	ctx := context.TODO()
+	start := 80031
+	wg := sync.WaitGroup{}
+
+	for i := 0; i < 100; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer func() {
+				wg.Done()
+			}()
+			uri := fmt.Sprintf("https://www.qishuta.org/du/70/%d/", start+i)
+			_, code, err := s.ClientRequest(ctx, uri, http.MethodGet)
+			fmt.Printf("[%s] request is %v, code is %d, err is %v \n", uri, err == nil, code, err)
+		}(i)
+	}
+
+	wg.Wait()
 }
 
 func TestSCollect_ContentWithSourceId(t *testing.T) {

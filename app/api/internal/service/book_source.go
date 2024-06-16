@@ -15,7 +15,7 @@ type (
 	IBookSource interface {
 		// UpdateWithId update content with id
 		UpdateWithId(ctx context.Context, input model.BookSourceUpdateWithIdInput) error
-		// GetCollectSourceData 获取采集资源的数据
+		// GetCollectSources 获取采集资源的数据
 		GetCollectSources(ctx context.Context, input model.GetCollectSourcesInput) (*model.GetCollectSourcesOutput, error)
 	}
 )

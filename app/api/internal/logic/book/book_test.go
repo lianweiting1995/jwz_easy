@@ -60,7 +60,7 @@ func TestSBook_List(t *testing.T) {
 		Page:       1,
 		CategoryId: 37,
 		TagId:      30,
-		Keyword:    "女孩",
+		Keyword:    "",
 	})
 	if err != nil {
 		panic(err)
