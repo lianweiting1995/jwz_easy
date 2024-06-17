@@ -773,7 +773,7 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 	}
 
 	chapterLen := len(chaptersOutput.Chapters)
-	if chapterLen < int(input.Index) {
+	if chapterLen < int(input.Index) || input.Index <= 0 {
 		return nil, gerror.New("chapter is not exists")
 	}
 	chapter := chaptersOutput.Chapters[input.Index-1]
