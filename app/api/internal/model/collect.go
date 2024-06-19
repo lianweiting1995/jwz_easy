@@ -62,6 +62,7 @@ type CollectContentWithSourceOutput struct {
 	NextChapter *Chapter
 	Count       int
 	Name        string
+	BookId      uint
 }
 
 type CollectChapterInput struct {

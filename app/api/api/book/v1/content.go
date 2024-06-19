@@ -15,6 +15,7 @@ type ContentRes struct {
 	LastChapter *Chapter `json:"last_chapter"`
 	NextChapter *Chapter `json:"next_chapter"`
 	Analysis    Analysis `json:"analysis"`
+	BookId      string   `json:"book_id"`
 }
 
 type Analysis struct {

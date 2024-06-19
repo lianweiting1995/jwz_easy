@@ -774,7 +774,7 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 
 	chapterLen := len(chaptersOutput.Chapters)
 	if chapterLen < int(input.Index) || input.Index <= 0 {
-		return nil, gerror.New("chapter is not exists")
+		return nil, err2.ChapterNotExists
 	}
 	chapter := chaptersOutput.Chapters[input.Index-1]
 	contentOutput, err := s.Content(ctx, model.CollectContentInput{
@@ -821,6 +821,7 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 		Content:     contentOutput.Content,
 		Count:       chapterLen,
 		Name:        chapter.Name,
+		BookId:      book.Id,
 	}, nil
 }
 
