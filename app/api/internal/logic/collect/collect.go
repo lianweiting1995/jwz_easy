@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/event"
+	"net/http"
 	"net/url"
 	"os"
 	"regexp"
@@ -61,7 +62,7 @@ func (s *sCollect) GetBookSource(ctx context.Context, input model.GetBookSourceI
 	if err != nil {
 		return nil, err
 	}
-	resp, code, err := requestData(ctx, "POST", collectSourceUrl, &requestParams{
+	resp, code, err := requestData(ctx, http.MethodPost, collectSourceUrl, &requestParams{
 		Body:    paramsData,
 		Headers: getUserHeaders(),
 		IsProxy: true,
@@ -643,7 +644,7 @@ func (s *sCollect) Content(ctx context.Context, input model.CollectContentInput)
 	chapterPath = strings.TrimRight(chapterPath, "/")
 	chapterDir := fmt.Sprintf("%s/%d_%s", chapterPath, input.BookSourceId, input.BookName)
 	chapterFile := fmt.Sprintf("%s/%d_%s.txt", chapterDir, input.Index, input.ChapterName)
-	if _, err = os.Stat(chapterFile); err == nil {
+	if _, err = os.Stat(chapterFile); err == nil && !input.ForceRefresh {
 		result, err := os.ReadFile(chapterFile)
 		if err != nil {
 			return nil, gerror.Cause(err)
@@ -960,16 +961,16 @@ func (s *sCollect) BookData(ctx context.Context, input model.BookDataInput) (*mo
 	}
 	lastChapter = doc.Eq(customRule.Info.LastChapterIndex).Find("a").Text()
 
-	fmt.Println(updateDate)
-	fmt.Println(lastChapter)
-
-	_, err = dao.Book.Ctx(ctx).Where("id = ?", input.BookId).Update(do.Book{
-		LastBookSourceId: sourceId,
-	})
+	t, err := time.Parse(time.DateTime, updateDate)
+	if err != nil {
+		_, err = dao.Book.Ctx(ctx).Where("id = ?", input.BookId).Update(do.Book{
+			LastBookSourceId: sourceId,
+		})
+	}
 
 	return &model.BookDataOutput{
 		Body:        []byte(data),
 		LastChapter: lastChapter,
-		//UpdateAt:    updateDate,
+		UpdateAt:    t,
 	}, gerror.Cause(err)
 }

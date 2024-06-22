@@ -4,12 +4,11 @@ import (
 	"fmt"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gcache"
+	"golang.org/x/net/context"
 	"net/http"
 	"sync"
 	"testing"
 	"time"
-
-	"golang.org/x/net/context"
 
 	"jwz_easy/app/api/internal/logic/collect"
 	"jwz_easy/app/api/internal/model"
@@ -23,36 +22,36 @@ func TestSCollect_Content(t *testing.T) {
 	s := collect.New()
 	ctx := context.TODO()
 	result, err := s.Content(ctx, model.CollectContentInput{
-		BookName:     "demo_2",
-		Rules:        `{"encoded": "utf-8", "chapter_url": {"rule": "<dd><a href=\"(.+?)\" title=", "replace": ""}, "chapter_vip": {"rule": ""}, "chapter_name": {"rule": "<dd><a href=\".+?\" title=\"(.+?)\">", "replace": ""}, "chapter_page": {"rule": "", "replace": ""}, "chapter_text": {"rule": "<div id=\"content\">(.*)<div id=\"link\">", "replace": "</div>=>=>\n<script.+?</script>=>=>"}, "chapter_page_beat": {"rule": "》章节列表</dt>(.*)<div class=\"listend\"></div>", "replace": ""}}`,
-		CustomRules:  `{"index": {"url": 1, "title": 2}, "chapter": {"rule": "<dd>\\s*<a href=\"(.*?)\" title=\".*?\">\\s*(.*?)\\s*</a>\\s*</dd>", "replace": ""}, "content": {"rule": "#content"}, "is_flar": true, "is_all_prefix": false}`,
+		BookName:     "陈东王楠楠小说",
+		Rules:        `{"encoded": "utf-8", "chapter_url": {"rule": "<dd><a style href=\"(.+?)\">.+?</a></dd>", "replace": ""}, "chapter_vip": {"rule": ""}, "chapter_name": {"rule": "<dd><a style href=\".+?\">(.+?)</a></dd>", "replace": ""}, "chapter_page": {"rule": "", "replace": ""}, "chapter_text": {"rule": "<div id=\"content\" deep=\"3\">(.*)无尽的昏迷过后，时宇猛地从床上起身。想要看最新章节内容", "replace": ""}, "chapter_page_beat": {"rule": "》正文</dt>((.|\\n)+?)</dl>", "replace": ""}}`,
+		CustomRules:  `{"info": {"element": "div#info p", "update_index": 2, "last_chapter_index": 3}, "index": {"url": 1, "title": 2}, "chapter": {"rule": "<dd><a.*?href[\\s\\S]*?=\"(.*?)\"[\\s\\S]*?>(.*?)</a></dd>", "replace": ""}, "content": {"rule": "#content", "replace": [{"rule": " "}, {"rule": "<script>.*?</script>"}, {"rule": "<br/><br/>", "content": "\n"}, {"rule": "无尽的昏迷过后，时宇猛[\\s\\S]*"}]}, "is_flar": false, "timeout": 9, "is_all_prefix": false}`,
 		IsProxy:      true,
-		Index:        2,
-		BookSourceId: 1515,
-		Url:          "http://www.rmtxt.com/html/23/23813/11558890.html",
-		ChapterName:  "第四章 我是他的弟弟！",
+		Index:        21,
+		BookSourceId: 1002096,
+		Url:          "https://www.kanshula.vip/144/144308/9090385.html",
+		ChapterName:  "第21章 美人如玉",
+		ForceRefresh: true,
 	})
 	if err != nil {
 		panic(err)
 	}
 	fmt.Println(string(result.Content))
-	time.Sleep(2 * time.Second)
+	time.Sleep(3 * time.Second)
 }
 
 func TestSCollect_Chapters(t *testing.T) {
 	s := collect.New()
 	ctx := context.TODO()
 	result, err := s.Chapters(ctx, model.CollectChapterInput{
-		Rules:       `{"encoded": "utf-8", "chapter_url": {"rule": "<dd><a href =\"(.+?)\">", "replace": ""}, "chapter_vip": {"rule": ""}, "chapter_name": {"rule": "html\">(.+?)</a></dd>", "replace": ""}, "chapter_page": {"rule": "", "replace": ""}, "chapter_text": {"rule": "<div id=\"content\" class=\"showtxt\">(.*?)<br /><br />", "replace": ""}, "chapter_page_beat": {"rule": "》正文卷</dt>(.*?)</div>", "replace": ""}}`,
-		CustomRules: `{"index": {"url": 1, "title": 2}, "chapter": {"rule": "<dd><a\\s*href\\s*=\"(.+?)\">(.+?)</a></dd>", "replace": ""}, "is_flar": false, "is_all_prefix": false}`,
-		IsProxy:     false,
-		Url:         "http://www.xtangsanshu.com/zhegewaiguaguoyuzhonger/",
+		Rules:       `{"encoded": "utf-8", "chapter_url": {"rule": "<dd><a style href=\"(.+?)\">.+?</a></dd>", "replace": ""}, "chapter_vip": {"rule": ""}, "chapter_name": {"rule": "<dd><a style href=\".+?\">(.+?)</a></dd>", "replace": ""}, "chapter_page": {"rule": "", "replace": ""}, "chapter_text": {"rule": "<div id=\"content\" deep=\"3\">(.*)无尽的昏迷过后，时宇猛地从床上起身。想要看最新章节内容", "replace": ""}, "chapter_page_beat": {"rule": "》正文</dt>((.|\\n)+?)</dl>", "replace": ""}}`,
+		CustomRules: `{"info": {"element": "div#info p", "update_index": 2, "last_chapter_index": 3}, "index": {"url": 1, "title": 2}, "chapter": {"rule": "<dd><a.*?href[\\s\\S]*?=\"(.*?)\"[\\s\\S]*?>(.*?)</a></dd>", "replace": ""}, "content": {"rule": "#content", "replace": [{"rule": " "}, {"rule": "\\(http.*?\\)"}, {"rule": "<script>.*?</script>"}, {"rule": "1秒记住笔趣阁.*"}, {"rule": "<br/><br/>", "content": "\n"}]}, "is_flar": false, "timeout": 9, "is_all_prefix": false}`,
+		IsProxy:     true,
+		Url:         "https://www.kanshula.vip/144/144308/",
 	})
 	if err != nil {
 		panic(err)
 	}
 	fmt.Println(result.Chapters)
-	time.Sleep(2 * time.Second)
 }
 
 func TestSCollect_ClientRequest(t *testing.T) {
@@ -76,6 +75,20 @@ func TestSCollect_ClientRequest(t *testing.T) {
 	wg.Wait()
 }
 
+func TestSCollect_ClientRequest2(t *testing.T) {
+	s := collect.New()
+	ctx := context.Background()
+	start := 152871
+	for i := start; i < start+3; i++ {
+		uri := fmt.Sprintf("https://www.kanshula.vip/152/%d/", i)
+		_, code, err := s.ClientRequest(ctx, uri, http.MethodGet)
+		if err != nil {
+			panic(err)
+		}
+		println(code)
+	}
+}
+
 func TestSCollect_ContentWithSourceId(t *testing.T) {
 	s := collect.New()
 	ctx := context.TODO()
@@ -96,11 +109,12 @@ func TestSCollect_BookData(t *testing.T) {
 	redisCache := gcache.NewAdapterRedis(g.Redis())
 	g.DB().GetCache().SetAdapter(redisCache)
 
-	_, err := s.BookData(ctx, model.BookDataInput{
-		BookId: 19,
+	result, err := s.BookData(ctx, model.BookDataInput{
+		BookId: 208919,
 	})
 
 	if err != nil {
 		panic(err)
 	}
+	fmt.Println(string(result.Body))
 }

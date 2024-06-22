@@ -48,6 +48,7 @@ type CollectContentInput struct {
 	ChapterName  string // 章节名称
 	BookSourceId uint   // 书籍源ID
 	BookName     string // 书籍名称
+	ForceRefresh bool   // 是否强制刷新
 }
 type CollectContentOutput struct {
 	Content []byte

@@ -1,6 +1,6 @@
 module jwz_easy
 
-go 1.22rc2
+go 1.22.4
 
 require (
 	github.com/PuerkitoBio/goquery v1.9.2
