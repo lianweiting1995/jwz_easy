@@ -50,3 +50,8 @@ func (s *sCollectWeb) DetailWithId(ctx context.Context, input model.CollectWebDe
 
 	return nil, nil
 }
+
+func (s *sCollectWeb) FirstCache(ctx context.Context, id int, data *entity.CollectWeb) error {
+
+	return nil
+}

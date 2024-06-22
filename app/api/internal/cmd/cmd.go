@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"context"
+	"github.com/gogf/gf/v2/os/gcache"
 	"jwz_easy/app/api/internal/helper"
 	"net/http"
 	"net/url"
@@ -31,6 +32,11 @@ var (
 		Brief: "jwz_easy http server start",
 		Func: func(ctx context.Context, parser *gcmd.Parser) (err error) {
 			s := g.Server("")
+
+			// 设置缓存
+			redisCache := gcache.NewAdapterRedis(g.Redis())
+			g.DB().GetCache().SetAdapter(redisCache)
+
 			// API 路由
 			route.ApiGroup(s)
 			// 后台路由

@@ -1,5 +1,7 @@
 package model
 
+import "time"
+
 type SaveBooksInput struct {
 	Data             []byte
 	CategoryId       int
@@ -74,8 +76,10 @@ type CollectChapterInput struct {
 }
 
 type CollectChapterOutput struct {
-	Chapters []Chapter
-	Content  []byte
+	Chapters   []Chapter
+	Content    []byte
+	LastUpdate time.Time
+	Cover      string
 }
 
 type Chapter struct {
@@ -94,4 +98,17 @@ type PushGofundInput struct {
 	Description string
 	Cover       string
 	Tags        []string
+}
+
+type BookDataInput struct {
+	BookId uint32
+}
+
+type BookDataOutput struct {
+	Cover       string
+	UpdateAt    time.Time
+	SourceId    int
+	Body        []byte
+	LastChapter string
+	Status      int
 }

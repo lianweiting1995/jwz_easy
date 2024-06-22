@@ -60,4 +60,8 @@ type CollectWebCustomRule struct {
 			Content string `json:"content"` // 替换的内容
 		} `json:"replace"` // 替换
 	} `json:"content"` // 正文的章节规则
+	Info struct {
+		UpdateIndex      int `json:"update_index"`       // 最后更新的时间位置
+		LastChapterIndex int `json:"last_chapter_index"` // 最后章节的位置
+	} `json:"info"` // 书籍内容
 }

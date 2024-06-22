@@ -27,7 +27,7 @@ func TestCollectBookSourceJob_Handle(t *testing.T) {
 	// 起始采集点 2681
 	ch := make(chan int, 20)
 	wg := sync.WaitGroup{}
-	start := 77792
+	start := 491403
 	for i := start; i < start+100000; i++ {
 		ch <- 1
 		wg.Add(1)
@@ -51,9 +51,9 @@ func TestCollectBookSourceJob_Handle(t *testing.T) {
 	}
 	wg.Wait()
 
-	g.Log().Info(context.TODO(), "等待数据录入 goFund")
-	time.Sleep(10 * time.Second)
-	g.Log().Info(context.TODO(), "结束")
+	//g.Log().Info(context.TODO(), "等待数据录入 goFund")
+	//time.Sleep(10 * time.Second)
+	//g.Log().Info(context.TODO(), "结束")
 }
 
 func initGoFund(ctx context.Context) error {

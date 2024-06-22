@@ -482,17 +482,18 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 	//		"author_id": author.Id,
 	//	},
 	//})
-	err = s.PushGoFund(ctx, model.PushGofundInput{
-		BookId:   uint32(book.Id),
-		BookName: respBookInfo.BookName,
-		Author: struct {
-			Id   uint
-			Name string
-		}{Id: author.Id, Name: respBookInfo.BookAuthor},
-		Description: respBookInfo.BookIntro,
-		Cover:       ImgPath,
-		Tags:        keywords,
-	})
+
+	//err = s.PushGoFund(ctx, model.PushGofundInput{
+	//	BookId:   uint32(book.Id),
+	//	BookName: respBookInfo.BookName,
+	//	Author: struct {
+	//		Id   uint
+	//		Name string
+	//	}{Id: author.Id, Name: respBookInfo.BookAuthor},
+	//	Description: respBookInfo.BookIntro,
+	//	Cover:       ImgPath,
+	//	Tags:        keywords,
+	//})
 
 	return err
 }
@@ -524,37 +525,30 @@ func (s *sCollect) Chapters(ctx context.Context, input model.CollectChapterInput
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
-
-	var body []byte
-	if input.Data != nil {
-		body = input.Data
-	} else {
-		data, code, err := toRequestWeb(ctx, customRule, input.IsProxy, input.Url)
-		if err != nil {
-			g.Log("collect_detail").Infof(ctx, "Request url [%s], code is [%d], err is [%+v]", input.Url, code, err)
-			return nil, gerror.Cause(err)
-		}
-		body = data
-	}
-
 	var rule model.CollectWebRule
 	err = json.Unmarshal([]byte(input.Rules), &rule)
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
 
-	var res string
-	if strings.ToLower(rule.Encoded) == "utf-8" {
-		res = string(body)
+	var body []byte
+	if input.Data != nil {
+		body = input.Data
 	} else {
-		res, err = gcharset.ToUTF8(rule.Encoded, string(body))
+		content, err := getDetail(ctx, struct {
+			CustomRules model.CollectWebCustomRule
+			Rules       model.CollectWebRule
+			IsProxy     bool
+			Url         string
+		}{CustomRules: customRule, Rules: rule, IsProxy: input.IsProxy, Url: input.Url})
 		if err != nil {
 			return nil, gerror.Cause(err)
 		}
+		body = []byte(*content)
 	}
 
 	regChapters := regexp.MustCompile(customRule.Chapter.Rule)
-	chapterUrls := regChapters.FindAllStringSubmatch(res, -1)
+	chapterUrls := regChapters.FindAllStringSubmatch(string(body), -1)
 
 	var chapters []model.Chapter
 	for _, val := range chapterUrls {
@@ -606,6 +600,33 @@ func (s *sCollect) Chapters(ctx context.Context, input model.CollectChapterInput
 		Content:  body,
 		Chapters: chapters,
 	}, nil
+}
+
+// getDetail 获取页面详情
+func getDetail(ctx context.Context, input struct {
+	CustomRules model.CollectWebCustomRule
+	Rules       model.CollectWebRule
+	IsProxy     bool
+	Url         string
+}) (*string, error) {
+
+	body, code, err := toRequestWeb(ctx, input.CustomRules, input.IsProxy, input.Url)
+	if err != nil {
+		g.Log("collect_detail").Infof(ctx, "Request url [%s], code is [%d], err is [%+v]", input.Url, code, err)
+		return nil, gerror.Cause(err)
+	}
+
+	var res string
+	if strings.ToLower(input.Rules.Encoded) == "utf-8" {
+		res = string(body)
+	} else {
+		res, err = gcharset.ToUTF8(input.Rules.Encoded, string(body))
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
+	}
+
+	return &res, nil
 }
 
 // Content 获取章节内容
@@ -842,4 +863,113 @@ func (s *sCollect) ClientRequest(ctx context.Context, uri string, method string)
 	})
 
 	return body, code, err
+}
+
+func (s *sCollect) BookData(ctx context.Context, input model.BookDataInput) (*model.BookDataOutput, error) {
+	// 获取资源数据
+	var sources []entity.BookSource
+
+	// 获取
+
+	err := dao.BookSource.Ctx(ctx).Where("book_id", input.BookId).OrderDesc("updated_at").Scan(&sources)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	var (
+		customRule model.CollectWebCustomRule
+		rule       model.CollectWebRule
+		data            = ""
+		sourceId   uint = 0
+	)
+
+	for i := 0; i < len(sources); i++ {
+		var cw entity.CollectWeb
+		source := sources[i]
+
+		// 获取资源数据
+		err := dao.CollectWeb.Ctx(ctx).Cache(gdb.CacheOption{
+			Name:     "collect_web",
+			Duration: 10 * time.Minute,
+		}).Where("status = ?", collect_web.StatusTrue).
+			Where("id = ?", source.CollectWebId).
+			Scan(&cw)
+		if err != nil {
+			continue
+		}
+
+		// 提取自定义规则
+		var ()
+		err = json.Unmarshal([]byte(cw.CustomRules), &customRule)
+		if err == nil {
+			err = json.Unmarshal([]byte(cw.Rule), &rule)
+		}
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
+
+		// 距离上次更新小于一天，不用更新处理
+		if source.Content != nil && gtime.Now().Sub(source.UpdatedAt) < 24*time.Hour {
+			data = string(source.Content)
+			break
+		}
+
+		// 获取数据
+		c, err := getDetail(ctx, struct {
+			CustomRules model.CollectWebCustomRule
+			Rules       model.CollectWebRule
+			IsProxy     bool
+			Url         string
+		}{
+			CustomRules: customRule,
+			Rules:       rule,
+			IsProxy:     cw.IsUseProxy == collect_web.IsUseProxyTrue,
+			Url:         source.Url,
+		})
+		if err != nil {
+			continue
+		}
+		data = *c
+
+		// 更新源数据
+		_, err = dao.BookSource.Ctx(ctx).Where("id = ?", source.Id).Update(do.BookSource{
+			Content: []byte(data),
+		})
+
+		sourceId = source.Id
+
+		break
+	}
+
+	// 解析数据
+
+	// 获取更新时间+最后章节
+	docResult, err := goquery.NewDocumentFromReader(bytes.NewBufferString(data))
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	var (
+		updateDate  string
+		lastChapter string
+	)
+	doc := docResult.Find("div#info p")
+	uds := strings.Split(doc.Eq(customRule.Info.UpdateIndex).Text(), "：")
+
+	if len(uds) > 1 {
+		updateDate = uds[1]
+	}
+	lastChapter = doc.Eq(customRule.Info.LastChapterIndex).Find("a").Text()
+
+	fmt.Println(updateDate)
+	fmt.Println(lastChapter)
+
+	_, err = dao.Book.Ctx(ctx).Where("id = ?", input.BookId).Update(do.Book{
+		LastBookSourceId: sourceId,
+	})
+
+	return &model.BookDataOutput{
+		Body:        []byte(data),
+		LastChapter: lastChapter,
+		//UpdateAt:    updateDate,
+	}, gerror.Cause(err)
 }
