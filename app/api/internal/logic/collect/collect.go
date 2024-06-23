@@ -866,13 +866,16 @@ func (s *sCollect) ClientRequest(ctx context.Context, uri string, method string)
 	return body, code, err
 }
 
-func (s *sCollect) BookData(ctx context.Context, input model.BookDataInput) (*model.BookDataOutput, error) {
+func (s *sCollect) BookInfoWithId(ctx context.Context, input model.BookDataInput) (*model.BookDataOutput, error) {
 	// 获取资源数据
 	var sources []entity.BookSource
 
-	// 获取
-
-	err := dao.BookSource.Ctx(ctx).Where("book_id", input.BookId).OrderDesc("updated_at").Scan(&sources)
+	// 获取源数据
+	err := dao.BookSource.Ctx(ctx).
+		Where("book_id", input.BookId).
+		OrderDesc("weight").
+		OrderDesc("updated_at").
+		Scan(&sources)
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
@@ -880,27 +883,35 @@ func (s *sCollect) BookData(ctx context.Context, input model.BookDataInput) (*mo
 	var (
 		customRule model.CollectWebCustomRule
 		rule       model.CollectWebRule
-		data            = ""
-		sourceId   uint = 0
+		data       = ""
+		sourceId   = 0
+		isUpdate   = false
+		collectUrl string
 	)
 
 	for i := 0; i < len(sources); i++ {
-		var cw entity.CollectWeb
 		source := sources[i]
+		collectUrl = source.Url
 
+		var cwRecord gdb.Record
 		// 获取资源数据
-		err := dao.CollectWeb.Ctx(ctx).Cache(gdb.CacheOption{
+		cwRecord, err = dao.CollectWeb.Ctx(ctx).Cache(gdb.CacheOption{
 			Name:     "collect_web",
 			Duration: 10 * time.Minute,
+			Force:    false,
 		}).Where("status = ?", collect_web.StatusTrue).
 			Where("id = ?", source.CollectWebId).
-			Scan(&cw)
+			One()
+		if err != nil {
+			continue
+		}
+		var cw entity.CollectWeb
+		err = cwRecord.Struct(&cw)
 		if err != nil {
 			continue
 		}
 
 		// 提取自定义规则
-		var ()
 		err = json.Unmarshal([]byte(cw.CustomRules), &customRule)
 		if err == nil {
 			err = json.Unmarshal([]byte(cw.Rule), &rule)
@@ -912,7 +923,10 @@ func (s *sCollect) BookData(ctx context.Context, input model.BookDataInput) (*mo
 		// 距离上次更新小于一天，不用更新处理
 		if source.Content != nil && gtime.Now().Sub(source.UpdatedAt) < 24*time.Hour {
 			data = string(source.Content)
+			sourceId = int(source.Id)
 			break
+		} else {
+			isUpdate = true
 		}
 
 		// 获取数据
@@ -931,46 +945,86 @@ func (s *sCollect) BookData(ctx context.Context, input model.BookDataInput) (*mo
 			continue
 		}
 		data = *c
-
-		// 更新源数据
-		_, err = dao.BookSource.Ctx(ctx).Where("id = ?", source.Id).Update(do.BookSource{
-			Content: []byte(data),
-		})
-
-		sourceId = source.Id
-
+		sourceId = int(source.Id)
 		break
 	}
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
 
-	// 解析数据
+	if sourceId == 0 {
+		return nil, gerror.New("not source can use")
+	}
 
-	// 获取更新时间+最后章节
 	docResult, err := goquery.NewDocumentFromReader(bytes.NewBufferString(data))
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
-	var (
-		updateDate  string
-		lastChapter string
-	)
-	doc := docResult.Find("div#info p")
-	uds := strings.Split(doc.Eq(customRule.Info.UpdateIndex).Text(), "：")
 
-	if len(uds) > 1 {
-		updateDate = uds[1]
+	findDataFn := func(info model.CustomRuleInfo) string {
+		if info.Element == "" {
+			return ""
+		}
+		doc := docResult.Find(info.Element)
+		if info.Index >= 0 {
+			doc = doc.Eq(info.Index)
+		}
+		result := ""
+		result = doc.Text()
+		if info.Split != "" && info.SplitIndex >= 0 {
+			resultSplit := strings.Split(result, info.Split)
+			if info.SplitIndex < len(resultSplit) {
+				result = strings.Join(resultSplit[info.SplitIndex:], info.Split)
+			}
+		}
+
+		return strings.TrimSpace(result)
 	}
-	lastChapter = doc.Eq(customRule.Info.LastChapterIndex).Find("a").Text()
 
-	t, err := time.Parse(time.DateTime, updateDate)
+	// 更新时间
+	updateDate := findDataFn(customRule.Info.Update)
+	// 检测时间格式
+	t := strings.Split(updateDate, " ")
+	tCount := len(strings.Split(t[1], ":"))
+	if tCount == 2 {
+		updateDate = fmt.Sprintf("%s %s:00", t[0], t[1])
+	}
+	updateDateTime, err := time.Parse(time.DateTime, updateDate)
 	if err != nil {
-		_, err = dao.Book.Ctx(ctx).Where("id = ?", input.BookId).Update(do.Book{
-			LastBookSourceId: sourceId,
+		return nil, gerror.Cause(err)
+	}
+	// 最后章节
+	lastChapter := findDataFn(customRule.Info.LastChapter)
+
+	// 封面
+	cover, ok := docResult.Find(customRule.Info.Cover.Element).Attr("src")
+	if ok {
+		coverUriParse, err := url.Parse(cover)
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
+		uriParse, err := url.Parse(collectUrl)
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
+		cover = fmt.Sprintf("%s://%s%s", uriParse.Scheme, uriParse.Host, coverUriParse.Path)
+	}
+
+	// 更新源数据
+	if isUpdate {
+		_, err = dao.BookSource.Ctx(ctx).Where("id = ?", sourceId).Update(do.BookSource{
+			Content:         []byte(data),
+			LastChapterName: lastChapter,
+			LastUpdateAt:    gtime.New(updateDateTime),
+			LastCollectAt:   gtime.Now(),
 		})
 	}
 
 	return &model.BookDataOutput{
 		Body:        []byte(data),
 		LastChapter: lastChapter,
-		UpdateAt:    t,
+		UpdateAt:    updateDateTime,
+		SourceId:    sourceId,
+		Cover:       cover,
 	}, gerror.Cause(err)
 }

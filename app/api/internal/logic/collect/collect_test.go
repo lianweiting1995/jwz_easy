@@ -2,8 +2,6 @@ package collect_test
 
 import (
 	"fmt"
-	"github.com/gogf/gf/v2/frame/g"
-	"github.com/gogf/gf/v2/os/gcache"
 	"golang.org/x/net/context"
 	"net/http"
 	"sync"
@@ -78,15 +76,11 @@ func TestSCollect_ClientRequest(t *testing.T) {
 func TestSCollect_ClientRequest2(t *testing.T) {
 	s := collect.New()
 	ctx := context.Background()
-	start := 152871
-	for i := start; i < start+3; i++ {
-		uri := fmt.Sprintf("https://www.kanshula.vip/152/%d/", i)
-		_, code, err := s.ClientRequest(ctx, uri, http.MethodGet)
-		if err != nil {
-			panic(err)
-		}
-		println(code)
+	result, code, err := s.ClientRequest(ctx, "https://www.31xs.com/192/192866/", http.MethodGet)
+	if err != nil {
+		panic(err)
 	}
+	fmt.Println(string(result), code)
 }
 
 func TestSCollect_ContentWithSourceId(t *testing.T) {
@@ -106,15 +100,15 @@ func TestSCollect_ContentWithSourceId(t *testing.T) {
 func TestSCollect_BookData(t *testing.T) {
 	s := collect.New()
 	ctx := context.TODO()
-	redisCache := gcache.NewAdapterRedis(g.Redis())
-	g.DB().GetCache().SetAdapter(redisCache)
+	//redisCache := gcache.NewAdapterRedis(g.Redis())
+	//g.DB().GetCache().SetAdapter(redisCache)
 
-	result, err := s.BookData(ctx, model.BookDataInput{
-		BookId: 208919,
+	result, err := s.BookInfoWithId(ctx, model.BookDataInput{
+		BookId: 152748,
 	})
 
 	if err != nil {
 		panic(err)
 	}
-	fmt.Println(string(result.Body))
+	fmt.Println(result.Cover, result.UpdateAt, result.LastChapter)
 }
