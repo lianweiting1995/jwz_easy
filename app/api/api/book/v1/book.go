@@ -11,7 +11,7 @@ type BookListReq struct {
 	AuthorId   int    `p:"author_id"`
 	Keyword    string `p:"keyword"`
 	FilterType int    `p:"filter_type"` // 检索方式
-	LastId     int    `p:"last_id" v:"required#input id"`
+	LastId     string `p:"last_id" v:"required#input id"`
 	PageSize   int    `p:"page_size" v:"required|between:1,20#input limit|overwrite number"`
 	Page       int    `v:"required|min:1#page is empty|invalid page"`
 }
