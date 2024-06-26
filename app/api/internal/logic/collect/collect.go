@@ -500,6 +500,10 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 
 // PushGoFund 将数据填充到GoFund
 func (s *sCollect) PushGoFund(ctx context.Context, input model.PushGofundInput) error {
+	tagByte, err := json.Marshal(input.Tags)
+	if err != nil {
+		return gerror.Cause(err)
+	}
 	// 添加到goFund检索中
 	return global.ComposerGoFund.AddIndex(ctx, "book", &model2.IndexDoc{
 		Id:   input.BookId,
@@ -507,7 +511,7 @@ func (s *sCollect) PushGoFund(ctx context.Context, input model.PushGofundInput) 
 		Document: map[string]interface{}{
 			"cover":       input.Cover,
 			"desc":        input.Description,
-			"tag":         input.Tags,
+			"tag":         tagByte,
 			"author_id":   input.Author.Id,
 			"author_name": input.Author.Name,
 		},

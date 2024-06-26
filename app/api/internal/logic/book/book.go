@@ -2,6 +2,7 @@ package book
 
 import (
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"jwz_easy/app/api/internal/model/do"
@@ -238,32 +239,13 @@ func (s *sBook) searchWithKeyWord(ctx context.Context, input model.BookListInput
 	}
 	var books []model.Book
 	for _, val := range result.Documents {
-		// 切割数据出来
-		bookInfo := strings.Split(val.Text, "+")
-		author := bookInfo[0]
-		name := bookInfo[1]
-		var (
-			descprition string
-			tags        []model.BookTag
-			cover       string
-		)
-		if len(bookInfo) > 3 {
-			descprition = strings.Join(bookInfo[2:], "+")
-		} else {
-			descprition = bookInfo[2]
-		}
-
-		if c, ok := val.Document["cover"]; ok {
-			cover = c.(string)
-		}
-
-		if t, ok := val.Document["tags"]; ok {
-			for _, tVal := range t.([]string) {
-				tags = append(tags, model.BookTag{
-					Name: tVal,
-				})
-			}
-		}
+		author := val.Document["author_name"].(string)
+		name := val.Text
+		descprition := val.Document["desc"].(string)
+		cover := val.Document["cover"].(string)
+		tagByte := val.Document["tag"].([]byte)
+		var tags []model.BookTag
+		_ = json.Unmarshal(tagByte, &tags)
 
 		books = append(books, model.Book{
 			Id:          uint(val.Id),

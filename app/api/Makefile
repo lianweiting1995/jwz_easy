@@ -9,3 +9,19 @@ include ../../hack/hack.mk
 .PHONY: flar
 flar:
 	@docker run -d --name=flaresolverr -p 8191:8191 -e LOG_LEVEL=info --restart unless-stopped ghcr.io/flaresolverr/flaresolverr:latest
+
+# 清理goFund缓存
+.PHONY: gf-clean
+gf-clean:
+	@go run main.go goFund -con=clean
+
+# 创建goFund缓存
+.PHONY: gf-create
+gf-create:
+	@go run main.go goFund -con=init
+
+# 更新goFund缓存
+.PHONY: gf-update
+gf-update:
+	@make gf-clean
+	@make gf-create

@@ -50,10 +50,6 @@ var (
 						defer wg.Done()
 						fmt.Printf("init handle page is %d \n", page)
 						for _, val := range list.Books {
-							var tags []string
-							for _, tag := range val.Tags {
-								tags = append(tags, tag.Name)
-							}
 							err := service.Collect().PushGoFund(ctx, model.PushGofundInput{
 								BookId:   uint32(val.Id),
 								BookName: val.Title,
@@ -63,7 +59,7 @@ var (
 								}{Id: val.AuthorId, Name: val.Author},
 								Description: val.Description,
 								Cover:       val.Cover,
-								Tags:        tags,
+								Tags:        val.Tags,
 							})
 							if err != nil {
 								panic(err)
