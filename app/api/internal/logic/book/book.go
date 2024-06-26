@@ -243,9 +243,12 @@ func (s *sBook) searchWithKeyWord(ctx context.Context, input model.BookListInput
 		name := val.Text
 		descprition := val.Document["desc"].(string)
 		cover := val.Document["cover"].(string)
-		tagByte := val.Document["tag"].([]byte)
+		tagByte := val.Document["tag"].(string)
 		var tags []model.BookTag
-		_ = json.Unmarshal(tagByte, &tags)
+		err := json.Unmarshal([]byte(tagByte), &tags)
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
 
 		books = append(books, model.Book{
 			Id:          uint(val.Id),

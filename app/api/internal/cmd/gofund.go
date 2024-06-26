@@ -37,7 +37,7 @@ var (
 					page += 1
 					result, err := service.Book().List(ctx, model.BookListInput{
 						Page:     page,
-						PageSize: 100,
+						PageSize: 1000,
 					})
 					if err != nil {
 						panic(err)

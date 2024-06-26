@@ -512,7 +512,7 @@ func (s *sCollect) PushGoFund(ctx context.Context, input model.PushGofundInput) 
 		Document: map[string]interface{}{
 			"cover":       input.Cover,
 			"desc":        input.Description,
-			"tag":         tagByte,
+			"tag":         string(tagByte),
 			"author_id":   input.Author.Id,
 			"author_name": input.Author.Name,
 		},
