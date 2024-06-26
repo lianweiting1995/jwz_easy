@@ -263,7 +263,7 @@ func toRequestWeb(ctx context.Context, customRule model.CollectWebCustomRule, Is
 		return nil, 0, gerror.Cause(err)
 	}
 
-	return requestData(ctx, "GET", requestUrl, &requestParams{
+	return requestData(ctx, http.MethodGet, requestUrl, &requestParams{
 		Headers: map[string]string{
 			"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
 			"Host":       parse.Host,

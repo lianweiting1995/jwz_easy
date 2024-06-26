@@ -61,7 +61,15 @@ type CollectWebCustomRule struct {
 		} `json:"replace"` // 替换
 	} `json:"content"` // 正文的章节规则
 	Info struct {
-		UpdateIndex      int `json:"update_index"`       // 最后更新的时间位置
-		LastChapterIndex int `json:"last_chapter_index"` // 最后章节的位置
+		Update      CustomRuleInfo `json:"update"`       // 更新日期
+		LastChapter CustomRuleInfo `json:"last_chapter"` // 最后章节
+		Cover       CustomRuleInfo `json:"cover"`        // 封面
 	} `json:"info"` // 书籍内容
+}
+
+type CustomRuleInfo struct {
+	Index      int    `json:"index"`
+	Element    string `json:"element"`
+	Split      string `json:"split"`
+	SplitIndex int    `json:"split_index"`
 }

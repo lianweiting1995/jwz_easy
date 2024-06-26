@@ -7,6 +7,7 @@ package service
 
 import (
 	"jwz_easy/app/api/internal/model"
+	"jwz_easy/app/api/internal/model/entity"
 
 	"golang.org/x/net/context"
 )
@@ -16,6 +17,7 @@ type (
 		// DetailWithDomain 根据域名获取详情
 		DetailWithDomain(ctx context.Context, input model.CollectWebDetailInput) (*model.CollectWebDetailOutput, error)
 		DetailWithId(ctx context.Context, input model.CollectWebDetailInput) (*model.CollectWebDetailOutput, error)
+		FirstCache(ctx context.Context, id int, data *entity.CollectWeb) error
 	}
 )
 

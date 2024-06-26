@@ -2,6 +2,7 @@ package book
 
 import (
 	"context"
+	"jwz_easy/app/api/internal/global"
 
 	"github.com/gogf/gf/v2/errors/gcode"
 	"github.com/gogf/gf/v2/errors/gerror"
@@ -12,9 +13,18 @@ import (
 )
 
 func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *v1.BookListRes, err error) {
+	var lastId = 0
+	if req.LastId != "" {
+		lId, err := global.IdConfuse.Decode(req.LastId)
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
+		lastId = int(lId)
+	}
+
 	result, err := service.Book().List(ctx, model.BookListInput{
 		PageSize:   req.PageSize,
-		LastId:     req.LastId,
+		LastId:     lastId,
 		Keyword:    req.Keyword,
 		CategoryId: req.CategoryId,
 		TagId:      req.TagId,
