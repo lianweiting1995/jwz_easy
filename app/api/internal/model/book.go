@@ -24,6 +24,7 @@ type BookListInput struct {
 	Page       int
 	Type       string
 	AuthorId   int
+	Ids        []int
 }
 
 type BookListOutput struct {

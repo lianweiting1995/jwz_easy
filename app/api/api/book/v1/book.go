@@ -8,13 +8,13 @@ type BookListReq struct {
 	g.Meta     `path:"/book" tags:"Book" method:"get" summary:"get book list"`
 	CategoryId int
 	TagId      int
-	AuthorId   int      `p:"author_id"`
-	Keyword    string   `p:"keyword"`
-	FilterType int      `p:"filter_type"` // 检索方式
-	LastId     string   `p:"last_id"`
-	PageSize   int      `p:"page_size" v:"required|between:1,20#input limit|overwrite number"`
-	Page       int      `v:"required|min:1#page is empty|invalid page"`
-	Ids        []string `p:"ids"`
+	AuthorId   int    `p:"author_id"`
+	Keyword    string `p:"keyword"`
+	FilterType int    `p:"filter_type"` // 检索方式
+	LastId     string `p:"last_id"`
+	PageSize   int    `p:"page_size" v:"required|between:1,20#input limit|overwrite number"`
+	Page       int    `v:"required|min:1#page is empty|invalid page"`
+	Ids        string `p:"ids"`
 }
 
 type BookListRes struct {

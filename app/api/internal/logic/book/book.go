@@ -286,6 +286,10 @@ func (s *sBook) search(ctx context.Context, input model.BookListInput) (*model.B
 		bookDao = bookDao.WhereLike("title", "%"+input.Keyword+"%")
 	}
 
+	if len(input.Ids) > 0 {
+		bookDao = bookDao.WhereIn("id", input.Ids)
+	}
+
 	count, err := bookDao.Count()
 	if err != nil {
 		return nil, err
