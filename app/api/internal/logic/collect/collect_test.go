@@ -104,7 +104,8 @@ func TestSCollect_BookData(t *testing.T) {
 	//g.DB().GetCache().SetAdapter(redisCache)
 
 	result, err := s.BookInfoWithId(ctx, model.BookDataInput{
-		BookId: 152748,
+		BookId:       176083,
+		CollectWebId: 73,
 	})
 
 	if err != nil {

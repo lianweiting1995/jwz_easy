@@ -871,13 +871,16 @@ func (s *sCollect) ClientRequest(ctx context.Context, uri string, method string)
 }
 
 func (s *sCollect) BookInfoWithId(ctx context.Context, input model.BookDataInput) (*model.BookDataOutput, error) {
+	// 获取源数据
+	bookSourceDao := dao.BookSource.Ctx(ctx).
+		Where("book_id", input.BookId)
+	if input.CollectWebId != 0 {
+		bookSourceDao = bookSourceDao.Where("collect_web_id = ?", input.CollectWebId)
+	}
+
 	// 获取资源数据
 	var sources []entity.BookSource
-
-	// 获取源数据
-	err := dao.BookSource.Ctx(ctx).
-		Where("book_id", input.BookId).
-		OrderDesc("weight").
+	err := bookSourceDao.OrderDesc("weight").
 		OrderDesc("updated_at").
 		Scan(&sources)
 	if err != nil {
@@ -933,8 +936,9 @@ func (s *sCollect) BookInfoWithId(ctx context.Context, input model.BookDataInput
 			isUpdate = true
 		}
 
+		var c *string
 		// 获取数据
-		c, err := getDetail(ctx, struct {
+		c, err = getDetail(ctx, struct {
 			CustomRules model.CollectWebCustomRule
 			Rules       model.CollectWebRule
 			IsProxy     bool
@@ -986,16 +990,19 @@ func (s *sCollect) BookInfoWithId(ctx context.Context, input model.BookDataInput
 	}
 
 	// 更新时间
+	var updateDateTime time.Time
 	updateDate := findDataFn(customRule.Info.Update)
-	// 检测时间格式
-	t := strings.Split(updateDate, " ")
-	tCount := len(strings.Split(t[1], ":"))
-	if tCount == 2 {
-		updateDate = fmt.Sprintf("%s %s:00", t[0], t[1])
-	}
-	updateDateTime, err := time.Parse(time.DateTime, updateDate)
-	if err != nil {
-		return nil, gerror.Cause(err)
+	if updateDate != "" {
+		// 检测时间格式
+		t := strings.Split(updateDate, " ")
+		tCount := len(strings.Split(t[1], ":"))
+		if tCount == 2 {
+			updateDate = fmt.Sprintf("%s %s:00", t[0], t[1])
+		}
+		updateDateTime, err = time.Parse(time.DateTime, updateDate)
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
 	}
 	// 最后章节
 	lastChapter := findDataFn(customRule.Info.LastChapter)
