@@ -2,12 +2,15 @@ package cmd
 
 import (
 	"fmt"
+	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gcmd"
+	global2 "github.com/sea-team/gofound/global"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
 	"sync"
+	"time"
 )
 
 var (
@@ -17,7 +20,17 @@ var (
 		Brief: "control goFund",
 		Func: func(ctx context.Context, parser *gcmd.Parser) (err error) {
 			con := parser.GetOpt("con").String()
-			err = initGoFund(ctx)
+			cfg, err := g.Cfg().Get(ctx, "gofund")
+			if err != nil {
+				return
+			}
+			var goFundCfg global2.Config
+			if err == nil {
+				err = cfg.Scan(&goFundCfg)
+			}
+			// 关闭后台
+			goFundCfg.EnableAdmin = false
+			err = initGoFund(ctx, goFundCfg)
 			if err != nil {
 				return
 			}
@@ -69,7 +82,8 @@ var (
 					}(*result, page)
 				}
 				wg.Wait()
-
+				fmt.Println("wait insert data")
+				time.Sleep(10 * time.Second)
 				fmt.Println("start init success!!")
 			default:
 				fmt.Println("invalid option!! eg: go run main.go -con=clean")

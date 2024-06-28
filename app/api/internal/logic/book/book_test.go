@@ -2,6 +2,9 @@ package book_test
 
 import (
 	"fmt"
+	"jwz_easy/app/api/internal/dao"
+	"jwz_easy/app/api/internal/logic/collect"
+	"jwz_easy/app/api/internal/model/entity"
 	"testing"
 	"time"
 
@@ -29,6 +32,8 @@ func initGoFund() {
 		panic(err)
 	}
 
+	goFundCfg.EnableAdmin = false
+
 	goFund := gofund.NewGoFund()
 	goFund.Init(ctx, goFundCfg)
 
@@ -48,7 +53,7 @@ func initGoFund() {
 
 	global2.ComposerGoFund = goFund
 	fmt.Println("等待初始化")
-	time.Sleep(3 * time.Second)
+	time.Sleep(10 * time.Second)
 }
 
 func TestSBook_List(t *testing.T) {
@@ -132,4 +137,45 @@ func TestSBook_RankList(t *testing.T) {
 		fmt.Println(val)
 	}
 	fmt.Printf("count is %d", result.Count)
+}
+
+func TestSBook_FormatBooks(t *testing.T) {
+	initGoFund()
+
+	ctx := context.Background()
+	var books []entity.Book
+	id := 141917
+	err := dao.Book.Ctx(ctx).Where("id = ?", id).Scan(&books)
+	if err != nil {
+		panic(err)
+	}
+	b := book.New()
+	result, err := b.FormatBooks(ctx, books)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("%+v", result)
+
+	c := collect.New()
+
+	for _, val := range result {
+		err := c.PushGoFund(ctx, model.PushGofundInput{
+			BookId:   uint32(val.Id),
+			BookName: val.Title,
+			Author: struct {
+				Id   uint
+				Name string
+			}{Id: val.AuthorId, Name: val.Author},
+			Description: val.Description,
+			Cover:       val.Cover,
+			Tags:        val.Tags,
+			Cates:       val.Cates,
+		})
+		if err != nil {
+			panic(err)
+		}
+	}
+
+	fmt.Println("wait insert data")
+	time.Sleep(10 * time.Second)
 }

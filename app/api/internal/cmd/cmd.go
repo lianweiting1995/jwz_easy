@@ -64,7 +64,16 @@ var (
 
 			// 初始化检索
 			go func() {
-				err := initGoFund(ctx)
+				cfg, err := g.Cfg().Get(ctx, "gofund")
+
+				var goFundCfg global.Config
+				if err == nil {
+					err = cfg.Scan(&goFundCfg)
+				}
+				if err != nil {
+					panic(err)
+				}
+				err = initGoFund(ctx, goFundCfg)
 				if err != nil {
 					panic(err)
 				}
@@ -122,19 +131,9 @@ func initCronRun(ctx context.Context) {
 	g.Listen()
 }
 
-// initGoFund 初始化任务
-func initGoFund(ctx context.Context) error {
+// 初始化任务
+func initGoFund(ctx context.Context, goFundCfg global.Config) error {
 	g.Log().Info(ctx, "init go fund composer")
-
-	cfg, err := g.Cfg().Get(ctx, "gofund")
-
-	var goFundCfg global.Config
-	if err == nil {
-		err = cfg.Scan(&goFundCfg)
-	}
-	if err != nil {
-		return err
-	}
 
 	goFund := gofund.NewGoFund()
 	goFund.Init(ctx, goFundCfg)
