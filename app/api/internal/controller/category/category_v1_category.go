@@ -17,26 +17,17 @@ func (c *ControllerV1) Category(ctx context.Context, req *v1.CategoryReq) (res *
 	if err != nil {
 		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
 	}
-	var pItems []v1.Item
+	var items []v1.Item
 	for _, val := range result {
-		var items []v1.ItemChild
 		for _, child := range val.Children {
-			items = append(items, v1.ItemChild{
-				Id:     child.ID,
-				Icon:   child.Icon,
-				Name:   child.Name,
-				Number: child.Number,
+			items = append(items, v1.Item{
+				Id:   child.ID,
+				Icon: child.Icon,
+				Name: child.Name,
 			})
 		}
-		pItems = append(pItems, v1.Item{
-			Id:       val.ID,
-			Name:     val.Name,
-			Icon:     val.Icon,
-			Number:   val.Number,
-			Children: items,
-		})
 	}
 	return &v1.CategoryRes{
-		Items: pItems,
+		Items: items,
 	}, nil
 }
