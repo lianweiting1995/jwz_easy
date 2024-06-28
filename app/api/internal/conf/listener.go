@@ -7,4 +7,5 @@ var Listeners = []listener.IListener{
 	listener.NewDemo(),
 	listener.NewIBookLogListener(),
 	listener.NewIBookSourceListener(),
+	listener.NewIGoFundCacheListener(),
 }

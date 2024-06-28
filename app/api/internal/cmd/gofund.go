@@ -60,6 +60,7 @@ var (
 								Description: val.Description,
 								Cover:       val.Cover,
 								Tags:        val.Tags,
+								Cates:       val.Cates,
 							})
 							if err != nil {
 								panic(err)

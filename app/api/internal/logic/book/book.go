@@ -230,13 +230,14 @@ func (s *sBook) searchWithKeyWord(ctx context.Context, input model.BookListInput
 		Page:  input.Page,
 		Limit: input.PageSize,
 		Highlight: &model2.Highlight{
-			PreTag:  "<high>",
+			PreTag:  "<high class='keyword'>",
 			PostTag: "</high>",
 		},
 	})
 	if err != nil {
 		return nil, err
 	}
+
 	var books []model.Book
 	for _, val := range result.Documents {
 		author := val.Document["author_name"].(string)
@@ -249,6 +250,12 @@ func (s *sBook) searchWithKeyWord(ctx context.Context, input model.BookListInput
 		if err != nil {
 			return nil, gerror.Cause(err)
 		}
+		cateByte := val.Document["cates"].(string)
+		var cates []model.BookCate
+		err = json.Unmarshal([]byte(cateByte), &cates)
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
 
 		books = append(books, model.Book{
 			Id:          uint(val.Id),
@@ -257,6 +264,7 @@ func (s *sBook) searchWithKeyWord(ctx context.Context, input model.BookListInput
 			Description: descprition,
 			Cover:       cover,
 			Tags:        tags,
+			Cates:       cates,
 		})
 	}
 

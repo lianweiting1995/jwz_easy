@@ -4,8 +4,12 @@ import (
 	"github.com/sea-team/gofound/core"
 	"github.com/sea-team/gofound/global"
 	"github.com/sea-team/gofound/searcher/model"
+	"github.com/sea-team/gofound/web/controller"
+	"github.com/sea-team/gofound/web/router"
 	"github.com/sea-team/gofound/web/service"
 	"golang.org/x/net/context"
+	"log"
+	"net/http"
 )
 
 type GoFund struct {
@@ -28,6 +32,26 @@ func (g *GoFund) Init(ctx context.Context, cfg global.Config) {
 	g.index = service.NewIndex()
 	g.word = service.NewWord()
 	g.database = service.NewDatabase()
+
+	// 是否启用后台管理
+	if cfg.EnableAdmin {
+		go startAdmin()
+	}
+}
+
+// 启动后台
+func startAdmin() {
+	// 初始化业务逻辑
+	controller.NewServices()
+	r := router.SetupRouter()
+	// 启动服务
+	srv := &http.Server{
+		Addr:    global.CONFIG.Addr,
+		Handler: r,
+	}
+	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		log.Println("listen:", err)
+	}
 }
 
 type SearchInput struct {

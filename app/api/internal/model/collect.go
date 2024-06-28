@@ -101,6 +101,7 @@ type PushGofundInput struct {
 	Description string
 	Cover       string
 	Tags        []BookTag
+	Cates       []BookCate
 }
 
 type BookDataInput struct {

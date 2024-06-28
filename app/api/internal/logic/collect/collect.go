@@ -473,35 +473,20 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 		}
 	}
 
-	//// 添加到goFund检索中
-	//err = global.ComposerGoFund.AddIndex(ctx, "book", &model2.IndexDoc{
-	//	Id:   uint32(book.Id),
-	//	Text: fmt.Sprintf("%s+%s+%s", respBookInfo.BookAuthor, respBookInfo.BookName, respBookInfo.BookIntro),
-	//	Document: map[string]interface{}{
-	//		"cover":     ImgPath,
-	//		"tag":       keywords,
-	//		"author_id": author.Id,
-	//	},
-	//})
+	err = global.Event.Process(context.TODO(), event.BookSaveEvent, event.BookSavePayload{
+		BookId: int(book.Id),
+	}, false)
 
-	//err = s.PushGoFund(ctx, model.PushGofundInput{
-	//	BookId:   uint32(book.Id),
-	//	BookName: respBookInfo.BookName,
-	//	Author: struct {
-	//		Id   uint
-	//		Name string
-	//	}{Id: author.Id, Name: respBookInfo.BookAuthor},
-	//	Description: respBookInfo.BookIntro,
-	//	Cover:       ImgPath,
-	//	Tags:        keywords,
-	//})
-
-	return err
+	return gerror.Cause(err)
 }
 
 // PushGoFund 将数据填充到GoFund
 func (s *sCollect) PushGoFund(ctx context.Context, input model.PushGofundInput) error {
 	tagByte, err := json.Marshal(input.Tags)
+	if err != nil {
+		return gerror.Cause(err)
+	}
+	cateByte, err := json.Marshal(input.Cates)
 	if err != nil {
 		return gerror.Cause(err)
 	}
@@ -515,6 +500,7 @@ func (s *sCollect) PushGoFund(ctx context.Context, input model.PushGofundInput) 
 			"tag":         string(tagByte),
 			"author_id":   input.Author.Id,
 			"author_name": input.Author.Name,
+			"cates":       string(cateByte),
 		},
 	})
 }
