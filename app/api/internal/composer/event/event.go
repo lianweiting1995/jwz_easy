@@ -3,7 +3,6 @@ package event
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"github.com/gogf/gf/v2/frame/g"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/err"
@@ -45,7 +44,7 @@ func (e *Event) Process(ctx context.Context, event e1.EventType, payload any, as
 			Payload: data,
 		})
 		if e != nil {
-			return errors.New(fmt.Sprintf("Event Handle failed! %+v", e))
+			return e
 		}
 
 		return nil
@@ -59,9 +58,15 @@ func (e *Event) Process(ctx context.Context, event e1.EventType, payload any, as
 			}
 		} else {
 			go func(listenerVal listener.IListener) {
+				defer func() {
+					e := recover()
+					if e != nil {
+						g.Log().Errorf(ctx, "event exec failed!! %+v", e)
+					}
+				}()
 				e := handleFn(listenerVal)
 				if e != nil {
-					g.Log().Error(ctx, e)
+					g.Log().Errorf(ctx, "event exec failed!! %+v", e)
 				}
 			}(listenerVal)
 		}

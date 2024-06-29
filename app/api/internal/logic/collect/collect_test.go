@@ -2,6 +2,8 @@ package collect_test
 
 import (
 	"fmt"
+	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/os/gcache"
 	"golang.org/x/net/context"
 	"net/http"
 	"sync"
@@ -100,12 +102,12 @@ func TestSCollect_ContentWithSourceId(t *testing.T) {
 func TestSCollect_BookData(t *testing.T) {
 	s := collect.New()
 	ctx := context.TODO()
-	//redisCache := gcache.NewAdapterRedis(g.Redis())
-	//g.DB().GetCache().SetAdapter(redisCache)
+	redisCache := gcache.NewAdapterRedis(g.Redis())
+	g.DB().GetCache().SetAdapter(redisCache)
 
 	result, err := s.BookInfoWithId(ctx, model.BookDataInput{
-		BookId:       176083,
-		CollectWebId: 73,
+		BookId:       527,
+		CollectWebId: 3,
 	})
 
 	if err != nil {

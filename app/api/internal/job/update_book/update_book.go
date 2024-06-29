@@ -1,0 +1,68 @@
+package update_book
+
+import (
+	"encoding/json"
+	"github.com/gogf/gf/v2/errors/gerror"
+	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/os/gtime"
+	"github.com/hibiken/asynq"
+	"golang.org/x/net/context"
+	"jwz_easy/app/api/internal/const/book"
+	"jwz_easy/app/api/internal/dao"
+	"jwz_easy/app/api/internal/event"
+	"jwz_easy/app/api/internal/global"
+	"jwz_easy/app/api/internal/job"
+	"jwz_easy/app/api/internal/model"
+	"jwz_easy/app/api/internal/model/do"
+	"jwz_easy/app/api/internal/service"
+	"time"
+)
+
+var UpdateBookJobName = "job:update_book"
+
+type UpdateBookJob struct {
+}
+
+func (u UpdateBookJob) Handle(ctx context.Context, task *asynq.Task) error {
+	var payload UpdateBookPayload
+	err := json.Unmarshal(task.Payload(), &payload)
+	if err != nil {
+		return gerror.Cause(err)
+	}
+
+	g.Log("cron").Infof(ctx, "start [update book] id is  [%d]", payload.BookId)
+	result, err := service.Collect().BookInfoWithId(ctx, model.BookDataInput{
+		BookId: uint32(payload.BookId),
+	})
+	if err != nil {
+		return gerror.Cause(err)
+	}
+	isStop := book.FinishLoading
+	// 判断是否停更，不再检索
+	if time.Now().Sub(result.UpdateAt) > 15*24*time.Hour {
+		isStop = book.FinishEnd
+	}
+	// 更新书籍数据
+	_, err = dao.Book.Ctx(ctx).Where("id = ?", payload.BookId).Update(do.Book{
+		IsFinsh:          isStop,
+		LastBookSourceId: result.SourceId,
+		LastUpdateAt:     gtime.New(result.UpdateAt),
+		Cover:            result.Cover,
+	})
+	if err == nil {
+		// 更新goFund缓存信息
+		err = global.Event.Process(ctx, event.BookSaveEvent, event.BookSavePayload{
+			BookId: int(payload.BookId),
+		}, false)
+	}
+
+	return gerror.Cause(err)
+}
+
+func NewIUpdateBookJob() job.Job {
+	return UpdateBookJob{}
+}
+
+type UpdateBookPayload struct {
+	BookId uint
+}

@@ -28,6 +28,7 @@ type CollectWebColumns struct {
 	Status      string // 站点状态：1=正常使用,2=已停用,
 	IsUseProxy  string // 是否使用代理：1=使用,2=不使用
 	Scheme      string // 协议
+	Weight      string // 权重
 	CreatedAt   string //
 	UpdatedAt   string //
 	DeletedAt   string //
@@ -43,6 +44,7 @@ var collectWebColumns = CollectWebColumns{
 	Status:      "status",
 	IsUseProxy:  "is_use_proxy",
 	Scheme:      "scheme",
+	Weight:      "weight",
 	CreatedAt:   "created_at",
 	UpdatedAt:   "updated_at",
 	DeletedAt:   "deleted_at",

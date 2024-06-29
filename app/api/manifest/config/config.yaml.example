@@ -39,6 +39,14 @@ logger:
     path: "/path"
     level: "all"
     stdout: true
+  cron:
+    path: "/path"
+    level: "all"
+    stdout: true
+  job:
+    path: "/path"
+    level: "all"
+    stdout: true
 tg_robot:
   is_proxy: true
   proxy: http://127.0.0.1:7890
@@ -46,7 +54,7 @@ tg_robot:
   log_group_id: -1001900124156
 flar_url: http://localhost:8191/v1 # 打破五秒盾的的容器路径
 proxy:
-  url: http://10.0.1.242:7890
+  url: http://127.0.0.1:7890
 gofund:
   db:
     - default

@@ -18,6 +18,7 @@ type CollectWeb struct {
 	Status      int         `json:"status"       ` // 站点状态：1=正常使用,2=已停用,
 	IsUseProxy  int         `json:"is_use_proxy" ` // 是否使用代理：1=使用,2=不使用
 	Scheme      string      `json:"scheme"       ` // 协议
+	Weight      int         `json:"weight"       ` // 权重
 	CreatedAt   *gtime.Time `json:"created_at"   ` //
 	UpdatedAt   *gtime.Time `json:"updated_at"   ` //
 	DeletedAt   *gtime.Time `json:"deleted_at"   ` //

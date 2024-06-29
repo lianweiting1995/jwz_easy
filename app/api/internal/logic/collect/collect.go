@@ -3,6 +3,7 @@ package collect
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -860,68 +861,88 @@ func (s *sCollect) BookInfoWithId(ctx context.Context, input model.BookDataInput
 	// 获取源数据
 	bookSourceDao := dao.BookSource.Ctx(ctx).
 		Where("book_id", input.BookId)
+
 	if input.CollectWebId != 0 {
 		bookSourceDao = bookSourceDao.Where("collect_web_id = ?", input.CollectWebId)
 	}
 
 	// 获取资源数据
 	var sources []entity.BookSource
-	err := bookSourceDao.OrderDesc("weight").
-		OrderDesc("updated_at").
+	err := bookSourceDao.LeftJoin("collect_web cw", "cw.id=book_source.collect_web_id").
+		OrderDesc("weight").
+		OrderDesc("book_source.updated_at").
 		Scan(&sources)
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
 
+	for i := 0; i < len(sources); i++ {
+		result, err := handle(ctx, sources[i])
+		if err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				continue
+			}
+			g.Log().Errorf(ctx, "Analysis book data failed !! book id is 【%d】, source url is 【%s】, exception info =>  \n %+v", input.BookId, sources[i].Url, err)
+			continue
+		}
+		return result, nil
+	}
+
+	return nil, gerror.New("invalid data")
+}
+
+func handle(ctx context.Context, source entity.BookSource) (output *model.BookDataOutput, err error) {
+	defer func() {
+		e := recover()
+		if e != nil {
+			err = fmt.Errorf("%+v", e)
+		}
+	}()
+
+	collectUrl := source.Url
+	sourceId := source.Id
+
+	var cwRecord gdb.Record
+	// 获取资源数据
+	cwRecord, err = dao.CollectWeb.Ctx(ctx).Cache(gdb.CacheOption{
+		Name:     fmt.Sprintf("db:collect_web:%d", source.CollectWebId),
+		Duration: 10 * time.Minute,
+		Force:    false,
+	}).Where("status = ?", collect_web.StatusTrue).
+		Where("id = ?", source.CollectWebId).
+		One()
+	if err != nil {
+		err = gerror.Cause(err)
+		return
+	}
+	var cw entity.CollectWeb
+	err = cwRecord.Struct(&cw)
+	if err != nil {
+		err = gerror.Cause(err)
+		return
+	}
+
 	var (
 		customRule model.CollectWebCustomRule
 		rule       model.CollectWebRule
-		data       = ""
-		sourceId   = 0
-		isUpdate   = false
-		collectUrl string
+		data       string
+		isUpdate   bool
 	)
 
-	for i := 0; i < len(sources); i++ {
-		source := sources[i]
-		collectUrl = source.Url
+	// 提取自定义规则
+	err = json.Unmarshal([]byte(cw.CustomRules), &customRule)
+	if err == nil {
+		err = json.Unmarshal([]byte(cw.Rule), &rule)
+	}
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
 
-		var cwRecord gdb.Record
-		// 获取资源数据
-		cwRecord, err = dao.CollectWeb.Ctx(ctx).Cache(gdb.CacheOption{
-			Name:     "collect_web",
-			Duration: 10 * time.Minute,
-			Force:    false,
-		}).Where("status = ?", collect_web.StatusTrue).
-			Where("id = ?", source.CollectWebId).
-			One()
-		if err != nil {
-			continue
-		}
-		var cw entity.CollectWeb
-		err = cwRecord.Struct(&cw)
-		if err != nil {
-			continue
-		}
-
-		// 提取自定义规则
-		err = json.Unmarshal([]byte(cw.CustomRules), &customRule)
-		if err == nil {
-			err = json.Unmarshal([]byte(cw.Rule), &rule)
-		}
-		if err != nil {
-			return nil, gerror.Cause(err)
-		}
-
-		// 距离上次更新小于一天，不用更新处理
-		if source.Content != nil && gtime.Now().Sub(source.UpdatedAt) < 24*time.Hour {
-			data = string(source.Content)
-			sourceId = int(source.Id)
-			break
-		} else {
-			isUpdate = true
-		}
-
+	// 距离上次更新小于一天，不用更新处理
+	if source.Content != nil && gtime.Now().Sub(source.UpdatedAt) < 24*time.Hour {
+		data = string(source.Content)
+	} else {
+		isUpdate = true
 		var c *string
 		// 获取数据
 		c, err = getDetail(ctx, struct {
@@ -936,18 +957,10 @@ func (s *sCollect) BookInfoWithId(ctx context.Context, input model.BookDataInput
 			Url:         source.Url,
 		})
 		if err != nil {
-			continue
+			err = gerror.Cause(err)
+			return
 		}
 		data = *c
-		sourceId = int(source.Id)
-		break
-	}
-	if err != nil {
-		return nil, gerror.Cause(err)
-	}
-
-	if sourceId == 0 {
-		return nil, gerror.New("not source can use")
 	}
 
 	docResult, err := goquery.NewDocumentFromReader(bytes.NewBufferString(data))
@@ -1017,11 +1030,13 @@ func (s *sCollect) BookInfoWithId(ctx context.Context, input model.BookDataInput
 		})
 	}
 
-	return &model.BookDataOutput{
+	output = &model.BookDataOutput{
 		Body:        []byte(data),
 		LastChapter: lastChapter,
 		UpdateAt:    updateDateTime,
-		SourceId:    sourceId,
+		SourceId:    int(sourceId),
 		Cover:       cover,
-	}, gerror.Cause(err)
+	}
+
+	return
 }
