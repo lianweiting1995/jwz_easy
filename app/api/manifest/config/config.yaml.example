@@ -32,16 +32,15 @@ asynq:
   address: 127.0.0.1:6378
   db: 1
   pass:
-  max_retry:
-  retry_time:
+  timeout: 30
+  max_payload_length: 200
+  max_result_length: 200
   time_out:
   admin:
     port: 9876
     redis_addr: 127.0.0.1:6378
     redis_db: 1
     redis_password:
-    max_payload_length: 200
-    max_result_length: 200
 logger:
   level: "all"
   stdout: true
