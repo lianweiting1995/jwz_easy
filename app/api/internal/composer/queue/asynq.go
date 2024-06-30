@@ -10,10 +10,15 @@ import (
 )
 
 type AsynqCfg struct {
-	Address string `json:"address"`
-	Db      int    `json:"db"`
-	Pass    string `json:"pass"`
+	Address   string        `json:"address"`
+	Db        int           `json:"db"`
+	Pass      string        `json:"pass"`
+	MaxRetry  int           `json:"max_retry"`
+	RetryTime int           `json:"retry_time"`
+	Timeout   time.Duration `json:"timeout"`
 }
+
+var cfg AsynqCfg
 
 type asynqQueue struct {
 	c *asynq.Client
@@ -67,7 +72,6 @@ func (a asynqQueue) client(ctx context.Context) (*asynq.Client, error) {
 	if err != nil {
 		panic(err)
 	}
-	var cfg AsynqCfg
 	err = config.Scan(&cfg)
 	if err != nil {
 		return nil, err
@@ -101,7 +105,7 @@ func (a asynqQueue) SendJob(ctx context.Context, queueName string, data any) err
 	if err != nil {
 		return err
 	}
-	_, err = c.Enqueue(task)
+	_, err = c.Enqueue(task, asynq.MaxRetry(cfg.MaxRetry), asynq.Timeout(time.Second*cfg.Timeout))
 
 	return err
 }

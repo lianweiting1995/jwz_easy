@@ -858,20 +858,35 @@ func (s *sCollect) ClientRequest(ctx context.Context, uri string, method string)
 }
 
 func (s *sCollect) BookInfoWithId(ctx context.Context, input model.BookDataInput) (*model.BookDataOutput, error) {
-	// 获取源数据
-	bookSourceDao := dao.BookSource.Ctx(ctx).
-		Where("book_id", input.BookId)
-
-	if input.CollectWebId != 0 {
-		bookSourceDao = bookSourceDao.Where("collect_web_id = ?", input.CollectWebId)
+	// 获取采集站列表
+	var cws []entity.CollectWeb
+	err := dao.CollectWeb.Ctx(ctx).Cache(gdb.CacheOption{
+		Name:     "collect_web",
+		Force:    false,
+		Duration: 30 * time.Second,
+	}).OrderDesc("weight").Scan(&cws)
+	if err != nil {
+		return nil, gerror.Cause(err)
 	}
+	collectWebSort := ""
+	for index, val := range cws {
+		collectWebSort += fmt.Sprintf("when %d then %d ", val.Id, index)
+	}
+	collectWebSort = fmt.Sprintf("case collect_web_id %send", collectWebSort)
+
+	// 获取源数据
+	bookSourceSql := fmt.Sprintf("select * from book_source where book_id=%d", input.BookId)
+	if input.CollectWebId != 0 {
+		bookSourceSql = fmt.Sprintf("%s and collect_web_id=%d", input.CollectWebId)
+	}
+	bookSourceSql = fmt.Sprintf("%s order by %s", bookSourceSql, collectWebSort)
 
 	// 获取资源数据
 	var sources []entity.BookSource
-	err := bookSourceDao.LeftJoin("collect_web cw", "cw.id=book_source.collect_web_id").
-		OrderDesc("weight").
-		OrderDesc("book_source.updated_at").
-		Scan(&sources)
+	bookSourceRecord, err := g.DB().GetAll(ctx, bookSourceSql)
+	if err == nil {
+		err = bookSourceRecord.Structs(&sources)
+	}
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}

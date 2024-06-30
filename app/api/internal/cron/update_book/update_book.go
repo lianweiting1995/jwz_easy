@@ -11,6 +11,7 @@ import (
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/job/update_book"
 	"jwz_easy/app/api/internal/model/entity"
+	"sync"
 )
 
 type UpdateBookCron struct {
@@ -29,11 +30,15 @@ func (u UpdateBookCron) Handle(ctx context.Context) {
 
 	var minId uint
 	q := queue.NewQueue()
+	ch := make(chan int, 50)
+	wg := &sync.WaitGroup{}
+	num := 0
 	for {
 		var books []entity.Book
 		err := dao.Book.Ctx(ctx).
 			Where("last_book_source_id = 0 or is_finsh <> ?", book.FinishEnd).
 			Where("id > ?", minId).
+			Limit(1000).
 			Fields("id").
 			Scan(&books)
 		if err != nil {
@@ -42,16 +47,29 @@ func (u UpdateBookCron) Handle(ctx context.Context) {
 			}
 			g.Log("cron").Errorf(ctx, "[update_book] get book is failed !! %+v", err)
 		}
-		for _, bookVal := range books {
-			minId = bookVal.Id
-			err := q.SendJob(ctx, update_book.UpdateBookJobName, update_book.UpdateBookPayload{
-				BookId: bookVal.Id,
-			})
-			if err != nil {
-				g.Log("cron").Errorf(ctx, "[update_book] book json failed !! %+v", err)
-				continue
-			}
+		if len(books) == 0 {
+			return
 		}
+		minId = books[len(books)-1].Id
+		wg.Add(1)
+		g.Log("cron").Infof(ctx, "[update book] insert index %d ~ %d", num, num+len(books))
+		go func() {
+			ch <- 1
+			defer func() {
+				wg.Done()
+				<-ch
+			}()
+			for _, bookVal := range books {
+				err := q.SendJob(ctx, update_book.UpdateBookJobName, update_book.UpdateBookPayload{
+					BookId: bookVal.Id,
+				})
+				if err != nil {
+					g.Log("cron").Errorf(ctx, "[update_book] book json failed !! %+v", err)
+					continue
+				}
+			}
+		}()
+		num += len(books)
 	}
 
 }

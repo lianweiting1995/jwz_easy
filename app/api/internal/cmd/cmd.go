@@ -3,6 +3,7 @@ package cmd
 import (
 	"context"
 	"github.com/gogf/gf/v2/os/gcache"
+	"jwz_easy/app/api/internal/composer/asynq"
 	"jwz_easy/app/api/internal/helper"
 	"net/http"
 	"net/url"
@@ -59,6 +60,8 @@ var (
 			// 队列任务
 			go initQueueRun(ctx)
 
+			go beginAsynqAdmin(ctx)
+
 			// 定时任务
 			go initCronRun(ctx)
 
@@ -101,6 +104,22 @@ func initQueueRun(ctx context.Context) {
 	// 队列任务
 	q := queue.NewQueue()
 	if err = q.Init(ctx, conf.Jobs); err != nil {
+		panic(err)
+	}
+
+}
+
+// 开启队列后台
+func beginAsynqAdmin(ctx context.Context) {
+	gVar, err := g.Cfg().Get(ctx, "asynq.admin")
+	cfg := asynq.Config{}
+	if err == nil {
+		err = gVar.Scan(&cfg)
+	}
+	if err == nil {
+		err = asynq.AdminServer(ctx, &cfg)
+	}
+	if err != nil {
 		panic(err)
 	}
 }

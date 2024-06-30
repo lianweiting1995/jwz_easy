@@ -12,6 +12,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus/collectors"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"github.com/rs/cors"
+	"golang.org/x/net/context"
 	"net/http"
 	"os"
 	"strconv"
@@ -22,12 +23,12 @@ import (
 // Config holds configurations for the program provided via the command line.
 type Config struct {
 	// Server port
-	Port int
+	Port int `json:"port"`
 
 	// Redis connection options
-	RedisAddr         string
-	RedisDB           int
-	RedisPassword     string
+	RedisAddr         string `json:"redis_addr"`
+	RedisDB           int    `json:"redis_db"`
+	RedisPassword     string `json:"redis_password"`
 	RedisTLS          string
 	RedisURL          string
 	RedisInsecureTLS  bool
@@ -35,8 +36,8 @@ type Config struct {
 
 	// UI related configs
 	ReadOnly         bool
-	MaxPayloadLength int
-	MaxResultLength  int
+	MaxPayloadLength int `json:"max_payload_length"`
+	MaxResultLength  int `json:"max_result_length"`
 
 	// Prometheus related configs
 	EnableMetricsExporter bool
@@ -130,7 +131,7 @@ func makeRedisConnOpt(cfg *Config) (asynq.RedisConnOpt, error) {
 	return connOpt, nil
 }
 
-func AdminServer(cfg *Config) (err error) {
+func AdminServer(ctx context.Context, cfg *Config) (err error) {
 
 	redisConnOpt, err := makeRedisConnOpt(cfg)
 	if err != nil {
@@ -174,12 +175,19 @@ func AdminServer(cfg *Config) (err error) {
 		WriteTimeout: 10 * time.Second,
 		ReadTimeout:  10 * time.Second,
 	}
+	go func() {
+		err = srv.ListenAndServe()
+		if err != nil {
+			return
+		}
+	}()
 
-	fmt.Printf("Asynq Monitoring WebUI server is listening on port %d\n", cfg.Port)
-
-	err = srv.ListenAndServe()
-
-	return
+	for {
+		select {
+		case <-ctx.Done():
+			err = srv.Shutdown(ctx)
+		}
+	}
 }
 
 func payloadFormatterFunc(cfg *Config) func(string, []byte) string {

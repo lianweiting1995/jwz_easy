@@ -1,19 +1,32 @@
 package asynq_test
 
 import (
+	"github.com/gogf/gf/v2/frame/g"
+	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/composer/asynq"
+	"os"
+	"os/signal"
+	"syscall"
 	"testing"
 )
 
 func TestAdminServer(t *testing.T) {
-	cfg := &asynq.Config{
-		Port:          9876,
-		RedisAddr:     "127.0.0.1:6378",
-		RedisDB:       1,
-		RedisPassword: "HyXPPGyKgz8J",
+	ctx, cancel := context.WithCancel(context.Background())
+	gVar, err := g.Cfg().Get(ctx, "asynq.admin")
+	cfg := asynq.Config{}
+	if err == nil {
+		err = gVar.Scan(&cfg)
 	}
-	err := asynq.AdminServer(cfg)
-	if err != nil {
-		panic(err)
-	}
+	go func() {
+		if err == nil {
+			err = asynq.AdminServer(ctx, &cfg)
+		}
+		if err != nil {
+			panic(err)
+		}
+	}()
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+	<-quit
+	cancel()
 }
