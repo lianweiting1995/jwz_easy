@@ -3,6 +3,7 @@ package update_book
 import (
 	"database/sql"
 	"errors"
+	"fmt"
 	"github.com/gogf/gf/v2/frame/g"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/composer/queue"
@@ -12,6 +13,8 @@ import (
 	"jwz_easy/app/api/internal/job/update_book"
 	"jwz_easy/app/api/internal/model/entity"
 	"sync"
+	"sync/atomic"
+	"time"
 )
 
 type UpdateBookCron struct {
@@ -30,15 +33,16 @@ func (u UpdateBookCron) Handle(ctx context.Context) {
 
 	var minId uint
 	q := queue.NewQueue()
-	ch := make(chan int, 50)
+	ch := make(chan int, 3)
 	wg := &sync.WaitGroup{}
 	num := 0
+	var delayTime int64 = 1
 	for {
 		var books []entity.Book
 		err := dao.Book.Ctx(ctx).
 			Where("last_book_source_id = 0 or is_finsh <> ?", book.FinishEnd).
 			Where("id > ?", minId).
-			Limit(1000).
+			Limit(100).
 			Fields("id").
 			Scan(&books)
 		if err != nil {
@@ -48,7 +52,7 @@ func (u UpdateBookCron) Handle(ctx context.Context) {
 			g.Log("cron").Errorf(ctx, "[update_book] get book is failed !! %+v", err)
 		}
 		if len(books) == 0 {
-			return
+			break
 		}
 		minId = books[len(books)-1].Id
 		wg.Add(1)
@@ -60,18 +64,21 @@ func (u UpdateBookCron) Handle(ctx context.Context) {
 				<-ch
 			}()
 			for _, bookVal := range books {
-				err := q.SendJob(ctx, update_book.UpdateBookJobName, update_book.UpdateBookPayload{
+				d := atomic.LoadInt64(&delayTime)
+				fmt.Println(d)
+				err := q.SendDelayJob(ctx, update_book.UpdateBookJobName, update_book.UpdateBookPayload{
 					BookId: bookVal.Id,
-				})
+				}, time.Duration(d)*time.Second)
+				atomic.AddInt64(&delayTime, 1)
 				if err != nil {
-					g.Log("cron").Errorf(ctx, "[update_book] book json failed !! %+v", err)
+					g.Log("cron").Errorf(ctx, "[update_book] id [%d] book queue send failed !! %+v", bookVal.Id, err)
 					continue
 				}
 			}
 		}()
 		num += len(books)
 	}
-
+	wg.Wait()
 }
 
 func NewIUpdateBookCron() cron.ICron {

@@ -82,7 +82,9 @@ func (a asynqQueue) client(ctx context.Context) (*asynq.Client, error) {
 		Password: cfg.Pass,
 	}
 
-	return asynq.NewClient(opt), nil
+	a.c = asynq.NewClient(opt)
+
+	return a.c, nil
 }
 
 // SendJob 立刻投递处理

@@ -2,6 +2,7 @@ package update_book
 
 import (
 	"encoding/json"
+	"errors"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gtime"
@@ -9,6 +10,7 @@ import (
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/const/book"
 	"jwz_easy/app/api/internal/dao"
+	err2 "jwz_easy/app/api/internal/err"
 	"jwz_easy/app/api/internal/event"
 	"jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/job"
@@ -35,6 +37,9 @@ func (u UpdateBookJob) Handle(ctx context.Context, task *asynq.Task) error {
 		BookId: uint32(payload.BookId),
 	})
 	if err != nil {
+		if errors.Is(err, err2.SourceEmptyErr) {
+			return nil
+		}
 		return gerror.Cause(err)
 	}
 	isStop := book.FinishLoading

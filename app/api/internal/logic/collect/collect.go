@@ -903,7 +903,7 @@ func (s *sCollect) BookInfoWithId(ctx context.Context, input model.BookDataInput
 		return result, nil
 	}
 
-	return nil, gerror.New("invalid data")
+	return nil, err2.SourceEmptyErr
 }
 
 func handle(ctx context.Context, source entity.BookSource) (output *model.BookDataOutput, err error) {

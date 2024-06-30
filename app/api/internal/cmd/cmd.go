@@ -93,7 +93,7 @@ var (
 
 // initQueueRun 初始化队列
 func initQueueRun(ctx context.Context) {
-	switchVal, err := g.Cfg().Get(ctx, "server.job_switch")
+	switchVal, err := g.Cfg().Get(ctx, "asynq.switch")
 	if err != nil {
 		panic(err)
 	}

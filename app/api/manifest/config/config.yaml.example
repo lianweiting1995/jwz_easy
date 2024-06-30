@@ -4,7 +4,6 @@ server:
   openapiPath: "/api.json"
   swaggerPath: "/swagger"
 coverPath: "/path/pic" # 图片存储路径
-job_switch: false # 是否开启任务
 cron_switch: false # 是否开启定时任务
 img_domain: http://img.lian.digital # 图片域名
 id_encode_key: "*A#@" # ID混淆key
@@ -29,18 +28,19 @@ redis:
     pass:
     idleTimeout: 600
 asynq:
+  switch: true
   address: 127.0.0.1:6378
   db: 1
   pass:
   timeout: 30
-  max_payload_length: 200
-  max_result_length: 200
   time_out:
   admin:
     port: 9876
     redis_addr: 127.0.0.1:6378
     redis_db: 1
     redis_password:
+    max_payload_length: 200
+    max_result_length: 200
 logger:
   level: "all"
   stdout: true
