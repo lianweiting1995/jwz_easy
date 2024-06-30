@@ -23,6 +23,9 @@ func (u UpdateBookCron) Handle(ctx context.Context) {
 		return
 	}
 	runStatus = true
+	defer func() {
+		runStatus = false
+	}()
 
 	var minId uint
 	q := queue.NewQueue()
