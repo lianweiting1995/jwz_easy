@@ -56,7 +56,7 @@ func (u UpdateBookJob) Handle(ctx context.Context, task *asynq.Task) error {
 	})
 	if err == nil {
 		// 更新goFund缓存信息
-		err = global.Event.Process(ctx, event.BookSaveEvent, event.BookSavePayload{
+		err = global.Event.Process(context.Background(), event.BookSaveEvent, event.BookSavePayload{
 			BookId: int(payload.BookId),
 		}, false)
 	}

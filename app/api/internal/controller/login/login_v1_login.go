@@ -40,21 +40,21 @@ func (c *ControllerV1) Login(ctx context.Context, req *v1.LoginReq) (res *v1.Log
 		if errors.Is(err, bcrypt.ErrMismatchedHashAndPassword) {
 			return nil, gerror.NewCode(gcode.CodeOperationFailed, "密码错误")
 		} else {
-			return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+			return
 		}
 	}
 	claim := jwt.NewUserClaim()
 	token, err := claim.GetToken(ctx, int64(result.Uid))
 	if err != nil {
-		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+		return
 	}
 	userClaim, err := claim.Parse(ctx, token)
 	if err != nil {
-		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+		return
 	}
 	expireTime, err := userClaim.GetExpirationTime()
 	if err != nil {
-		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+		return
 	}
 
 	return &v1.LoginRes{

@@ -61,12 +61,12 @@ func (e *Event) Process(ctx context.Context, event e1.EventType, payload any, as
 				defer func() {
 					e := recover()
 					if e != nil {
-						g.Log().Errorf(ctx, "event exec failed!! %+v", e)
+						g.Log().Errorf(ctx, "event [%s] exec panic!! %+v", event, e)
 					}
 				}()
 				e := handleFn(listenerVal)
 				if e != nil {
-					g.Log().Errorf(ctx, "event exec failed!! %+v", e)
+					g.Log().Errorf(ctx, "event [%s] exec failed!! %+v", event, e)
 				}
 			}(listenerVal)
 		}

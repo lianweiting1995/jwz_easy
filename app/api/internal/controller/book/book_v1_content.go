@@ -16,7 +16,7 @@ import (
 func (c *ControllerV1) Content(ctx context.Context, req *v1.ContentReq) (res *v1.ContentRes, err error) {
 	bookSourceId, err := global.IdConfuse.Decode(req.BookSourceId)
 	if err != nil {
-		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+		return
 	}
 
 	// 去获取数据
@@ -28,7 +28,7 @@ func (c *ControllerV1) Content(ctx context.Context, req *v1.ContentReq) (res *v1
 		if errors.Is(err, err2.ChapterNotExists) {
 			return nil, gerror.NewCode(gcode.CodeNotFound)
 		}
-		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+		return
 	}
 
 	var (
@@ -52,7 +52,7 @@ func (c *ControllerV1) Content(ctx context.Context, req *v1.ContentReq) (res *v1
 
 	bookId, err := global.IdConfuse.Encode(int64(result.BookId))
 	if err != nil {
-		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+		return
 	}
 
 	return &v1.ContentRes{

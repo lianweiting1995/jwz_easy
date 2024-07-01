@@ -2,10 +2,8 @@ package verify
 
 import (
 	"context"
+	"errors"
 	"fmt"
-
-	"github.com/gogf/gf/v2/errors/gcode"
-	"github.com/gogf/gf/v2/errors/gerror"
 
 	v1 "jwz_easy/app/api/api/verify/v1"
 	"jwz_easy/app/api/internal/composer/email"
@@ -60,11 +58,11 @@ func (c *ControllerV1) EmailSend(ctx context.Context, req *v1.EmailSendReq) (res
 		Data:        []byte(fmt.Sprintf(template, "聚文斋", code)),
 	})
 	if err != nil {
-		return nil, gerror.NewCode(gcode.CodeOperationFailed, "发送失败")
+		return nil, errors.New("发送失败")
 	}
 	err = v.Put(ctx, req.Email, code)
 	if err != nil {
-		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+		return
 	}
 
 	return nil, nil

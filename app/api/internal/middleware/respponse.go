@@ -24,6 +24,8 @@ func MiddlewareHandlerResponse(r *ghttp.Request) {
 	if err != nil {
 		if code == gcode.CodeNil {
 			code = gcode.CodeInternalError
+		} else {
+			code = gcode.CodeBusinessValidationFailed
 		}
 		msg = err.Error()
 	} else {

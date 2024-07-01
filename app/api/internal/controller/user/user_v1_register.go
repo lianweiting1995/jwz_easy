@@ -22,7 +22,7 @@ func (c *ControllerV1) Register(ctx context.Context, req *v1.RegisterReq) (res *
 		} else if errors.Is(err, helper.VerifyOverTimeErr) {
 			return nil, gerror.NewCode(gcode.CodeBusinessValidationFailed, "超过验证次数，请重新发送")
 		} else {
-			return nil, gerror.NewCode(gcode.CodeInvalidOperation, err.Error())
+			return nil, gerror.WrapCode(gcode.CodeInvalidOperation, err)
 		}
 	}
 	_, err = service.User().CreateWithEmail(ctx, model.CreateInput{
@@ -30,7 +30,7 @@ func (c *ControllerV1) Register(ctx context.Context, req *v1.RegisterReq) (res *
 		Password: req.Password,
 	})
 	if err != nil {
-		return nil, gerror.NewCode(gcode.CodeInvalidOperation, err.Error())
+		return
 	}
 
 	return nil, nil

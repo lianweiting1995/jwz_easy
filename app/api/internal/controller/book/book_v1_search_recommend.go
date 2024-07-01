@@ -6,9 +6,6 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/gogf/gf/v2/errors/gcode"
-	"github.com/gogf/gf/v2/errors/gerror"
-
 	"jwz_easy/app/api/api/book/v1"
 	ctx2 "jwz_easy/app/api/internal/const/ctx"
 	"jwz_easy/app/api/internal/dao"
@@ -97,7 +94,7 @@ func (c *ControllerV1) SearchRecommend(ctx context.Context, req *v1.SearchRecomm
 	wg.Wait()
 
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+		return
 	}
 
 	return &v1.SearchRecommendRes{

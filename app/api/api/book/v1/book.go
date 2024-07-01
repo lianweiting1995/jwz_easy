@@ -150,3 +150,13 @@ type BookUpdateReq struct {
 type BookUpdateRes struct {
 	g.Meta `mime:"application/json"`
 }
+
+type AlterSourceReq struct {
+	g.Meta   `path:"/book/alter-source/:book_id" method:"post" summary:"alter current use source"`
+	BookId   string `p:"book_id"`
+	SourceId string `p:"source_id"`
+}
+
+type AlterSourceRes struct {
+	SourceId string `json:"source_id"`
+}

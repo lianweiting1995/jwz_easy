@@ -3,9 +3,6 @@ package book
 import (
 	"context"
 
-	"github.com/gogf/gf/v2/errors/gcode"
-	"github.com/gogf/gf/v2/errors/gerror"
-
 	"jwz_easy/app/api/api/book/v1"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
@@ -25,7 +22,7 @@ func (c *ControllerV1) FinishBookList(ctx context.Context, req *v1.FinishBookLis
 	}
 
 	if err != nil {
-		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+		return
 	}
 
 	return &v1.FinishBookListRes{

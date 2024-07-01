@@ -2,15 +2,12 @@ package book
 
 import (
 	"context"
-	err2 "jwz_easy/app/api/internal/err"
+	"github.com/gogf/gf/v2/database/gdb"
 	"strings"
 	"time"
 
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/model/entity"
-
-	"github.com/gogf/gf/v2/errors/gcode"
-	"github.com/gogf/gf/v2/errors/gerror"
 
 	"jwz_easy/app/api/internal/const/book_log"
 	"jwz_easy/app/api/internal/event"
@@ -22,9 +19,10 @@ import (
 )
 
 func (c *ControllerV1) BookDetail(ctx context.Context, req *v1.BookDetailReq) (res *v1.BookDetailRes, err error) {
-	bookId, err := global.IdConfuse.Decode(req.ID)
+	var bookId int64
+	bookId, err = global.IdConfuse.Decode(req.ID)
 	if err != nil {
-		return nil, gerror.NewCode(gcode.CodeOperationFailed, err2.BookIdInvalidErr.Error())
+		return
 	}
 
 	result, err := service.Book().Detail(ctx, model.BookDetailInput{
@@ -32,7 +30,7 @@ func (c *ControllerV1) BookDetail(ctx context.Context, req *v1.BookDetailReq) (r
 	})
 
 	if err != nil {
-		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+		return
 	}
 
 	var (
@@ -43,24 +41,26 @@ func (c *ControllerV1) BookDetail(ctx context.Context, req *v1.BookDetailReq) (r
 	uid := ctx.Value("uid").(int64)
 	if uid != 0 {
 		// 是否收藏
-		collectRecord, err := dao.UserCollectBook.Ctx(ctx).Where("uid = ?", uid).Fields("id").One()
+		var collectRecord gdb.Record
+		collectRecord, err = dao.UserCollectBook.Ctx(ctx).Where("uid = ?", uid).Fields("id").One()
 		if err != nil {
-			return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+			return
 		}
 		if !collectRecord.IsEmpty() {
 			isCollect = true
 		}
 
 		// 阅读进度
-		readRecord, err := dao.UserReadHistory.Ctx(ctx).Where("user_id = ? and book_id = ?", uid, req.ID).OrderDesc("updated_at").One()
+		var readRecord gdb.Record
+		readRecord, err = dao.UserReadHistory.Ctx(ctx).Where("user_id = ? and book_id = ?", uid, req.ID).OrderDesc("updated_at").One()
 		if err != nil {
-			return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+			return
 		}
 		if !readRecord.IsEmpty() {
 			var read entity.UserReadHistory
 			err = readRecord.Struct(&read)
 			if err != nil {
-				return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+				return
 			}
 			lastReadTime = read.UpdatedAt.Time
 			lastReadChapterIndex = read.ReadChapterIndex
@@ -72,12 +72,13 @@ func (c *ControllerV1) BookDetail(ctx context.Context, req *v1.BookDetailReq) (r
 	if result.LastBookSourceId != 0 {
 		lastReadSourceId, err = global.IdConfuse.Encode(int64(result.LastBookSourceId))
 		if err != nil {
-			return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+			return
 		}
 	}
 
 	// 获取章节目录
-	bookSourceOutput, err := service.BookSource().GetCollectSources(ctx, model.GetCollectSourcesInput{
+	var bookSourceOutput *model.GetCollectSourcesOutput
+	bookSourceOutput, err = service.BookSource().GetCollectSources(ctx, model.GetCollectSourcesInput{
 		BookId: int(bookId),
 	})
 	if err != nil {
@@ -94,9 +95,10 @@ func (c *ControllerV1) BookDetail(ctx context.Context, req *v1.BookDetailReq) (r
 			if result.LastBookSourceId != 0 && val.Id == uint(result.LastBookSourceId) {
 				continue
 			}
-			id, err := global.IdConfuse.Encode(int64(val.Id))
+			var id string
+			id, err = global.IdConfuse.Encode(int64(val.Id))
 			if err != nil {
-				return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+				return
 			}
 			sources = append(sources, v1.Source{
 				Id:      id,

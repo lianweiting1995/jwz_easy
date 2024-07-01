@@ -5,9 +5,6 @@ import (
 	"jwz_easy/app/api/internal/global"
 	"strings"
 
-	"github.com/gogf/gf/v2/errors/gcode"
-	"github.com/gogf/gf/v2/errors/gerror"
-
 	"jwz_easy/app/api/api/book/v1"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
@@ -16,9 +13,10 @@ import (
 func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *v1.BookListRes, err error) {
 	var lastId = 0
 	if req.LastId != "" {
-		lId, err := global.IdConfuse.Decode(req.LastId)
+		var lId int64
+		lId, err = global.IdConfuse.Decode(req.LastId)
 		if err != nil {
-			return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+			return
 		}
 		lastId = int(lId)
 	}
@@ -26,9 +24,10 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 	var ids []int
 	if req.Ids != "" {
 		for _, id := range strings.Split(req.Ids, ",") {
-			lId, err := global.IdConfuse.Decode(id)
+			var lId int64
+			lId, err = global.IdConfuse.Decode(id)
 			if err != nil {
-				return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+				return
 			}
 			ids = append(ids, int(lId))
 		}
@@ -52,7 +51,7 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 	}
 
 	if err != nil {
-		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+		return
 	}
 
 	return &v1.BookListRes{

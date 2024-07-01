@@ -5,16 +5,12 @@ import (
 	"errors"
 	"fmt"
 	"github.com/gogf/gf/v2/frame/g"
-	err2 "jwz_easy/app/api/internal/err"
 	"jwz_easy/app/api/internal/event"
 	"jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
 	"strings"
 	"time"
-
-	"github.com/gogf/gf/v2/errors/gcode"
-	"github.com/gogf/gf/v2/errors/gerror"
 
 	"jwz_easy/app/api/api/book/v1"
 )
@@ -25,12 +21,12 @@ func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res
 	// 解析ID，判断ID是否异常
 	sourceId, err := global.IdConfuse.Decode(sourceEncodeId)
 	if err != nil {
-		return nil, gerror.NewCode(gcode.CodeOperationFailed, err2.BookIdInvalidErr.Error())
+		return
 	}
 
 	// 前置拦截器，判断链接是否异常
 	if errVal := getSourceErr(ctx, int(sourceId)); errVal != nil {
-		return nil, gerror.NewCode(gcode.CodeOperationFailed, errVal.Error())
+		return
 	}
 
 	defer func() {
@@ -44,7 +40,7 @@ func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res
 		BookSourceId: int(sourceId),
 	})
 	if err != nil {
-		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+		return
 	}
 
 	// 格式化章节数据
@@ -60,7 +56,7 @@ func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res
 		IsProxy:     sourceResult.IsProxy,
 	})
 	if err != nil {
-		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+		return
 	}
 
 	// 插入信息

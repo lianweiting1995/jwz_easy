@@ -5,9 +5,6 @@ import (
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
 
-	"github.com/gogf/gf/v2/errors/gcode"
-	"github.com/gogf/gf/v2/errors/gerror"
-
 	"jwz_easy/app/api/api/user/v1"
 )
 
@@ -16,7 +13,7 @@ func (c *ControllerV1) User(ctx context.Context, req *v1.UserReq) (res *v1.UserR
 		Id: ctx.Value("uid").(int64),
 	})
 	if err != nil {
-		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+		return
 	}
 
 	return &v1.UserRes{

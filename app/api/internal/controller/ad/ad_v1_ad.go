@@ -3,9 +3,6 @@ package ad
 import (
 	"context"
 
-	"github.com/gogf/gf/v2/errors/gcode"
-	"github.com/gogf/gf/v2/errors/gerror"
-
 	"jwz_easy/app/api/api/ad/v1"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
@@ -17,7 +14,7 @@ func (c *ControllerV1) Ad(ctx context.Context, req *v1.AdReq) (res *v1.AdRes, er
 		Limit: req.Limit,
 	})
 	if err != nil {
-		return nil, gerror.NewCode(gcode.CodeOperationFailed, err.Error())
+		return
 	}
 
 	var re []v1.Ad
