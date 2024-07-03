@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/event"
+	collect_web2 "jwz_easy/app/api/internal/logic/collect_web"
 	"net/http"
 	"net/url"
 	"os"
@@ -506,8 +507,8 @@ func (s *sCollect) PushGoFund(ctx context.Context, input model.PushGofundInput) 
 	})
 }
 
-// Chapters 获取章节列表
-func (s *sCollect) Chapters(ctx context.Context, input model.CollectChapterInput) (*model.CollectChapterOutput, error) {
+// AnalysisBookData 解析网站信息
+func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBookInput) (*model.AnalysisBookOutput, error) {
 	// 提取自定义规则
 	if input.CustomRules == "" {
 		return nil, gerror.Cause(errors.New("custom rule is not exists"))
@@ -588,10 +589,54 @@ func (s *sCollect) Chapters(ctx context.Context, input model.CollectChapterInput
 		}
 	}
 
-	return &model.CollectChapterOutput{
-		Content:  body,
-		Chapters: chapters,
-	}, nil
+	doc, err := goquery.NewDocumentFromReader(bytes.NewReader(body))
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	update, err := getUpdate(customRule, doc)
+	// 获取更新时间
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	m := &model.AnalysisBookOutput{
+		Content:    body,
+		Chapters:   chapters,
+		LastUpdate: update,
+	}
+
+	doc.Find("head meta").Each(func(i int, selection *goquery.Selection) {
+		val, ok := selection.Attr("property")
+		if !ok {
+			return
+		}
+		content, ok := selection.Attr("content")
+		if !ok {
+			return
+		}
+		switch strings.ToLower(val) {
+		case "og:novel:book_name":
+			m.Title = content
+		case "og:novel:author":
+			m.Author = content
+		case "og:novel:category":
+			categories := strings.Split(content, ",")
+			for _, category := range categories {
+				m.Category = append(m.Category, model.Category{
+					Name: category,
+				})
+			}
+		case "og:novel:update_time":
+			m.LastUpdate, _ = time.Parse(customRule.Meta.UpdateFormat, content)
+		case "og:image":
+			m.Cover = content
+		case "og:description":
+			m.Desc = content
+		}
+	})
+
+	return m, nil
 }
 
 // getDetail 获取页面详情
@@ -764,7 +809,7 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 		data = nil
 	}
 	// 解析章节数据
-	chaptersOutput, err := s.Chapters(ctx, model.CollectChapterInput{
+	chaptersOutput, err := s.AnalysisBookData(ctx, model.AnalysisBookInput{
 		Url:         bookSource.Url,
 		Rules:       collectWeb.Rule,
 		CustomRules: collectWeb.CustomRules,
@@ -875,7 +920,7 @@ func (s *sCollect) BookInfoWithId(ctx context.Context, input model.BookDataInput
 	collectWebSort = fmt.Sprintf("case collect_web_id %send", collectWebSort)
 
 	// 获取源数据
-	bookSourceSql := fmt.Sprintf("select * from book_source where book_id=%d", input.BookId)
+	bookSourceSql := fmt.Sprintf(`select * from book_source where book_id=%d`, input.BookId)
 	if input.CollectWebId != 0 {
 		bookSourceSql = fmt.Sprintf("%s and collect_web_id=%d", input.CollectWebId)
 	}
@@ -917,24 +962,10 @@ func handle(ctx context.Context, source entity.BookSource) (output *model.BookDa
 	collectUrl := source.Url
 	sourceId := source.Id
 
-	var cwRecord gdb.Record
-	// 获取资源数据
-	cwRecord, err = dao.CollectWeb.Ctx(ctx).Cache(gdb.CacheOption{
-		Name:     fmt.Sprintf("db:collect_web:%d", source.CollectWebId),
-		Duration: 10 * time.Minute,
-		Force:    false,
-	}).Where("status = ?", collect_web.StatusTrue).
-		Where("id = ?", source.CollectWebId).
-		One()
-	if err != nil {
-		err = gerror.Cause(err)
-		return
-	}
 	var cw entity.CollectWeb
-	err = cwRecord.Struct(&cw)
+	err = collect_web2.New().FirstCache(ctx, int(sourceId), &cw)
 	if err != nil {
-		err = gerror.Cause(err)
-		return
+		return nil, gerror.Cause(err)
 	}
 
 	var (
@@ -983,43 +1014,14 @@ func handle(ctx context.Context, source entity.BookSource) (output *model.BookDa
 		return nil, gerror.Cause(err)
 	}
 
-	findDataFn := func(info model.CustomRuleInfo) string {
-		if info.Element == "" {
-			return ""
-		}
-		doc := docResult.Find(info.Element)
-		if info.Index >= 0 {
-			doc = doc.Eq(info.Index)
-		}
-		result := ""
-		result = doc.Text()
-		if info.Split != "" && info.SplitIndex >= 0 {
-			resultSplit := strings.Split(result, info.Split)
-			if info.SplitIndex < len(resultSplit) {
-				result = strings.Join(resultSplit[info.SplitIndex:], info.Split)
-			}
-		}
-
-		return strings.TrimSpace(result)
-	}
-
 	// 更新时间
 	var updateDateTime time.Time
-	updateDate := findDataFn(customRule.Info.Update)
-	if updateDate != "" {
-		// 检测时间格式
-		t := strings.Split(updateDate, " ")
-		tCount := len(strings.Split(t[1], ":"))
-		if tCount == 2 {
-			updateDate = fmt.Sprintf("%s %s:00", t[0], t[1])
-		}
-		updateDateTime, err = time.Parse(time.DateTime, updateDate)
-		if err != nil {
-			return nil, gerror.Cause(err)
-		}
+	updateDateTime, err = getUpdate(customRule, docResult)
+	if err != nil {
+		return nil, gerror.Cause(err)
 	}
 	// 最后章节
-	lastChapter := findDataFn(customRule.Info.LastChapter)
+	lastChapter := findData(customRule.Info.LastChapter, docResult)
 
 	// 封面
 	cover, ok := docResult.Find(customRule.Info.Cover.Element).Attr("src")
@@ -1054,4 +1056,42 @@ func handle(ctx context.Context, source entity.BookSource) (output *model.BookDa
 	}
 
 	return
+}
+
+func getUpdate(customRule model.CollectWebCustomRule, docResult *goquery.Document) (time.Time, error) {
+	updateDate := findData(customRule.Info.Update, docResult)
+	var (
+		err error
+		t   time.Time
+	)
+	if updateDate != "" {
+		// 检测时间格式
+		tArr := strings.Split(updateDate, " ")
+		tCount := len(strings.Split(tArr[1], ":"))
+		if tCount == 2 {
+			updateDate = fmt.Sprintf("%s %s:00", tArr[0], tArr[1])
+		}
+		t, err = time.Parse(time.DateTime, updateDate)
+	}
+	return t, gerror.Cause(err)
+}
+
+func findData(info model.CustomRuleInfo, docResult *goquery.Document) string {
+	if info.Element == "" {
+		return ""
+	}
+	doc := docResult.Find(info.Element)
+	if info.Index >= 0 {
+		doc = doc.Eq(info.Index)
+	}
+	result := ""
+	result = doc.Text()
+	if info.Split != "" && info.SplitIndex >= 0 {
+		resultSplit := strings.Split(result, info.Split)
+		if info.SplitIndex < len(resultSplit) {
+			result = strings.Join(resultSplit[info.SplitIndex:], info.Split)
+		}
+	}
+
+	return strings.TrimSpace(result)
 }

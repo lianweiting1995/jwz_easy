@@ -1,6 +1,8 @@
 package collect_web
 
 import (
+	"fmt"
+	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/const/collect_web"
@@ -8,6 +10,7 @@ import (
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
+	"time"
 )
 
 func init() {
@@ -51,7 +54,21 @@ func (s *sCollectWeb) DetailWithId(ctx context.Context, input model.CollectWebDe
 	return nil, nil
 }
 
-func (s *sCollectWeb) FirstCache(ctx context.Context, id int, data *entity.CollectWeb) error {
+func (s *sCollectWeb) FirstCache(ctx context.Context, id int, data *entity.CollectWeb) (err error) {
+	var cwRecord gdb.Record
+	// 获取资源数据
+	cwRecord, err = dao.CollectWeb.Ctx(ctx).Cache(gdb.CacheOption{
+		Name:     fmt.Sprintf("collect_web:%d", id),
+		Duration: 10 * time.Minute,
+		Force:    false,
+	}).Where("status = ?", collect_web.StatusTrue).
+		Where("id = ?", id).
+		One()
+	if err != nil {
+		err = gerror.Cause(err)
+		return
+	}
+	err = cwRecord.Struct(&data)
 
-	return nil
+	return gerror.Cause(err)
 }

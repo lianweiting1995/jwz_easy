@@ -4,10 +4,8 @@ import (
 	"context"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/global"
+	"jwz_easy/app/api/internal/model/do"
 	"jwz_easy/app/api/internal/model/entity"
-
-	"github.com/gogf/gf/v2/errors/gcode"
-	"github.com/gogf/gf/v2/errors/gerror"
 
 	"jwz_easy/app/api/api/book/v1"
 )
@@ -28,22 +26,38 @@ func (c *ControllerV1) AlterSource(ctx context.Context, req *v1.AlterSourceReq) 
 	}
 
 	// 获取当前源的最大权重
-	var maxWeight entity.BookSource
+	var beforeSource entity.BookSource
 	err = dao.BookSource.Ctx(ctx).Where("book_id = ?", bookId).
 		OrderDesc("weight").
 		OrderDesc("updated_at").
 		Fields("weight").
-		Scan(&maxWeight)
+		Scan(&beforeSource)
 	if err != nil {
 		return
 	}
 
 	// 获取其他的源
-	var sources []entity.BookSource
+	var source entity.BookSource
 	err = dao.BookSource.Ctx(ctx).
 		Where("book_id = ?", bookId).
 		Where("collect_web_id <> ?", sourceId).
-		Scan(&sources)
+		Order("weight").
+		Scan(&source)
+	if err != nil {
+		return
+	}
 
-	return nil, gerror.NewCode(gcode.CodeNotImplemented)
+	// 更新权重
+	_, err = dao.BookSource.Ctx(ctx).Where("id = ?", source.Id).Update(do.BookSource{
+		Weight: beforeSource.Weight + 1,
+	})
+	if err != nil {
+		return nil, err
+	}
+	var id string
+	id, err = global.IdConfuse.Encode(int64(source.Id))
+
+	return &v1.AlterSourceRes{
+		SourceId: id,
+	}, err
 }

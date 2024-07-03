@@ -60,6 +60,7 @@ func (s *sBookSource) GetCollectSources(ctx context.Context, input model.GetColl
 	records, err := dao.BookSource.Ctx(ctx).Where("book_id = ?", input.BookId).
 		Where("collect_web_id in (?)", dao.CollectWeb.Ctx(ctx).Where("status = ?", collect_web.StatusTrue).Fields("id")).
 		OrderDesc("weight").
+		OrderDesc("updated_at").
 		All()
 	if err == nil {
 		if records.IsEmpty() {

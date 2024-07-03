@@ -153,8 +153,8 @@ type BookUpdateRes struct {
 
 type AlterSourceReq struct {
 	g.Meta   `path:"/book/alter-source/:book_id" method:"post" summary:"alter current use source"`
-	BookId   string `p:"book_id"`
-	SourceId string `p:"source_id"`
+	BookId   string `p:"book_id" v:"required"`
+	SourceId string `p:"source_id" v:"required"`
 }
 
 type AlterSourceRes struct {

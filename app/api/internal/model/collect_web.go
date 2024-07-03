@@ -65,6 +65,9 @@ type CollectWebCustomRule struct {
 		LastChapter CustomRuleInfo `json:"last_chapter"` // 最后章节
 		Cover       CustomRuleInfo `json:"cover"`        // 封面
 	} `json:"info"` // 书籍内容
+	Meta struct {
+		UpdateFormat string `json:"update_format"`
+	} `json:"meta"`
 }
 
 type CustomRuleInfo struct {
@@ -72,4 +75,8 @@ type CustomRuleInfo struct {
 	Element    string `json:"element"`
 	Split      string `json:"split"`
 	SplitIndex int    `json:"split_index"`
+}
+
+type MetaStruct struct {
+	Index int
 }

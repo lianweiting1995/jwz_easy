@@ -15,7 +15,7 @@ import (
 )
 
 // CollectBookSourceName 采集书籍源数据
-var CollectBookSourceName = "collect_book_source"
+var CollectBookSourceName = "job:collect_book_source"
 
 type CollectBookSourceJob struct {
 }

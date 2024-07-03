@@ -48,7 +48,7 @@ func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res
 	if data == nil || len(data) == 0 || (!sourceResult.IsFinsh && time.Now().Sub(sourceResult.LastCollect) > time.Hour*24) {
 		data = nil
 	}
-	contentResult, err := service.Collect().Chapters(ctx, model.CollectChapterInput{
+	contentResult, err := service.Collect().AnalysisBookData(ctx, model.AnalysisBookInput{
 		Url:         sourceResult.Url,
 		Data:        data,
 		Rules:       sourceResult.Rule,

@@ -70,7 +70,7 @@ type CollectContentWithSourceOutput struct {
 	BookId      uint
 }
 
-type CollectChapterInput struct {
+type AnalysisBookInput struct {
 	Url         string
 	Rules       string
 	CustomRules string
@@ -78,11 +78,15 @@ type CollectChapterInput struct {
 	IsProxy     bool
 }
 
-type CollectChapterOutput struct {
+type AnalysisBookOutput struct {
 	Chapters   []Chapter
 	Content    []byte
 	LastUpdate time.Time
 	Cover      string
+	Title      string
+	Category   []Category
+	Author     string
+	Desc       string
 }
 
 type Chapter struct {

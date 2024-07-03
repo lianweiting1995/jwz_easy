@@ -42,7 +42,7 @@ func TestSCollect_Content(t *testing.T) {
 func TestSCollect_Chapters(t *testing.T) {
 	s := collect.New()
 	ctx := context.TODO()
-	result, err := s.Chapters(ctx, model.CollectChapterInput{
+	result, err := s.AnalysisBookData(ctx, model.AnalysisBookInput{
 		Rules:       `{"encoded": "utf-8", "chapter_url": {"rule": "<dd><a style href=\"(.+?)\">.+?</a></dd>", "replace": ""}, "chapter_vip": {"rule": ""}, "chapter_name": {"rule": "<dd><a style href=\".+?\">(.+?)</a></dd>", "replace": ""}, "chapter_page": {"rule": "", "replace": ""}, "chapter_text": {"rule": "<div id=\"content\" deep=\"3\">(.*)无尽的昏迷过后，时宇猛地从床上起身。想要看最新章节内容", "replace": ""}, "chapter_page_beat": {"rule": "》正文</dt>((.|\\n)+?)</dl>", "replace": ""}}`,
 		CustomRules: `{"info": {"element": "div#info p", "update_index": 2, "last_chapter_index": 3}, "index": {"url": 1, "title": 2}, "chapter": {"rule": "<dd><a.*?href[\\s\\S]*?=\"(.*?)\"[\\s\\S]*?>(.*?)</a></dd>", "replace": ""}, "content": {"rule": "#content", "replace": [{"rule": " "}, {"rule": "\\(http.*?\\)"}, {"rule": "<script>.*?</script>"}, {"rule": "1秒记住笔趣阁.*"}, {"rule": "<br/><br/>", "content": "\n"}]}, "is_flar": false, "timeout": 9, "is_all_prefix": false}`,
 		IsProxy:     true,

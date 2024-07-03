@@ -19,7 +19,7 @@ type (
 		// PushGoFund 将数据填充到GoFund
 		PushGoFund(ctx context.Context, input model.PushGofundInput) error
 		// Chapters 获取章节列表
-		Chapters(ctx context.Context, input model.CollectChapterInput) (*model.CollectChapterOutput, error)
+		AnalysisBookData(ctx context.Context, input model.AnalysisBookInput) (*model.AnalysisBookOutput, error)
 		// Content 获取章节内容
 		Content(ctx context.Context, input model.CollectContentInput) (*model.CollectContentOutput, error)
 		// ContentWithSourceId 根据资源ID获取章节信息

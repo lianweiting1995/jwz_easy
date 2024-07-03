@@ -38,7 +38,7 @@ func (c CollectBookCron) Handle(ctx context.Context) {
 				}
 				if int64(ts) > time.Now().Unix() {
 					tt := time.Unix(int64(ts), 0)
-					g.Log().Infof(ctx, "【collect book cron 】 wait exec, next exec is %s", tt.Format(time.DateTime))
+					g.Log("cron").Infof(ctx, "【collect book cron 】 wait exec, next exec is %s", tt.Format(time.DateTime))
 					return
 				}
 			}
