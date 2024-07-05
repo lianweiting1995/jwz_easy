@@ -19,6 +19,7 @@ type CollectWeb struct {
 	IsUseProxy  int         `json:"is_use_proxy" ` // 是否使用代理：1=使用,2=不使用
 	Scheme      string      `json:"scheme"       ` // 协议
 	Weight      int         `json:"weight"       ` // 权重
+	MaxNumber   int         `json:"max_number"   ` // 最大的ID数
 	CreatedAt   *gtime.Time `json:"created_at"   ` //
 	UpdatedAt   *gtime.Time `json:"updated_at"   ` //
 	DeletedAt   *gtime.Time `json:"deleted_at"   ` //

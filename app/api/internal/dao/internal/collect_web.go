@@ -29,6 +29,7 @@ type CollectWebColumns struct {
 	IsUseProxy  string // 是否使用代理：1=使用,2=不使用
 	Scheme      string // 协议
 	Weight      string // 权重
+	MaxNumber   string // 最大的ID数
 	CreatedAt   string //
 	UpdatedAt   string //
 	DeletedAt   string //
@@ -45,6 +46,7 @@ var collectWebColumns = CollectWebColumns{
 	IsUseProxy:  "is_use_proxy",
 	Scheme:      "scheme",
 	Weight:      "weight",
+	MaxNumber:   "max_number",
 	CreatedAt:   "created_at",
 	UpdatedAt:   "updated_at",
 	DeletedAt:   "deleted_at",

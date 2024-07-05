@@ -636,6 +636,11 @@ func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBoo
 		}
 	})
 
+	updateTime, err := getUpdate(customRule, doc)
+	if err == nil {
+		m.LastUpdate = updateTime
+	}
+
 	return m, nil
 }
 

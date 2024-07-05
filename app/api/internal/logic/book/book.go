@@ -5,7 +5,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/os/gtime"
 	"jwz_easy/app/api/internal/model/do"
+	"reflect"
 	"slices"
 	"strings"
 	"time"
@@ -759,4 +762,152 @@ func (s *sBook) UpdateWithId(ctx context.Context, input model.BookUpdateInput) e
 func (s *sBook) Delete(ctx context.Context, input model.BookDelInput) error {
 	// TODO::删除书籍
 	panic("TODO")
+}
+
+func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
+	err := g.DB().Transaction(ctx, func(ctx context.Context, tx gdb.TX) error {
+		// 保存作者
+		var author entity.Author
+		err := dao.Author.Ctx(ctx).Where("name = ?", input.Author).Scan(&author)
+		if errors.Is(err, sql.ErrNoRows) {
+			var authorId int64
+			authorId, err = dao.Author.Ctx(ctx).InsertAndGetId(do.Author{
+				Name: input.Author,
+			})
+			if err != nil {
+				return gerror.Cause(err)
+			}
+			author = entity.Author{
+				Id: uint(authorId),
+			}
+		}
+		if err != nil {
+			return gerror.Cause(err)
+		}
+
+		// 保存书籍
+		var book entity.Book
+		err = dao.Book.Ctx(ctx).Where("title = ? and author_id = ?", input.Name, author.Id).Scan(&book)
+		if errors.Is(err, sql.ErrNoRows) {
+			var bookId int64
+			bookId, err = dao.Book.Ctx(ctx).InsertAndGetId(do.Book{
+				AuthorId:     author.Id,
+				Title:        input.Name,
+				Description:  input.Description,
+				Cover:        input.Cover,
+				IsFinsh:      time.Now().Sub(input.LastUpdated) > time.Hour*24*30,
+				LastUpdateAt: gtime.New(input.LastUpdated),
+				AddAt:        gtime.Now(),
+			})
+			if err != nil {
+				return gerror.Cause(err)
+			}
+			book = entity.Book{
+				Id: uint(bookId),
+			}
+		} else if !reflect.ValueOf(book).IsZero() {
+			_, err = dao.Book.Ctx(ctx).Where("title = ? and author_id = ?", input.Name, author.Id).Update(do.Book{
+				Description:  input.Description,
+				Cover:        input.Cover,
+				IsFinsh:      time.Now().Sub(input.LastUpdated) > time.Hour*24*30,
+				LastUpdateAt: gtime.New(input.LastUpdated),
+			})
+		}
+		if err != nil {
+			return gerror.Cause(err)
+		}
+
+		// 获取分类
+		cateMap := map[uint]string{}
+		var cateIds []uint
+		for _, cateVal := range input.Category {
+			var category entity.Category
+			err := dao.Category.Ctx(ctx).Cache(gdb.CacheOption{
+				Name:     fmt.Sprintf("category:%d", cateVal),
+				Duration: time.Hour * 3,
+			}).Where("name = ?", input.Category).Scan(&category)
+			if errors.Is(err, sql.ErrNoRows) {
+				var categoryId int64
+				categoryId, err = dao.Category.Ctx(ctx).InsertAndGetId(do.Category{
+					Name: cateVal,
+				})
+				if err != nil {
+					return gerror.Cause(err)
+				}
+				category = entity.Category{
+					Id: uint(categoryId),
+				}
+			}
+			if err != nil {
+				return gerror.Cause(err)
+			}
+			cateMap[category.Id] = cateVal
+			cateIds = append(cateIds, category.Id)
+		}
+
+		// 获取分类关联
+		if len(cateIds) > 0 {
+			var categoryRelation []entity.BookCategoryRelation
+			err = dao.BookCategoryRelation.Ctx(ctx).Where("book_id = ?", book.Id).Scan(&categoryRelation)
+			if err != nil {
+				return gerror.Cause(err)
+			}
+
+			var alreadyRelationIds []uint
+			if categoryRelation != nil {
+				for _, val := range categoryRelation {
+					alreadyRelationIds = append(alreadyRelationIds, val.CategoryId)
+				}
+			}
+
+			var insertCategoryRelation []do.BookCategoryRelation
+			for _, cateId := range cateIds {
+				if !slices.Contains(alreadyRelationIds, cateId) {
+					insertCategoryRelation = append(insertCategoryRelation, do.BookCategoryRelation{
+						BookId:     book.Id,
+						CategoryId: cateId,
+					})
+				}
+			}
+
+			if len(insertCategoryRelation) > 0 {
+				_, err = dao.BookCategoryRelation.Ctx(ctx).Insert(insertCategoryRelation)
+				if err != nil {
+					return gerror.Cause(err)
+				}
+			}
+		}
+
+		// 保存源
+		var bookSource entity.BookSource
+		err = dao.BookSource.Ctx(ctx).Where("book_id = ? and collect_web_id = ?", book.Id, input.CollectWebId).Scan(&bookSource)
+		if errors.Is(err, sql.ErrNoRows) {
+			var bookSourceId int64
+			bookSourceId, err = dao.BookSource.Ctx(ctx).InsertAndGetId(do.BookSource{
+				BookId:        book.Id,
+				CollectWebId:  input.CollectWebId,
+				Url:           input.CollectUrl,
+				LastUpdateAt:  gtime.New(input.LastUpdated),
+				LastCollectAt: gtime.Now(),
+				Content:       input.Body,
+			})
+			if err != nil {
+				return gerror.Cause(err)
+			}
+			bookSource = entity.BookSource{
+				Id: uint(bookSourceId),
+			}
+		} else if !reflect.ValueOf(bookSource).IsZero() {
+			_, err = dao.BookSource.Ctx(ctx).Where("book_id = ? and collect_web_id = ?", book.Id, input.CollectWebId).Update(do.BookSource{
+				Url:           input.CollectUrl,
+				LastUpdateAt:  gtime.New(input.LastUpdated),
+				LastCollectAt: gtime.Now(),
+				Content:       input.Body,
+			})
+		}
+
+		return gerror.Cause(err)
+	})
+
+	return gerror.Cause(err)
 }

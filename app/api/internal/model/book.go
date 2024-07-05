@@ -119,3 +119,16 @@ type BookUpdateInput struct {
 
 type BookUpdateOutput struct {
 }
+
+type BookSaveInput struct {
+	CollectWebId int
+	CollectUrl   string
+	Name         string
+	Cover        string
+	Author       string
+	LastUpdated  time.Time
+	Category     []string
+	Description  string
+	Tags         []string
+	Body         []byte
+}

@@ -31,6 +31,7 @@ type (
 		RankList(ctx context.Context, input model.RankInput) (*model.RankOutput, error)
 		UpdateWithId(ctx context.Context, input model.BookUpdateInput) error
 		Delete(ctx context.Context, input model.BookDelInput) error
+		Save(ctx context.Context, input model.BookSaveInput) error
 	}
 )
 

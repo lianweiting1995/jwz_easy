@@ -2,7 +2,6 @@ package collect_web_book
 
 import (
 	"encoding/json"
-	"fmt"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/hibiken/asynq"
 	"golang.org/x/net/context"
@@ -38,9 +37,23 @@ func (c CollectWebBookJob) Handle(ctx context.Context, task *asynq.Task) error {
 	if err != nil {
 		return gerror.Cause(err)
 	}
+	var cates []string
+	for _, val := range output.Category {
+		cates = append(cates, val.Name)
+	}
 	// 保存信息
-	fmt.Println(output)
-	return nil
+	err = service.Book().Save(ctx, model.BookSaveInput{
+		CollectWebId: payload.CollectWebId,
+		CollectUrl:   payload.Url,
+		Name:         output.Title,
+		Cover:        output.Cover,
+		Body:         output.Content,
+		Category:     cates,
+		Author:       output.Author,
+		LastUpdated:  output.LastUpdate,
+		Description:  output.Desc,
+	})
+	return gerror.Cause(err)
 }
 
 type CollectWebBookPayload struct {
