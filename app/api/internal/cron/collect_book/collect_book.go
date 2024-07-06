@@ -14,16 +14,15 @@ import (
 )
 
 type collectBookCron struct {
-	*cron.Config
+	cron.CronParams
 }
 
 const maxId = 1536007
 
-func (c *collectBookCron) Handle(ctx context.Context) {
+func (c *collectBookCron) Exec(ctx context.Context) (err error) {
 	key := fmt.Sprintf("collect_book")
 	v, err := g.Redis().HGetAll(ctx, key)
 	if err != nil {
-		g.Log().Error(ctx, err)
 		return
 	}
 	// 起始爬取点
@@ -33,7 +32,8 @@ func (c *collectBookCron) Handle(ctx context.Context) {
 		// 获取下一次采集时间
 		if now, ok := data["time"]; ok {
 			if t, ok := now.(string); ok {
-				ts, err := strconv.Atoi(t)
+				var ts int
+				ts, err = strconv.Atoi(t)
 				if err != nil {
 					g.Log().Error(ctx, err)
 					return
@@ -47,9 +47,9 @@ func (c *collectBookCron) Handle(ctx context.Context) {
 		}
 		if vId, ok := data["id"]; ok {
 			if idS, ok := vId.(string); ok {
-				vIdInt, err := strconv.Atoi(idS)
+				var vIdInt int
+				vIdInt, err = strconv.Atoi(idS)
 				if err != nil {
-					g.Log().Error(ctx, err)
 					return
 				}
 				id = vIdInt
@@ -67,7 +67,6 @@ func (c *collectBookCron) Handle(ctx context.Context) {
 			CollectSourceId: uint(i),
 		})
 		if err != nil {
-			g.Log().Error(ctx, err)
 			return
 		}
 	}
@@ -76,12 +75,11 @@ func (c *collectBookCron) Handle(ctx context.Context) {
 		"time": time.Now().Add(2 * time.Minute).Unix(),
 		"page": id + limit,
 	})
-	if err != nil {
-		g.Log().Error(ctx, err)
-	}
+
+	return err
 }
 
 // NewICollectBookCron 采集书籍任务，定时采集，检测任务是否异常没有执行
-func NewICollectBookCron() cron.ICron {
+func NewICollectBookCron() cron.IHandle {
 	return &collectBookCron{}
 }

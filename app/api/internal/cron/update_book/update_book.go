@@ -20,12 +20,12 @@ import (
 )
 
 type updateBookCron struct {
-	cron.Config
+	cron.CronParams
 }
 
 var runStatus = false
 
-func (u *updateBookCron) Handle(ctx context.Context) {
+func (u *updateBookCron) Exec(ctx context.Context) (err error) {
 	if runStatus {
 		return
 	}
@@ -42,7 +42,7 @@ func (u *updateBookCron) Handle(ctx context.Context) {
 	var delayTime int64 = 1
 	for {
 		var books []entity.Book
-		err := dao.Book.Ctx(ctx).
+		err = dao.Book.Ctx(ctx).
 			Where("last_book_source_id = 0 or is_finsh <> ?", book.FinishEnd).
 			Where("id > ?", minId).
 			Limit(100).
@@ -82,8 +82,10 @@ func (u *updateBookCron) Handle(ctx context.Context) {
 		num += len(books)
 	}
 	wg.Wait()
+
+	return
 }
 
-func NewIUpdateBookCron() cron.ICron {
+func NewIUpdateBookCron() cron.IHandle {
 	return &updateBookCron{}
 }

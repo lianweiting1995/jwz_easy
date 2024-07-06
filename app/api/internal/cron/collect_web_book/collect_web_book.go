@@ -7,14 +7,14 @@ import (
 )
 
 type collectWebBookCron struct {
-	*cron.Config
+	cron.CronParams
 }
 
-func (c *collectWebBookCron) Handle(ctx context.Context) {
+func (c *collectWebBookCron) Exec(ctx context.Context) (err error) {
 	// TODO implement me
 	panic("implement me")
 }
 
-func NewICollectWebBookCron() cron.ICron {
+func NewICollectWebBookCron() cron.IHandle {
 	return &collectWebBookCron{}
 }

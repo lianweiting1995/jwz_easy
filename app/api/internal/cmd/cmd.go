@@ -144,8 +144,8 @@ func initCronRun(ctx context.Context) {
 	}
 
 	for _, job := range jobOutput.Jobs {
-		c := conf.Cron(job.Type)
-		c.SetName(job.Name)
+		c := conf.Cron(job.Type).SetName(job.Name).SetParams(job.Params)
+
 		_, err := gcron.AddSingleton(ctx, job.Runtime, c.Handle, job.Name)
 		if err != nil {
 			panic(err)

@@ -7,14 +7,14 @@ import (
 )
 
 type collectCoverCron struct {
-	*cron.Config
+	cron.CronParams
 }
 
-func (c *collectCoverCron) Handle(ctx context.Context) {
+func (c *collectCoverCron) Exec(ctx context.Context) (err error) {
 	// TODO implement me
 	panic("implement me")
 }
 
-func NewICollectCoverJob() cron.ICron {
+func NewICollectCoverJob() cron.IHandle {
 	return &collectCoverCron{}
 }

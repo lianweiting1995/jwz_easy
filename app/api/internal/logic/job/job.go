@@ -48,6 +48,7 @@ func (s *sJob) GetJobsWithCache(ctx context.Context) (*model.JobOutput, error) {
 				Name:    val.Name,
 				Runtime: val.RunTime,
 				Type:    int(val.Type),
+				Params:  val.Params,
 			})
 		}
 	}

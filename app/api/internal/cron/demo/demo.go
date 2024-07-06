@@ -9,13 +9,14 @@ import (
 )
 
 type demoCron struct {
-	cron.Config
+	cron.CronParams
 }
 
-func (c *demoCron) Handle(ctx context.Context) {
-	g.Log().Infof(ctx, "invalid cron run. current name is [%s]", c.Name())
+func (c *demoCron) Exec(ctx context.Context) (err error) {
+	g.Log().Infof(ctx, "invalid cron run, name is %s", c.Name)
+	return
 }
 
-func NewIDemoCron() cron.ICron {
+func NewIDemoCron() cron.IHandle {
 	return &demoCron{}
 }

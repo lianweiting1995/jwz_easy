@@ -18,7 +18,7 @@ import (
 )
 
 type collectCategoryCron struct {
-	*cron.Config
+	cron.CronParams
 }
 
 type cateResp struct {
@@ -43,24 +43,19 @@ type cate struct {
 
 var categoryUrl = "http://121.62.23.33:8898/api.php/Book/getCategory"
 
-func (c *collectCategoryCron) Handle(ctx context.Context) {
+func (c *collectCategoryCron) Exec(ctx context.Context) (err error) {
 	// 获取多个父类数据
 	sourceCates, err := getSourceData(ctx)
 	if err != nil {
-		g.Log().Error(ctx, err)
 		return
 	}
 
 	parentRelation, err := saveParentCategory(ctx, sourceCates)
 	if err != nil {
-		g.Log().Error(ctx, err)
 		return
 	}
 
-	err = saveChildCategory(ctx, sourceCates, parentRelation)
-	if err != nil {
-		g.Log().Error(ctx, err)
-	}
+	return saveChildCategory(ctx, sourceCates, parentRelation)
 }
 
 // getSourceData 获取源数据
@@ -234,6 +229,6 @@ func saveChildCategory(ctx context.Context, sourceCates []cateList, parentRelati
 }
 
 // NewICollectCategoryCron 采集分类任务，定时采集，新增书籍分类
-func NewICollectCategoryCron() cron.ICron {
+func NewICollectCategoryCron() cron.IHandle {
 	return &collectCategoryCron{}
 }

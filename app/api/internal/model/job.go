@@ -12,6 +12,7 @@ type Job struct {
 	Name    string
 	Runtime string
 	Type    int
+	Params  string
 }
 
 type ICron interface {

@@ -9,22 +9,23 @@ import (
 	"jwz_easy/app/api/internal/cron/update_book"
 )
 
-type CronParams struct {
-	RunTime string
-	Cron    cron.ICron
-}
-
 func Cron(t int) cron.ICron {
+	var handle cron.IHandle
 	switch t {
 	case job.JobTypeCollectWebBook:
-		return collect_web_book.NewICollectWebBookCron()
+		handle = collect_web_book.NewICollectWebBookCron()
 	case job.JobTypeCollectSource:
-		return collect_book.NewICollectBookCron()
+		handle = collect_book.NewICollectBookCron()
 	case job.JobTypeBookUpdate:
-		return update_book.NewIUpdateBookCron()
+		handle = update_book.NewIUpdateBookCron()
 	case job.JobTypeCollectCover:
-		return collect_book.NewICollectBookCron()
+		handle = collect_book.NewICollectBookCron()
 	default:
-		return demo.NewIDemoCron()
+		handle = demo.NewIDemoCron()
+	}
+
+	return &cron.Config{
+		Exec:    handle,
+		JobType: t,
 	}
 }
