@@ -4,25 +4,28 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"sync"
+	"sync/atomic"
+	"time"
+
 	"github.com/gogf/gf/v2/frame/g"
 	"golang.org/x/net/context"
+
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/const/book"
 	"jwz_easy/app/api/internal/cron"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/job/update_book"
 	"jwz_easy/app/api/internal/model/entity"
-	"sync"
-	"sync/atomic"
-	"time"
 )
 
-type UpdateBookCron struct {
+type updateBookCron struct {
+	cron.Config
 }
 
 var runStatus = false
 
-func (u UpdateBookCron) Handle(ctx context.Context) {
+func (u *updateBookCron) Handle(ctx context.Context) {
 	if runStatus {
 		return
 	}
@@ -82,5 +85,5 @@ func (u UpdateBookCron) Handle(ctx context.Context) {
 }
 
 func NewIUpdateBookCron() cron.ICron {
-	return &UpdateBookCron{}
+	return &updateBookCron{}
 }

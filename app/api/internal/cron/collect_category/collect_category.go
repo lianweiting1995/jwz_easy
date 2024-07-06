@@ -5,10 +5,11 @@ import (
 	"crypto/tls"
 	"encoding/json"
 	"io"
-	"jwz_easy/app/api/internal/cron"
 	"net/http"
 	"net/url"
 	"time"
+
+	"jwz_easy/app/api/internal/cron"
 
 	"github.com/gogf/gf/v2/frame/g"
 
@@ -16,7 +17,8 @@ import (
 	"jwz_easy/app/api/internal/model/entity"
 )
 
-type CollectCategoryCron struct {
+type collectCategoryCron struct {
+	*cron.Config
 }
 
 type cateResp struct {
@@ -41,7 +43,7 @@ type cate struct {
 
 var categoryUrl = "http://121.62.23.33:8898/api.php/Book/getCategory"
 
-func (c CollectCategoryCron) Handle(ctx context.Context) {
+func (c *collectCategoryCron) Handle(ctx context.Context) {
 	// 获取多个父类数据
 	sourceCates, err := getSourceData(ctx)
 	if err != nil {
@@ -233,5 +235,5 @@ func saveChildCategory(ctx context.Context, sourceCates []cateList, parentRelati
 
 // NewICollectCategoryCron 采集分类任务，定时采集，新增书籍分类
 func NewICollectCategoryCron() cron.ICron {
-	return CollectCategoryCron{}
+	return &collectCategoryCron{}
 }

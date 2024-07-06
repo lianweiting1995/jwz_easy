@@ -2,18 +2,21 @@ package cmd
 
 import (
 	"context"
-	"github.com/gogf/gf/v2/os/gcache"
-	"jwz_easy/app/api/internal/composer/asynq"
-	"jwz_easy/app/api/internal/helper"
 	"net/http"
 	"net/url"
 	"os"
 	"strings"
 
+	"github.com/gogf/gf/v2/os/gcache"
+	"github.com/gogf/gf/v2/os/gcron"
+
+	"jwz_easy/app/api/internal/composer/asynq"
+	"jwz_easy/app/api/internal/helper"
+	"jwz_easy/app/api/internal/service"
+
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/net/ghttp"
 	"github.com/gogf/gf/v2/os/gcmd"
-	"github.com/gogf/gf/v2/os/gcron"
 	"github.com/gogf/gf/v2/os/gproc"
 	"github.com/sea-team/gofound/global"
 
@@ -126,7 +129,7 @@ func beginAsynqAdmin(ctx context.Context) {
 
 // initCronRun 定时任务执行
 func initCronRun(ctx context.Context) {
-	switchVal, err := g.Cfg().Get(ctx, "server.cron_switch")
+	switchVal, err := g.Cfg().Get(ctx, "cron.switch")
 	if err != nil {
 		panic(err)
 	}
@@ -135,12 +138,20 @@ func initCronRun(ctx context.Context) {
 	}
 	g.Log().Info(ctx, `cron job start`)
 
-	for _, handleStruct := range conf.Crons {
-		_, err := gcron.AddSingleton(ctx, handleStruct.RunTime, handleStruct.Cron.Handle)
+	jobOutput, err := service.Job().GetJobsWithCache(ctx)
+	if err != nil {
+		panic(err)
+	}
+
+	for _, job := range jobOutput.Jobs {
+		c := conf.Cron(job.Type)
+		c.SetName(job.Name)
+		_, err := gcron.AddSingleton(ctx, job.Runtime, c.Handle, job.Name)
 		if err != nil {
 			panic(err)
 		}
 	}
+
 	// Create shutdown handler.
 	gproc.AddSigHandlerShutdown(func(sig os.Signal) {
 		g.Log().Info(ctx, `cron job shutdown`)

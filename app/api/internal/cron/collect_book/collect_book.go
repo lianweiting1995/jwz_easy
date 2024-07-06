@@ -3,21 +3,23 @@ package collect_book
 import (
 	"context"
 	"fmt"
+	"strconv"
+	"time"
+
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/cron"
 	"jwz_easy/app/api/internal/job/collect_book_source"
-	"strconv"
-	"time"
 
 	"github.com/gogf/gf/v2/frame/g"
 )
 
-type CollectBookCron struct {
+type collectBookCron struct {
+	*cron.Config
 }
 
 const maxId = 1536007
 
-func (c CollectBookCron) Handle(ctx context.Context) {
+func (c *collectBookCron) Handle(ctx context.Context) {
 	key := fmt.Sprintf("collect_book")
 	v, err := g.Redis().HGetAll(ctx, key)
 	if err != nil {
@@ -81,5 +83,5 @@ func (c CollectBookCron) Handle(ctx context.Context) {
 
 // NewICollectBookCron 采集书籍任务，定时采集，检测任务是否异常没有执行
 func NewICollectBookCron() cron.ICron {
-	return CollectBookCron{}
+	return &collectBookCron{}
 }

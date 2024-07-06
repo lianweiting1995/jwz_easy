@@ -4,7 +4,8 @@ server:
   openapiPath: "/api.json"
   swaggerPath: "/swagger"
 coverPath: "/path/pic" # 图片存储路径
-cron_switch: false # 是否开启定时任务
+cron:
+  switch: false # 是否开启定时任务
 img_domain: http://img.lian.digital # 图片域名
 id_encode_key: "*A#@" # ID混淆key
 cors_domain: # 允许跨域的域名

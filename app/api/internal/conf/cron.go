@@ -1,7 +1,12 @@
 package conf
 
 import (
+	"jwz_easy/app/api/internal/const/job"
 	"jwz_easy/app/api/internal/cron"
+	"jwz_easy/app/api/internal/cron/collect_book"
+	"jwz_easy/app/api/internal/cron/collect_web_book"
+	"jwz_easy/app/api/internal/cron/demo"
+	"jwz_easy/app/api/internal/cron/update_book"
 )
 
 type CronParams struct {
@@ -9,19 +14,17 @@ type CronParams struct {
 	Cron    cron.ICron
 }
 
-var (
-	Crons = []CronParams{
-		//{
-		//	RunTime: "*/3 * * * * *",
-		//	Cron:    collect_book.NewICollectBookCron(),
-		//},
-		//{
-		//	RunTime: "*/20 * * * * *",
-		//	Cron:    collect_category.NewICollectCategoryCron(),
-		//},
-		//{
-		//	RunTime: "*/10 * * * * *",
-		//	Cron:    demo.NewIDemoCron(),
-		//},
+func Cron(t int) cron.ICron {
+	switch t {
+	case job.JobTypeCollectWebBook:
+		return collect_web_book.NewICollectWebBookCron()
+	case job.JobTypeCollectSource:
+		return collect_book.NewICollectBookCron()
+	case job.JobTypeBookUpdate:
+		return update_book.NewIUpdateBookCron()
+	case job.JobTypeCollectCover:
+		return collect_book.NewICollectBookCron()
+	default:
+		return demo.NewIDemoCron()
 	}
-)
+}

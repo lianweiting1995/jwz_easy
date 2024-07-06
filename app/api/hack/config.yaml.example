@@ -2,5 +2,5 @@ gfcli:
   gen:
     dao:
       - link: "mysql:user:pwd@tcp(host:port)/db"
-        tables: "ad,ad_analysis,ad_user_log,author,book,book_category_relation,book_log,book_recommend,book_source,book_tag,book_tag_relation,category,collect_web,source_log,user, user_read_history,user_collect_book,system_ui,system_config,search_history"
+        tables: "ad,ad_analysis,ad_user_log,author,book,book_category_relation,book_log,book_recommend,book_source,book_tag,book_tag_relation,category,collect_web,job,job_log,pitted_from,search_history,source_log,system_config,system_ui,user,user_collect_book,user_map,user_read_history"
         jsonCase: "Snake"
