@@ -3,15 +3,17 @@ server:
   serverRoot: "/path/jwz_easy/app/api"
   openapiPath: "/api.json"
   swaggerPath: "/swagger"
-coverPath: "/path/pic" # 图片存储路径
+cover:
+  path: "/path/pic" # 图片存储路径
+  domain: "http://img.book.com" # 图片访问域名
 cron:
   switch: false # 是否开启定时任务
-img_domain: http://img.lian.digital # 图片域名
 id_encode_key: "*A#@" # ID混淆key
 cors_domain: # 允许跨域的域名
   - 127.0.0.1:8010
   - lian.digital
-book_chapter_path: /path/book # 书籍存储路径
+book:
+  chapter_path: "/path/book" # 书籍存储路径
 database:
   default:
     link: "mysql:user:password@tcp(127.0.0.1:3306)/e_jwz_dev"

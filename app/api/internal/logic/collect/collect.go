@@ -129,7 +129,7 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 	}
 
 	// 获取图片存放路径
-	picCfgVar, err := g.Cfg().Get(ctx, "coverPath")
+	picCfgVar, err := g.Cfg().Get(ctx, "cover.path")
 	if err != nil {
 		return err
 	}
@@ -674,7 +674,7 @@ func getDetail(ctx context.Context, input struct {
 // Content 获取章节内容
 func (s *sCollect) Content(ctx context.Context, input model.CollectContentInput) (*model.CollectContentOutput, error) {
 	// 获取保存章节的路径
-	chapterPathVar, err := g.Cfg().Get(ctx, "book_chapter_path")
+	chapterPathVar, err := g.Cfg().Get(ctx, "book.chapter_path")
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
