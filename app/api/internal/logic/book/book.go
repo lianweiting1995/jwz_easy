@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/os/gtime"
+	"jwz_easy/app/api/internal/event"
 	"jwz_easy/app/api/internal/model/do"
 	"reflect"
 	"slices"
@@ -765,6 +766,7 @@ func (s *sBook) Delete(ctx context.Context, input model.BookDelInput) error {
 }
 
 func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
+	var saveBookId int
 	err := g.DB().Transaction(ctx, func(ctx context.Context, tx gdb.TX) error {
 		// 保存作者
 		var author entity.Author
@@ -816,6 +818,7 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 		if err != nil {
 			return gerror.Cause(err)
 		}
+		saveBookId = int(book.Id)
 
 		// 获取分类
 		cateMap := map[uint]string{}
@@ -908,6 +911,12 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 
 		return gerror.Cause(err)
 	})
+
+	if err == nil {
+		err = global.Event.Process(context.TODO(), event.BookSaveEvent, event.BookSavePayload{
+			BookId: saveBookId,
+		}, false)
+	}
 
 	return gerror.Cause(err)
 }

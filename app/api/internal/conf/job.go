@@ -2,6 +2,7 @@ package conf
 
 import (
 	"jwz_easy/app/api/internal/job/collect_book_source"
+	"jwz_easy/app/api/internal/job/collect_web_book"
 	"jwz_easy/app/api/internal/job/demo"
 	"jwz_easy/app/api/internal/job/download_pic"
 	"jwz_easy/app/api/internal/job/robot"
@@ -15,4 +16,5 @@ var Jobs = map[string]any{
 	collect_book_source.CollectBookSourceName: collect_book_source.NewICollectBookSourceJob(),
 	download_pic.DownloadPicJobName:           download_pic.NewIDownloadPicJob(),
 	update_book.UpdateBookJobName:             update_book.NewIUpdateBookJob(),
+	collect_web_book.CollectWebBookJobName:    collect_web_book.NewICollectWebBookJob(),
 }

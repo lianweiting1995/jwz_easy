@@ -53,14 +53,15 @@ func (c CollectWebBookJob) Handle(ctx context.Context, task *asynq.Task) error {
 		LastUpdated:  output.LastUpdate,
 		Description:  output.Desc,
 	})
+
 	return gerror.Cause(err)
 }
 
 type CollectWebBookPayload struct {
-	CollectWebId int
-	Url          string
+	CollectWebId int    `json:"collect_web_id"`
+	Url          string `json:"url"`
 }
 
-func NewICollectWebJob() job.Job {
+func NewICollectWebBookJob() job.Job {
 	return CollectWebBookJob{}
 }

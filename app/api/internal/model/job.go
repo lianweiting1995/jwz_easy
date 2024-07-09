@@ -42,10 +42,10 @@ func (c CollectSourceBookCron) String() (string, error) {
 }
 
 type CollectWebBookCron struct {
-	CollectWebId int
-	StartIndex   int
-	EndIndex     int
-	TemplateUrl  string
+	CollectWebId int    `json:"collect_web_id"`
+	StartIndex   int    `json:"start_index"`
+	EndIndex     int    `json:"end_index"`
+	TemplateUrl  string `json:"template_url"`
 }
 
 func (c CollectWebBookCron) String() (string, error) {

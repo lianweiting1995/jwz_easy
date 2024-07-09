@@ -60,33 +60,30 @@ var (
 			// 初始化ID混淆器
 			initIdConfuse(ctx)
 
+			// 初始化检索
+			cfg, err := g.Cfg().Get(ctx, "gofund")
+
+			var goFundCfg global.Config
+			if err == nil {
+				err = cfg.Scan(&goFundCfg)
+			}
+			if err != nil {
+				panic(err)
+			}
+			err = initGoFund(ctx, goFundCfg)
+			if err != nil {
+				panic(err)
+			}
+
+			// 注册事件
+			registerListener(ctx)
+
 			// 队列任务
 			go initQueueRun(ctx)
-
 			go beginAsynqAdmin(ctx)
 
 			// 定时任务
 			go initCronRun(ctx)
-
-			// 初始化检索
-			go func() {
-				cfg, err := g.Cfg().Get(ctx, "gofund")
-
-				var goFundCfg global.Config
-				if err == nil {
-					err = cfg.Scan(&goFundCfg)
-				}
-				if err != nil {
-					panic(err)
-				}
-				err = initGoFund(ctx, goFundCfg)
-				if err != nil {
-					panic(err)
-				}
-			}()
-
-			// 注册事件
-			go registerListener(ctx)
 
 			s.Run()
 			return nil
