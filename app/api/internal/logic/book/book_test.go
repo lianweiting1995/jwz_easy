@@ -125,9 +125,9 @@ func TestSBook_RankList(t *testing.T) {
 	b := book.New()
 	ctx := context.Background()
 	result, err := b.RankList(ctx, model.RankInput{
-		Page:     2,
-		PageSize: 3,
-		Type:     "rank:finish",
+		Page:     1,
+		PageSize: 4,
+		Type:     "rank:update",
 	})
 
 	if err != nil {

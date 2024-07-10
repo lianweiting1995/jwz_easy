@@ -1,6 +1,7 @@
 package model
 
 import (
+	"github.com/gogf/gf/v2/os/gtime"
 	"time"
 
 	"jwz_easy/app/api/internal/model/entity"
@@ -39,7 +40,7 @@ type Book struct {
 	Title            string
 	Cover            string
 	Description      string
-	LastUpdate       time.Time
+	LastUpdate       *gtime.Time
 	Tags             []BookTag
 	Cates            []BookCate
 	IsFinish         bool

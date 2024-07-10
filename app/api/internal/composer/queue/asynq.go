@@ -3,6 +3,7 @@ package queue
 import (
 	"context"
 	"encoding/json"
+	"jwz_easy/app/api/internal/helper"
 	"time"
 
 	"github.com/gogf/gf/v2/frame/g"
@@ -53,12 +54,16 @@ func (a asynqQueue) Init(ctx context.Context, jobs map[string]any) error {
 		}
 		queuesMap[name] = 20
 	}
+	l := helper.Logger{
+		Ctx: ctx,
+	}
 	srv := asynq.NewServer(
 		opt,
 		asynq.Config{
 			// Specify how many concurrent workers to use
 			Concurrency: 20,
 			Queues:      queuesMap,
+			Logger:      l,
 		},
 	)
 

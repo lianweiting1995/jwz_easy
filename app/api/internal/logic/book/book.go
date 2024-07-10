@@ -11,6 +11,7 @@ import (
 	"jwz_easy/app/api/internal/model/do"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -550,6 +551,7 @@ func (s *sBook) Detail(ctx context.Context, input model.BookDetailInput) (*model
 		}, book.IsFinsh),
 		Status:           book.IsFinsh,
 		LastBookSourceId: book.LastBookSourceId,
+		LastUpdate:       book.LastUpdateAt,
 	}, nil
 }
 
@@ -712,7 +714,21 @@ func (s *sBook) RankList(ctx context.Context, input model.RankInput) (*model.Ran
 		return &model.RankOutput{}, nil
 	}
 	var books []entity.Book
-	err = dao.Book.Ctx(ctx).WhereIn("id", bookIds).Scan(&books)
+
+	ids := []string{}
+	sort := "case id"
+
+	for index, id := range bookIds {
+		ids = append(ids, strconv.Itoa(id))
+		sort = fmt.Sprintf("%s when %d then %d", sort, id, index)
+	}
+	sqlStr := fmt.Sprintf("select * from book where id in (%s) and deleted_at is null order by %s end", strings.Join(ids, ","), sort)
+
+	record, err := g.DB().GetAll(ctx, sqlStr)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	err = record.Structs(&books)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, gerror.Cause(err)
 	}
