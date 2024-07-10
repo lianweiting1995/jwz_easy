@@ -90,8 +90,8 @@ func TestSCollect_ContentWithSourceId(t *testing.T) {
 	ctx := context.TODO()
 
 	result, err := s.ContentWithSourceId(ctx, model.CollectContentWithSourceInput{
-		SourceId: 1498,
-		Index:    4,
+		SourceId: 1086086,
+		Index:    1,
 	})
 	if err != nil {
 		panic(err)

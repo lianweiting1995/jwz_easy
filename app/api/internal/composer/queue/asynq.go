@@ -45,20 +45,22 @@ func (a asynqQueue) Init(ctx context.Context, jobs map[string]any) error {
 		Password: cfg.Pass,
 	}
 
-	srv := asynq.NewServer(
-		opt,
-		asynq.Config{
-			// Specify how many concurrent workers to use
-			Concurrency: 10,
-		},
-	)
-
+	queuesMap := map[string]int{}
 	mux := asynq.NewServeMux()
 	for name, handle := range jobs {
 		if handleJob, ok := handle.(job); ok {
 			mux.HandleFunc(name, handleJob.Handle)
 		}
+		queuesMap[name] = 20
 	}
+	srv := asynq.NewServer(
+		opt,
+		asynq.Config{
+			// Specify how many concurrent workers to use
+			Concurrency: 20,
+			Queues:      queuesMap,
+		},
+	)
 
 	return srv.Run(mux)
 }
@@ -107,7 +109,7 @@ func (a asynqQueue) SendJob(ctx context.Context, queueName string, data any) err
 	if err != nil {
 		return err
 	}
-	_, err = c.Enqueue(task, asynq.MaxRetry(cfg.MaxRetry), asynq.Timeout(time.Second*cfg.Timeout))
+	_, err = c.Enqueue(task, asynq.MaxRetry(cfg.MaxRetry), asynq.Timeout(time.Second*cfg.Timeout), asynq.Queue(queueName))
 
 	return err
 }
@@ -131,7 +133,7 @@ func (a asynqQueue) SendDelayJob(ctx context.Context, queueName string, data any
 	}
 	task = asynq.NewTask(queueName, payload)
 
-	_, err = c.Enqueue(task, asynq.ProcessIn(delay))
+	_, err = c.Enqueue(task, asynq.ProcessIn(delay), asynq.Timeout(time.Second*cfg.Timeout), asynq.Queue(queueName))
 
 	return err
 }

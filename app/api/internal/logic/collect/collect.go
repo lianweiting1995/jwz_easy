@@ -539,35 +539,59 @@ func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBoo
 		}
 		body = []byte(*content)
 	}
+	doc, err := goquery.NewDocumentFromReader(bytes.NewReader(body))
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
 
-	regChapters := regexp.MustCompile(customRule.Chapter.Rule)
-	chapterUrls := regChapters.FindAllStringSubmatch(string(body), -1)
+	urlFn := func(chapterUrl string, url string) string {
+		return fmt.Sprintf("%s/%s", strings.TrimRight(chapterUrl, "/"), strings.TrimLeft(url, "/"))
+	}
 
 	var chapters []model.Chapter
-	for _, val := range chapterUrls {
-		l := len(val)
-		if l == 0 || l < customRule.Index.Title || l < customRule.Index.Url {
-			continue
-		}
-
-		var urlStr string
-		if customRule.IsAllPrefix {
-			urlStr = fmt.Sprintf("%s/%s", strings.TrimRight(input.Url, "/"), strings.TrimLeft(val[customRule.Index.Url], "/"))
-		} else {
-			u1, err := url.Parse(val[customRule.Index.Url])
-			if err != nil {
-				return nil, gerror.Cause(err)
+	if customRule.Chapter.Rule != "" {
+		regChapters := regexp.MustCompile(customRule.Chapter.Rule)
+		chapterUrls := regChapters.FindAllStringSubmatch(string(body), -1)
+		for _, val := range chapterUrls {
+			l := len(val)
+			if l == 0 || l < customRule.Index.Title || l < customRule.Index.Url {
+				continue
 			}
-			u2, err := url.Parse(input.Url)
-			if err != nil {
-				return nil, gerror.Cause(err)
-			}
-			urlStr = fmt.Sprintf("%s://%s%s", u2.Scheme, u2.Hostname(), u1.RequestURI())
-		}
 
-		chapters = append(chapters, model.Chapter{
-			Name: val[customRule.Index.Title],
-			Url:  urlStr,
+			var urlStr string
+			if customRule.IsAllPrefix {
+				urlStr = urlFn(input.Url, val[customRule.Index.Url])
+			} else {
+				u1, err := url.Parse(val[customRule.Index.Url])
+				if err != nil {
+					return nil, gerror.Cause(err)
+				}
+				u2, err := url.Parse(input.Url)
+				if err != nil {
+					return nil, gerror.Cause(err)
+				}
+				urlStr = fmt.Sprintf("%s://%s%s", u2.Scheme, u2.Hostname(), u1.RequestURI())
+			}
+
+			chapters = append(chapters, model.Chapter{
+				Name: val[customRule.Index.Title],
+				Url:  urlStr,
+			})
+		}
+	} else {
+		doc.Find(customRule.Chapter.Element).Each(func(i int, selection *goquery.Selection) {
+			src, ok := selection.Attr("href")
+			if ok {
+				if customRule.IsAllPrefix {
+					src = urlFn(input.Url, src)
+				}
+				content := selection.Text()
+				chapters = append(chapters, model.Chapter{
+					Url:   src,
+					Name:  content,
+					Index: uint(i),
+				})
+			}
 		})
 	}
 
@@ -587,11 +611,6 @@ func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBoo
 				chapters = append(chapters[0:iVal], chapters[iVal+1:]...)
 			}
 		}
-	}
-
-	doc, err := goquery.NewDocumentFromReader(bytes.NewReader(body))
-	if err != nil {
-		return nil, gerror.Cause(err)
 	}
 
 	update, err := getUpdate(customRule, doc)
@@ -654,7 +673,7 @@ func getDetail(ctx context.Context, input struct {
 
 	body, code, err := toRequestWeb(ctx, input.CustomRules, input.IsProxy, input.Url)
 	if err != nil {
-		g.Log("collect_detail").Infof(ctx, "Request url [%s], code is [%d], err is [%+v]", input.Url, code, err)
+		g.Log("collect_detail").Errorf(ctx, "Request url [%s], code is [%d], err is [%+v]", input.Url, code, err)
 		return nil, gerror.Cause(err)
 	}
 
@@ -801,8 +820,7 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 	}
 
 	var collectWeb entity.CollectWeb
-	err = dao.CollectWeb.Ctx(ctx).Where("id = ? and status = ?", bookSource.CollectWebId, collect_web.StatusTrue).
-		Scan(&collectWeb)
+	err = collect_web2.New().FirstCache(ctx, int(bookSource.CollectWebId), &collectWeb)
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
@@ -927,7 +945,7 @@ func (s *sCollect) BookInfoWithId(ctx context.Context, input model.BookDataInput
 	// 获取源数据
 	bookSourceSql := fmt.Sprintf(`select * from book_source where book_id=%d`, input.BookId)
 	if input.CollectWebId != 0 {
-		bookSourceSql = fmt.Sprintf("%s and collect_web_id=%d", input.CollectWebId)
+		bookSourceSql = fmt.Sprintf("%s and collect_web_id=%d", bookSourceSql, input.CollectWebId)
 	}
 	bookSourceSql = fmt.Sprintf("%s order by %s", bookSourceSql, collectWebSort)
 

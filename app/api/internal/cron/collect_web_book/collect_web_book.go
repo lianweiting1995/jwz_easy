@@ -3,17 +3,18 @@ package collect_web_book
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/gogf/gf/v2/errors/gerror"
+	"golang.org/x/net/context"
+	"jwz_easy/app/api/internal/job/collect_web_book"
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
 	"reflect"
+	"sync"
+	"sync/atomic"
 	"time"
-
-	"github.com/gogf/gf/v2/errors/gerror"
-	"golang.org/x/net/context"
 
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/cron"
-	"jwz_easy/app/api/internal/job/collect_web_book"
 	"jwz_easy/app/api/internal/model"
 )
 
@@ -41,18 +42,32 @@ func (c *collectWebBookCron) Exec(ctx context.Context) (err error) {
 	}
 
 	q := queue.NewQueue()
+	var index int64 = 0
+	ch := make(chan int, 300)
+	wg := sync.WaitGroup{}
 	for i := data.StartIndex; i < data.EndIndex; i++ {
-		err = q.SendDelayJob(context.Background(),
-			collect_web_book.CollectWebBookJobName,
-			collect_web_book.CollectWebBookPayload{
-				CollectWebId: data.CollectWebId,
-				Url:          fmt.Sprintf(data.TemplateUrl, i),
-			},
-			time.Duration(i)*time.Second)
-		if err != nil {
-			return
-		}
+		ch <- 1
+		wg.Add(1)
+		go func(data model.CollectWebBookCron) {
+			defer func() {
+				<-ch
+				wg.Done()
+			}()
+
+			number := atomic.AddInt64(&index, 1)
+			err = q.SendDelayJob(context.Background(),
+				collect_web_book.CollectWebBookJobName,
+				collect_web_book.CollectWebBookPayload{
+					CollectWebId: data.CollectWebId,
+					Url:          fmt.Sprintf(data.TemplateUrl, i),
+				},
+				time.Duration(number)*time.Second)
+			if err != nil {
+				return
+			}
+		}(data)
 	}
+	wg.Wait()
 
 	return
 }

@@ -33,8 +33,8 @@ type UpdateJobOutput struct {
 }
 
 type CollectSourceBookCron struct {
-	StartIndex int
-	EndIndex   int
+	StartIndex int `json:"start_index"`
+	EndIndex   int `json:"end_index"`
 }
 
 func (c CollectSourceBookCron) String() (string, error) {
@@ -59,8 +59,15 @@ func (c CollectCoverCron) String() (string, error) {
 	return getString[CollectCoverCron](c)
 }
 
+type UpdateBookCron struct {
+}
+
+func (u UpdateBookCron) String() (string, error) {
+	return getString[UpdateBookCron](u)
+}
+
 type stringInterface interface {
-	CollectSourceBookCron | CollectWebBookCron | CollectCoverCron
+	CollectSourceBookCron | CollectWebBookCron | CollectCoverCron | UpdateBookCron
 }
 
 func getString[T stringInterface](obj T) (string, error) {

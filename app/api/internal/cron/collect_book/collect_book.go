@@ -8,6 +8,8 @@ import (
 	"jwz_easy/app/api/internal/cron"
 	"jwz_easy/app/api/internal/job/collect_book_source"
 	"jwz_easy/app/api/internal/model"
+	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -26,14 +28,28 @@ func (c *collectBookCron) Exec(ctx context.Context) (err error) {
 		return
 	}
 	q := queue.NewQueue()
+	var index int64 = 0
+	wg := sync.WaitGroup{}
+	ch := make(chan int, 20)
+
 	for i := data.StartIndex; i < data.EndIndex; i++ {
-		err = q.SendDelayJob(ctx, collect_book_source.CollectBookSourceName, collect_book_source.CollectBookSourcePayload{
-			CollectSourceId: uint(i),
-		}, time.Second*time.Duration(i))
-		if err != nil {
-			return
-		}
+		ch <- 1
+		wg.Add(1)
+		go func(i int) {
+			defer func() {
+				wg.Done()
+				<-ch
+			}()
+			number := atomic.AddInt64(&index, 1)
+			err = q.SendDelayJob(ctx, collect_book_source.CollectBookSourceName, collect_book_source.CollectBookSourcePayload{
+				CollectSourceId: uint(i),
+			}, time.Second*time.Duration(number))
+			if err != nil {
+				return
+			}
+		}(i)
 	}
+	wg.Wait()
 
 	return
 }

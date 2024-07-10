@@ -43,6 +43,7 @@ type CollectWebRule struct {
 type CollectWebCustomRule struct {
 	Chapter struct {
 		Rule    string `json:"rule"`
+		Element string `json:"element"`
 		Replace string `json:"replace"`
 	} `json:"chapter"` // 章节的正则规则
 	Index struct {

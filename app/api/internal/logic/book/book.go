@@ -826,7 +826,7 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 		for _, cateVal := range input.Category {
 			var category entity.Category
 			err := dao.Category.Ctx(ctx).Cache(gdb.CacheOption{
-				Name:     fmt.Sprintf("category:%d", cateVal),
+				Name:     fmt.Sprintf("category:%s", cateVal),
 				Duration: time.Hour * 3,
 			}).Where("name = ?", input.Category).Scan(&category)
 			if errors.Is(err, sql.ErrNoRows) {
