@@ -21,7 +21,7 @@ func TestUpdateBookJob_Handle(t *testing.T) {
 
 	ctx := context.TODO()
 	payload := update_book.UpdateBookPayload{
-		BookId: 2638,
+		BookId: 312277,
 	}
 	data, _ := json.Marshal(payload)
 	job := update_book.NewIUpdateBookJob()

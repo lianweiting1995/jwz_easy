@@ -72,8 +72,8 @@ type Chapter struct {
 }
 
 type Source struct {
-	Id      string `json:"id"`
-	WebName string `json:"web_name"`
+	Id string `json:"id"`
+	//WebName string `json:"web_name"`
 }
 
 type UpdateBookListReq struct {

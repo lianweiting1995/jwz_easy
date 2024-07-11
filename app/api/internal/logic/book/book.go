@@ -462,8 +462,6 @@ func (s *sBook) Detail(ctx context.Context, input model.BookDetailInput) (*model
 		tags         []entity.BookTag
 		cateRelation []entity.BookCategoryRelation
 		cates        []entity.Category
-		sources      []entity.BookSource
-		webs         []entity.CollectWeb
 	)
 
 	err := dao.Book.Ctx(ctx).Where("id = ?", input.ID).Scan(&book)
@@ -499,21 +497,6 @@ func (s *sBook) Detail(ctx context.Context, input model.BookDetailInput) (*model
 			tagIds[index] = val.TagId
 		}
 		err = dao.BookTag.Ctx(ctx).WhereIn("id", tagIds).Scan(&tags)
-	}
-
-	// 获取资源
-	if err == nil && !errors.Is(err, sql.ErrNoRows) {
-		err = dao.BookSource.Ctx(ctx).Where("book_id = ?", book.Id).Scan(&sources)
-	}
-	if err == nil && len(sources) > 0 && !errors.Is(err, sql.ErrNoRows) {
-		var webIds []uint
-		for _, val := range sources {
-			webIds = append(webIds, val.CollectWebId)
-		}
-		err = dao.CollectWeb.Ctx(ctx).WhereIn("id", webIds).Scan(&webs)
-	}
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, err
 	}
 
 	reTags := make([]model.BookTag, len(tags))
@@ -900,15 +883,19 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 		// 保存源
 		var bookSource entity.BookSource
 		err = dao.BookSource.Ctx(ctx).Where("book_id = ? and collect_web_id = ?", book.Id, input.CollectWebId).Scan(&bookSource)
+		chapterLen := len(input.Chapters)
 		if errors.Is(err, sql.ErrNoRows) {
 			var bookSourceId int64
 			bookSourceId, err = dao.BookSource.Ctx(ctx).InsertAndGetId(do.BookSource{
-				BookId:        book.Id,
-				CollectWebId:  input.CollectWebId,
-				Url:           input.CollectUrl,
-				LastUpdateAt:  gtime.New(input.LastUpdated),
-				LastCollectAt: gtime.Now(),
-				Content:       input.Body,
+				BookId:          book.Id,
+				CollectWebId:    input.CollectWebId,
+				Url:             input.CollectUrl,
+				LastUpdateAt:    gtime.New(input.LastUpdated),
+				LastCollectAt:   gtime.Now(),
+				Content:         input.Body,
+				ChapterNumber:   chapterLen,
+				LastChapterName: input.Chapters[chapterLen-1].Name,
+				LastIndex:       chapterLen,
 			})
 			if err != nil {
 				return gerror.Cause(err)
@@ -922,6 +909,7 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 				LastUpdateAt:  gtime.New(input.LastUpdated),
 				LastCollectAt: gtime.Now(),
 				Content:       input.Body,
+				LastIndex:     chapterLen,
 			})
 		}
 

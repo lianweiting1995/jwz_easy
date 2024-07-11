@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"github.com/gogf/gf/v2/errors/gerror"
+	"github.com/gogf/gf/v2/frame/g"
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/cron"
 	"jwz_easy/app/api/internal/job/collect_book_source"
@@ -30,7 +31,7 @@ func (c *collectBookCron) Exec(ctx context.Context) (err error) {
 	q := queue.NewQueue()
 	var index int64 = 0
 	wg := sync.WaitGroup{}
-	ch := make(chan int, 20)
+	ch := make(chan int, 60)
 
 	for i := data.StartIndex; i < data.EndIndex; i++ {
 		ch <- 1
@@ -45,6 +46,7 @@ func (c *collectBookCron) Exec(ctx context.Context) (err error) {
 				CollectSourceId: uint(i),
 			}, time.Second*time.Duration(number))
 			if err != nil {
+				g.Log().Errorf(ctx, "send job [%d] failed!! %+v", i, err)
 				return
 			}
 		}(i)

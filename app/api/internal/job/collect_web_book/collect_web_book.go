@@ -52,6 +52,7 @@ func (c CollectWebBookJob) Handle(ctx context.Context, task *asynq.Task) error {
 		Author:       output.Author,
 		LastUpdated:  output.LastUpdate,
 		Description:  output.Desc,
+		Chapters:     output.Chapters,
 	})
 
 	return gerror.Cause(err)

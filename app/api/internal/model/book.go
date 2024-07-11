@@ -132,4 +132,5 @@ type BookSaveInput struct {
 	Description  string
 	Tags         []string
 	Body         []byte
+	Chapters     []Chapter
 }

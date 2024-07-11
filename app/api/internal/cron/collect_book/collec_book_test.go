@@ -14,12 +14,13 @@ import (
 )
 
 func TestCollectBookCron_Handle(t *testing.T) {
+	// 1587709
 	ctx := context.Background()
 	c := collect_book.NewICollectBookCron()
 	c.SetParams(cron.CronParams{
 		Name:    "collect_book_source",
 		JobType: job.JobTypeCollectSource,
-		Params:  `{"start_index": 591792, "end_index": 791792}`,
+		Params:  `{"start_index": 2681, "end_index": 1450450}`,
 	})
 	err := c.Exec(ctx)
 	if err != nil {

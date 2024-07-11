@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"jwz_easy/app/api/internal/helper"
+	"sync"
 	"time"
 
 	"github.com/gogf/gf/v2/frame/g"
@@ -11,15 +12,33 @@ import (
 )
 
 type AsynqCfg struct {
-	Address   string        `json:"address"`
-	Db        int           `json:"db"`
-	Pass      string        `json:"pass"`
+	Address     string           `json:"address"`
+	Db          int              `json:"db"`
+	Pass        string           `json:"pass"`
+	MaxRetry    int              `json:"max_retry"`
+	RetryTime   time.Duration    `json:"retry_time"`
+	Timeout     time.Duration    `json:"timeout"`
+	Jobs        []AsynqJobConfig `json:"jobs"`
+	Concurrency int              `json:"concurrency"`
+}
+
+type AsynqJobConfig struct {
+	Name      string        `json:"name"`
 	MaxRetry  int           `json:"max_retry"`
-	RetryTime int           `json:"retry_time"`
-	Timeout   time.Duration `json:"timeout"`
+	RetryTime time.Duration `json:"retry_time"`
+	Queue     int           `json:"queue"`
 }
 
 var cfg AsynqCfg
+
+// retryTimes 重试间隔
+var retryTimes = map[string]time.Duration{}
+
+// maxRetries 最大重试次数
+var maxRetries sync.Map
+
+// queues 运行队列
+var queues = map[string]int{}
 
 type asynqQueue struct {
 	c *asynq.Client
@@ -30,7 +49,7 @@ type job interface {
 }
 
 // Init 初始化
-func (a asynqQueue) Init(ctx context.Context, jobs map[string]any) error {
+func (a *asynqQueue) Init(ctx context.Context, jobs map[string]any) error {
 	config, err := g.Cfg().Get(ctx, "asynq")
 	if err != nil {
 		panic(err)
@@ -46,13 +65,18 @@ func (a asynqQueue) Init(ctx context.Context, jobs map[string]any) error {
 		Password: cfg.Pass,
 	}
 
-	queuesMap := map[string]int{}
+	for _, val := range cfg.Jobs {
+		retryTimes[val.Name] = val.RetryTime
+		maxRetries.Store(val.Name, val.MaxRetry)
+		queues[val.Name] = val.Queue
+	}
+
 	mux := asynq.NewServeMux()
+
 	for name, handle := range jobs {
 		if handleJob, ok := handle.(job); ok {
 			mux.HandleFunc(name, handleJob.Handle)
 		}
-		queuesMap[name] = 20
 	}
 	l := helper.Logger{
 		Ctx: ctx,
@@ -61,9 +85,17 @@ func (a asynqQueue) Init(ctx context.Context, jobs map[string]any) error {
 		opt,
 		asynq.Config{
 			// Specify how many concurrent workers to use
-			Concurrency: 20,
-			Queues:      queuesMap,
+			Concurrency: cfg.Concurrency,
+			Queues:      queues,
 			Logger:      l,
+			RetryDelayFunc: func(n int, e error, t *asynq.Task) time.Duration {
+				retryTime, ok := retryTimes[t.Type()]
+				if !ok {
+					retryTime = cfg.RetryTime
+				}
+
+				return retryTime * time.Second
+			},
 		},
 	)
 
@@ -71,7 +103,7 @@ func (a asynqQueue) Init(ctx context.Context, jobs map[string]any) error {
 }
 
 // client 获取客户端
-func (a asynqQueue) client(ctx context.Context) (*asynq.Client, error) {
+func (a *asynqQueue) client(ctx context.Context) (*asynq.Client, error) {
 	if a.c != nil {
 		return a.c, nil
 	}
@@ -89,13 +121,17 @@ func (a asynqQueue) client(ctx context.Context) (*asynq.Client, error) {
 		Password: cfg.Pass,
 	}
 
+	for _, val := range cfg.Jobs {
+		maxRetries.Store(val.Name, val.MaxRetry)
+	}
+
 	a.c = asynq.NewClient(opt)
 
 	return a.c, nil
 }
 
 // SendJob 立刻投递处理
-func (a asynqQueue) SendJob(ctx context.Context, queueName string, data any) error {
+func (a *asynqQueue) SendJob(ctx context.Context, queueName string, data any) error {
 	var (
 		task    *asynq.Task
 		payload []byte
@@ -114,13 +150,27 @@ func (a asynqQueue) SendJob(ctx context.Context, queueName string, data any) err
 	if err != nil {
 		return err
 	}
-	_, err = c.Enqueue(task, asynq.MaxRetry(cfg.MaxRetry), asynq.Timeout(time.Second*cfg.Timeout), asynq.Queue(queueName))
+
+	_, err = c.Enqueue(task,
+		asynq.MaxRetry(a.getMaxRetry(queueName)),
+		asynq.Timeout(time.Second*cfg.Timeout),
+		asynq.Queue(queueName),
+	)
 
 	return err
 }
 
+func (a *asynqQueue) getMaxRetry(queueName string) int {
+	maxRetry, ok := maxRetries.Load(queueName)
+	if !ok {
+		maxRetry = cfg.MaxRetry
+	}
+
+	return maxRetry.(int)
+}
+
 // SendDelayJob 延迟处理
-func (a asynqQueue) SendDelayJob(ctx context.Context, queueName string, data any, delay time.Duration) error {
+func (a *asynqQueue) SendDelayJob(ctx context.Context, queueName string, data any, delay time.Duration) error {
 	c, err := a.client(ctx)
 	if err != nil {
 		return err
@@ -138,12 +188,17 @@ func (a asynqQueue) SendDelayJob(ctx context.Context, queueName string, data any
 	}
 	task = asynq.NewTask(queueName, payload)
 
-	_, err = c.Enqueue(task, asynq.ProcessIn(delay), asynq.Timeout(time.Second*cfg.Timeout), asynq.Queue(queueName))
+	_, err = c.Enqueue(task,
+		asynq.ProcessIn(delay),
+		asynq.Timeout(time.Second*cfg.Timeout),
+		asynq.Queue(queueName),
+		asynq.MaxRetry(a.getMaxRetry(queueName)),
+	)
 
 	return err
 }
 
 // newAsynq 实例化
 func newAsynq() IQueue {
-	return asynqQueue{}
+	return &asynqQueue{}
 }

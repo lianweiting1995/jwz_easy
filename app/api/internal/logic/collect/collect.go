@@ -27,13 +27,11 @@ import (
 	"github.com/gogf/gf/v2/os/gtime"
 	model2 "github.com/sea-team/gofound/searcher/model"
 
-	"jwz_easy/app/api/internal/composer/queue"
 	book2 "jwz_easy/app/api/internal/const/book"
 	"jwz_easy/app/api/internal/const/book_log"
 	"jwz_easy/app/api/internal/dao"
 	err2 "jwz_easy/app/api/internal/err"
 	"jwz_easy/app/api/internal/global"
-	"jwz_easy/app/api/internal/job/download_pic"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/do"
 	"jwz_easy/app/api/internal/model/entity"
@@ -129,21 +127,7 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 	}
 
 	// 获取图片存放路径
-	picCfgVar, err := g.Cfg().Get(ctx, "cover.path")
-	if err != nil {
-		return err
-	}
-	saveCoverPath := picCfgVar.String()
-	bookPicU, err := url.Parse(respBookInfo.BookPic)
-	if err != nil {
-		return err
-	}
-	ImgPath := bookPicU.EscapedPath()
-	saveCover := saveCoverPath + ImgPath
-	if index := strings.Index(saveCover, "noCover"); index != -1 {
-		saveCover = ""
-		ImgPath = ""
-	}
+	ImgPath := strings.Trim(respBookInfo.BookPic, " ")
 
 	// 获取分类信息
 	var category entity.Category
@@ -233,16 +217,7 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 		if book.Id == 0 {
 			bookIsFinish = book2.FinishLoading
 		} else {
-			bookIsFinish = book.IsFinsh
-		}
-		if respBookInfo.BookFinish == 0 && bookIsFinish != book2.FinishEnd { // 判断是否断更
-			for _, resource := range respResources {
-				monthIndex := strings.Index(resource.SourceLastChapterUpdate, "月")
-				yearIndex := strings.Index(resource.SourceLastChapterUpdate, "年")
-				if monthIndex != -1 || yearIndex != -1 {
-					bookIsFinish = book2.FinishBreakUpdate
-				}
-			}
+			bookIsFinish = book2.FinishEnd
 		}
 	}
 
@@ -296,8 +271,8 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 			}
 		} else {
 			_, err = tx.Model("book").Ctx(ctx).Where("id", book.Id).Update(do.Book{
-				LastUpdateAt: gtime.New(respBookInfo.BookUptime),
-				IsFinsh:      bookIsFinish,
+				IsFinsh:       bookIsFinish,
+				CollectBookId: input.BookSourceId,
 			})
 			if err != nil {
 				return err
@@ -421,7 +396,7 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 		if err == nil {
 			var bookSources []entity.BookSource
 			err = bookSourceRecords.Structs(&bookSources)
-			if err != nil {
+			if err != nil && !errors.Is(err, sql.ErrNoRows) {
 				return err
 			}
 			var bookSourceUrls []string
@@ -463,17 +438,17 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 		return err
 	})
 
-	// 投递书籍封面采集
-	if saveCover != "" && err == nil {
-		q := queue.NewQueue()
-		err = q.SendJob(ctx, download_pic.DownloadPicJobName, download_pic.DownloadPicPayload{
-			SourcePic: respBookInfo.BookPic,
-			SavePic:   saveCover,
-		})
-		if err != nil {
-			return err
-		}
-	}
+	//// 投递书籍封面采集
+	//if saveCover != "" && err == nil {
+	//	q := queue.NewQueue()
+	//	err = q.SendJob(ctx, download_pic.DownloadPicJobName, download_pic.DownloadPicPayload{
+	//		SourcePic: respBookInfo.BookPic,
+	//		SavePic:   saveCover,
+	//	})
+	//	if err != nil {
+	//		return err
+	//	}
+	//}
 
 	err = global.Event.Process(context.TODO(), event.BookSaveEvent, event.BookSavePayload{
 		BookId: int(book.Id),

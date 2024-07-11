@@ -101,8 +101,8 @@ func (c *ControllerV1) BookDetail(ctx context.Context, req *v1.BookDetailReq) (r
 				return
 			}
 			sources = append(sources, v1.Source{
-				Id:      id,
-				WebName: val.WebName,
+				Id: id,
+				//WebName: val.WebName,
 			})
 		}
 	}

@@ -35,8 +35,19 @@ asynq:
   address: 127.0.0.1:6378
   db: 1
   pass:
+  max_retry: 6
   timeout: 30
-  time_out:
+  retry_time: 3 # 失败后的重试时间
+  concurrency: 10 # 并行的线程数
+  jobs:
+    - name: "job:collect_book_source"
+      retry_time: 3
+      max_retry: 3
+      queue: 20 # 运行队列
+    - name: "job:collect_web_book"
+      retry_time: 15
+      max_retry: 3
+      queue: 10 # 运行队列
   admin:
     port: 9876
     redis_addr: 127.0.0.1:6378

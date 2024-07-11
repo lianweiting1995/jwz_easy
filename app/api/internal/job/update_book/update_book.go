@@ -54,12 +54,23 @@ func (u UpdateBookJob) Handle(ctx context.Context, task *asynq.Task) error {
 		LastUpdateAt:     gtime.New(result.UpdateAt),
 		Cover:            result.Cover,
 	})
-	if err == nil {
-		// 更新goFund缓存信息
-		err = global.Event.Process(context.Background(), event.BookSaveEvent, event.BookSavePayload{
-			BookId: int(payload.BookId),
-		}, false)
+	if err != nil {
+		return gerror.Cause(err)
 	}
+	_, err = dao.BookSource.Ctx(ctx).Where("id = ?", result.SourceId).Update(do.BookSource{
+		Content:       result.Body,
+		LastCollectAt: gtime.Now(),
+		LastUpdateAt:  gtime.New(result.UpdateAt),
+	})
+
+	if err != nil {
+		return gerror.Cause(err)
+	}
+
+	// 更新goFund缓存信息
+	err = global.Event.Process(context.Background(), event.BookSaveEvent, event.BookSavePayload{
+		BookId: int(payload.BookId),
+	}, false)
 
 	return gerror.Cause(err)
 }

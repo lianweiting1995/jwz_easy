@@ -42,7 +42,7 @@ func TestCollectWebBookJob_Handle(t *testing.T) {
 	wg := sync.WaitGroup{}
 	ctx := context.Background()
 
-	for i := 28289; i < 28290; i++ {
+	for i := 127574; i < 127575; i++ {
 		wg.Add(1)
 		go func(i int, wg *sync.WaitGroup) {
 			defer func() {
