@@ -6,6 +6,7 @@ type ContentReq struct {
 	g.Meta       `path:"/book/content/:book_source_id" tags:"Book" method:"get" summary:"get book content"`
 	BookSourceId string `p:"book_source_id" v:"required#source id is required"`
 	Index        uint   `v:"required#index is required"`
+	IsForce      int    `p:"is_force"`
 }
 
 type ContentRes struct {

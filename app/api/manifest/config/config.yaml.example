@@ -48,6 +48,14 @@ asynq:
       retry_time: 15
       max_retry: 3
       queue: 10 # 运行队列
+    - name: "job:download_pic"
+      retry_time: 2
+      max_retry: 3
+      queue: 4 # 运行的队列
+    - name: "job:update_book"
+      retry_time: 60
+      max_retry: 3
+      queue: 10
   admin:
     port: 9876
     redis_addr: 127.0.0.1:6378

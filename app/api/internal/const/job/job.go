@@ -5,6 +5,7 @@ const (
 	JobTypeCollectSource
 	JobTypeCollectCover
 	JobTypeBookUpdate
+	JobTypeBookCoverDownload
 )
 
 const (

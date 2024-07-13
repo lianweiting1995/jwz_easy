@@ -8,8 +8,9 @@ type DirectoryReq struct {
 }
 
 type DirectoryRes struct {
-	g.Meta `mime:"application/json"`
-	Items  []BookChapter `json:"items"`
+	g.Meta      `mime:"application/json"`
+	Items       []BookChapter `json:"items"`
+	LastUpdated string        `json:"last_updated"`
 }
 
 type BookChapter struct {

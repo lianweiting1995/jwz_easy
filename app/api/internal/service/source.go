@@ -13,7 +13,7 @@ import (
 type (
 	ISource interface {
 		// Download 下载封面
-		Download(ctx context.Context, input model.DownloadInput) error
+		Download(ctx context.Context, input model.DownloadInput) (*model.DownloadOutput, error)
 	}
 )
 

@@ -77,7 +77,8 @@ func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res
 	}
 
 	return &v1.DirectoryRes{
-		Items: items,
+		Items:       items,
+		LastUpdated: contentResult.LastUpdate.Format(time.DateTime),
 	}, nil
 }
 

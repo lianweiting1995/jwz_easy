@@ -52,22 +52,26 @@ func (c CollectWebBookCron) String() (string, error) {
 	return getString[CollectWebBookCron](c)
 }
 
-type CollectCoverCron struct {
-}
-
-func (c CollectCoverCron) String() (string, error) {
-	return getString[CollectCoverCron](c)
-}
-
 type UpdateBookCron struct {
+	StartId uint `json:"start_id"`
+	EndId   uint `json:"end_id"`
 }
 
 func (u UpdateBookCron) String() (string, error) {
 	return getString[UpdateBookCron](u)
 }
 
+type DownloadBookCoverCron struct {
+	StartId uint `json:"start_id"`
+	EndId   uint `json:"end_id"`
+}
+
+func (c DownloadBookCoverCron) String() (string, error) {
+	return getString[DownloadBookCoverCron](c)
+}
+
 type stringInterface interface {
-	CollectSourceBookCron | CollectWebBookCron | CollectCoverCron | UpdateBookCron
+	CollectSourceBookCron | CollectWebBookCron | UpdateBookCron | DownloadBookCoverCron
 }
 
 func getString[T stringInterface](obj T) (string, error) {

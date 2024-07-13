@@ -79,7 +79,8 @@ type BookChapterSourceOutput struct {
 	Content     []byte
 	IsProxy     bool
 	IsFinsh     bool
-	LastCollect time.Time // 内容的最后更新时间
+	LastUpdate  *gtime.Time // 最后的更新时间
+	LastCollect time.Time   // 内容的最后采集时间
 }
 
 type BookListTabInput struct {

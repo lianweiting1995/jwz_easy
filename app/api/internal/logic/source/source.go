@@ -3,12 +3,17 @@ package source
 import (
 	"bytes"
 	"context"
+	"crypto/md5"
 	"crypto/tls"
-	"github.com/gogf/gf/v2/frame/g"
+	"encoding/hex"
+	"fmt"
 	"io"
 	"net/http"
 	"net/url"
 	"time"
+
+	"github.com/gogf/gf/v2/errors/gerror"
+	"github.com/gogf/gf/v2/frame/g"
 
 	"jwz_easy/app/api/internal/composer/storage"
 	"jwz_easy/app/api/internal/model"
@@ -26,16 +31,29 @@ func New() service.ISource {
 type sSource struct {
 }
 
-// Download 下载封面
-func (s *sSource) Download(ctx context.Context, input model.DownloadInput) error {
+// Download 下载资源
+func (s *sSource) Download(ctx context.Context, input model.DownloadInput) (*model.DownloadOutput, error) {
 	local := storage.NewILocal()
 
 	resp, _, err := requestData(ctx, "GET", input.SourcePath, input.IsProxy, nil)
 	if err != nil {
-		return err
+		return nil, gerror.Cause(err)
 	}
 
-	return local.Save(ctx, bytes.NewBuffer(resp), input.SavePath)
+	hasher := md5.New()
+	io.WriteString(hasher, string(resp))
+	hash := hasher.Sum(nil)
+	fileName := hex.EncodeToString(hash)
+
+	err = local.Save(ctx, bytes.NewBuffer(resp), fmt.Sprintf("%s/%s", input.SavePath, fileName))
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	return &model.DownloadOutput{
+		SavePath:     input.SavePath,
+		SaveFileName: fileName,
+	}, nil
 }
 
 // requestData 数据请求

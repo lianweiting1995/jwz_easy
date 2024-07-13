@@ -576,6 +576,7 @@ func (s *sBook) ChaptersSource(ctx context.Context, input model.BookChapterSourc
 			book2.FinishBreakUpdate,
 		}, book.IsFinsh),
 		LastCollect: bookSource.LastCollectAt.Time,
+		LastUpdate:  bookSource.LastUpdateAt,
 	}, nil
 }
 

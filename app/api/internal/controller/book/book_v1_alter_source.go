@@ -2,6 +2,7 @@ package book
 
 import (
 	"context"
+	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/model/do"
@@ -41,6 +42,7 @@ func (c *ControllerV1) AlterSource(ctx context.Context, req *v1.AlterSourceReq) 
 	err = dao.BookSource.Ctx(ctx).
 		Where("book_id = ?", bookId).
 		Where("collect_web_id <> ?", sourceId).
+		WhereIn("collect_web_id", dao.CollectWeb.Ctx(ctx).Where("id <> ? and status = ?", sourceId, collect_web.StatusTrue).Fields("id")).
 		Order("weight").
 		Scan(&source)
 	if err != nil {

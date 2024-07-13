@@ -5,3 +5,8 @@ type DownloadInput struct {
 	SavePath   string
 	IsProxy    bool
 }
+
+type DownloadOutput struct {
+	SavePath     string
+	SaveFileName string
+}

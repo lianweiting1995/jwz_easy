@@ -21,8 +21,9 @@ func (c *ControllerV1) Content(ctx context.Context, req *v1.ContentReq) (res *v1
 
 	// 去获取数据
 	result, err := service.Collect().ContentWithSourceId(ctx, model.CollectContentWithSourceInput{
-		SourceId: int(bookSourceId),
-		Index:    req.Index,
+		SourceId:       int(bookSourceId),
+		Index:          req.Index,
+		IsForceRefresh: req.IsForce == 1,
 	})
 	if err != nil {
 		if errors.Is(err, err2.ChapterNotExists) {
@@ -55,8 +56,18 @@ func (c *ControllerV1) Content(ctx context.Context, req *v1.ContentReq) (res *v1
 		return
 	}
 
+	content := strings.Split(string(result.Content), "\n")
+	var contents []string
+	for _, val := range content {
+		str := strings.Trim(val, "　")
+		if str == "" {
+			continue
+		}
+		contents = append(contents, str)
+	}
+
 	return &v1.ContentRes{
-		Content:     strings.Split(string(result.Content), "\n"),
+		Content:     contents,
 		NextChapter: next,
 		LastChapter: last,
 		Name:        result.Name,

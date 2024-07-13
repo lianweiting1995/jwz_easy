@@ -85,16 +85,8 @@ func (c *ControllerV1) BookDetail(ctx context.Context, req *v1.BookDetailReq) (r
 		return
 	}
 	var sources []v1.Source
-	if result.LastBookSourceId != 0 {
-		sources = append(sources, v1.Source{
-			Id: lastReadSourceId,
-		})
-	}
 	if bookSourceOutput.Sources != nil {
 		for _, val := range bookSourceOutput.Sources {
-			if result.LastBookSourceId != 0 && val.Id == uint(result.LastBookSourceId) {
-				continue
-			}
 			var id string
 			id, err = global.IdConfuse.Encode(int64(val.Id))
 			if err != nil {

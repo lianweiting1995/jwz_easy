@@ -2,12 +2,14 @@ package download_pic_test
 
 import (
 	"encoding/json"
-	"github.com/gogf/gf/v2/frame/g"
-	"github.com/hibiken/asynq"
-	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/job/download_pic"
 	_ "jwz_easy/app/api/internal/logic/source"
 	"testing"
+
+	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
+	"github.com/gogf/gf/v2/frame/g"
+	"github.com/hibiken/asynq"
+	"golang.org/x/net/context"
 )
 
 func TestDownloadPicJob_Handle(t *testing.T) {
@@ -19,8 +21,10 @@ func TestDownloadPicJob_Handle(t *testing.T) {
 	}
 	job := download_pic.NewIDownloadPicJob()
 	payload := download_pic.DownloadPicPayload{
-		SourcePic: "https://www.x599xs.com/images/41/41764/41764s.jpg",
-		SavePic:   basePath + "/images/41/41764/41764s.jpg",
+		SourcePic: "https://www.43kanshu.com/images/94137/94137956/94137956s.jpg",
+		SavePath:  "/home/lian/Download/pic",
+		Type:      0,
+		BookId:    957,
 	}
 	data, _ := json.Marshal(payload)
 	task := asynq.NewTask(download_pic.DownloadPicJobName, data)

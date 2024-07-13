@@ -57,8 +57,9 @@ type CollectContentOutput struct {
 }
 
 type CollectContentWithSourceInput struct {
-	SourceId int
-	Index    uint
+	SourceId       int
+	Index          uint
+	IsForceRefresh bool
 }
 
 type CollectContentWithSourceOutput struct {

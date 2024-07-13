@@ -76,7 +76,7 @@ var (
 			}
 
 			// 注册事件
-			registerListener(ctx)
+			registerListener()
 
 			// 队列任务
 			go initQueueRun(ctx)
@@ -185,7 +185,7 @@ func initGoFund(ctx context.Context, goFundCfg global.Config) error {
 }
 
 // 监听器注册
-func registerListener(ctx context.Context) {
+func registerListener() {
 	global2.Event = &event.Event{}
 	global2.Event.Init(conf.Listeners)
 }

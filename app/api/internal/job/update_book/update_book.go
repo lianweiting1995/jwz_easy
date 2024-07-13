@@ -80,5 +80,5 @@ func NewIUpdateBookJob() job.Job {
 }
 
 type UpdateBookPayload struct {
-	BookId uint
+	BookId uint `json:"book_id"`
 }

@@ -803,7 +803,10 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 	// 获取章节信息
 	data := bookSource.Content
 
-	if data == nil || len(data) == 0 || (book.IsFinsh == book2.FinishLoading && bookSource.LastCollectAt.Sub(gtime.Now()) > time.Hour*24) {
+	if data == nil ||
+		len(data) == 0 ||
+		(book.IsFinsh == book2.FinishLoading && bookSource.LastCollectAt.Sub(gtime.Now()) > time.Hour*24) ||
+		input.IsForceRefresh {
 		data = nil
 	}
 	// 解析章节数据
@@ -842,6 +845,7 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 		BookSourceId: bookSource.Id,
 		Url:          chapter.Url,
 		ChapterName:  chapter.Name,
+		ForceRefresh: input.IsForceRefresh,
 	})
 	if err != nil {
 		return nil, gerror.Cause(err)
