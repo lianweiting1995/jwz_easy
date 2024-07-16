@@ -239,6 +239,39 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 			}
 		}
 
+		// 判断加入源站
+		var insertDomain []do.CollectWeb
+		for _, domain := range domains {
+			if _, ok := collectWebMap[domain]; !ok {
+				insertDomain = append(insertDomain, do.CollectWeb{
+					Domain: domain,
+					Rule:   domainRules[domain].Rule,
+					Name:   domainRules[domain].Name,
+				})
+			}
+		}
+		if len(insertDomain) > 0 {
+			_, err = tx.Model("collect_web").Ctx(ctx).Data(insertDomain).Insert()
+			if err != nil {
+				return err
+			}
+			collectWebRecords, err := tx.Model("collect_web").Ctx(ctx).
+				WhereIn("domain", domains).
+				Fields("id", "domain").
+				All()
+			if err == nil && !collectWebRecords.IsEmpty() {
+				err = collectWebRecords.Structs(&collectWebs)
+			}
+			if err != nil {
+				return err
+			}
+			webSourceIds = nil
+			for _, collectWebVal := range collectWebs {
+				collectWebMap[collectWebVal.Domain] = collectWebVal.Id
+				webSourceIds = append(webSourceIds, collectWebVal.Id)
+			}
+		}
+
 		// 保存书籍
 		if book.Id == 0 {
 			var err error
@@ -251,6 +284,7 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 				IsFinsh:       bookIsFinish,
 				AddAt:         gtime.New(respBookInfo.BookAddTime),
 				LastUpdateAt:  gtime.New(respBookInfo.BookUptime),
+				CollectWebIds: webSourceIds,
 			}).Insert()
 			if err == nil {
 				bookId, err := bookResult.LastInsertId()
@@ -270,42 +304,22 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 				return err
 			}
 		} else {
+			var collectWebIds []uint
+			err = json.Unmarshal([]byte(book.CollectWebIds), &collectWebIds)
+			if len(collectWebIds) > 0 {
+				for _, collectWebId := range collectWebIds {
+					if !slices.Contains(webSourceIds, collectWebId) {
+						webSourceIds = append(webSourceIds, collectWebId)
+					}
+				}
+			}
 			_, err = tx.Model("book").Ctx(ctx).Where("id", book.Id).Update(do.Book{
 				IsFinsh:       bookIsFinish,
 				CollectBookId: input.BookSourceId,
+				CollectWebIds: webSourceIds,
 			})
 			if err != nil {
 				return err
-			}
-		}
-
-		// 判断加入源站
-		var insertDomain []do.CollectWeb
-		for _, domain := range domains {
-			if _, ok := collectWebMap[domain]; !ok {
-				insertDomain = append(insertDomain, do.CollectWeb{
-					Domain: domain,
-					Rule:   domainRules[domain].Rule,
-					Name:   domainRules[domain].Name,
-				})
-			}
-		}
-		if len(insertDomain) > 0 {
-			_, err = tx.Model("collect_web").Ctx(ctx).Data(insertDomain).Insert()
-			if err != nil {
-				return err
-			}
-			collectWebRecords, err := tx.Model("collect_web").Ctx(ctx).WhereIn("domain", domains).Fields("id", "domain").All()
-			if err == nil && !collectWebRecords.IsEmpty() {
-				err = collectWebRecords.Structs(&collectWebs)
-			}
-			if err != nil {
-				return err
-			}
-			webSourceIds = nil
-			for _, collectWebVal := range collectWebs {
-				collectWebMap[collectWebVal.Domain] = collectWebVal.Id
-				webSourceIds = append(webSourceIds, collectWebVal.Id)
 			}
 		}
 

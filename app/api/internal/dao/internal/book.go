@@ -24,6 +24,7 @@ type BookColumns struct {
 	AuthorId          string // author.id
 	CollectBookId     string // 采集目标在源站ID
 	LastBookSourceId  string // 最后使用的资源id:book_source.id
+	CollectWebIds     string // 当前可以进行采集站点ID
 	Title             string // 标题
 	UserCollectNumber string // 收藏数
 	Description       string // 简介
@@ -43,6 +44,7 @@ var bookColumns = BookColumns{
 	AuthorId:          "author_id",
 	CollectBookId:     "collect_book_id",
 	LastBookSourceId:  "last_book_source_id",
+	CollectWebIds:     "collect_web_ids",
 	Title:             "title",
 	UserCollectNumber: "user_collect_number",
 	Description:       "description",

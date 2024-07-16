@@ -794,13 +794,14 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 		if errors.Is(err, sql.ErrNoRows) {
 			var bookId int64
 			bookId, err = dao.Book.Ctx(ctx).InsertAndGetId(do.Book{
-				AuthorId:     author.Id,
-				Title:        input.Name,
-				Description:  input.Description,
-				Cover:        input.Cover,
-				IsFinsh:      time.Now().Sub(input.LastUpdated) > time.Hour*24*30,
-				LastUpdateAt: gtime.New(input.LastUpdated),
-				AddAt:        gtime.Now(),
+				AuthorId:      author.Id,
+				Title:         input.Name,
+				Description:   input.Description,
+				Cover:         input.Cover,
+				IsFinsh:       time.Now().Sub(input.LastUpdated) > time.Hour*24*30,
+				LastUpdateAt:  gtime.New(input.LastUpdated),
+				AddAt:         gtime.Now(),
+				CollectWebIds: []int{input.CollectWebId},
 			})
 			if err != nil {
 				return gerror.Cause(err)
@@ -809,11 +810,20 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 				Id: uint(bookId),
 			}
 		} else if !reflect.ValueOf(book).IsZero() {
+			var collectWebIds []int
+			err = json.Unmarshal([]byte(book.CollectWebIds), &collectWebIds)
+			if err != nil {
+				return gerror.Cause(err)
+			}
+			if !slices.Contains[[]int, int](collectWebIds, input.CollectWebId) {
+				collectWebIds = append(collectWebIds, input.CollectWebId)
+			}
 			_, err = dao.Book.Ctx(ctx).Where("title = ? and author_id = ?", input.Name, author.Id).Update(do.Book{
-				Description:  input.Description,
-				Cover:        input.Cover,
-				IsFinsh:      time.Now().Sub(input.LastUpdated) > time.Hour*24*30,
-				LastUpdateAt: gtime.New(input.LastUpdated),
+				Description:   input.Description,
+				Cover:         input.Cover,
+				IsFinsh:       time.Now().Sub(input.LastUpdated) > time.Hour*24*30,
+				LastUpdateAt:  gtime.New(input.LastUpdated),
+				CollectWebIds: collectWebIds,
 			})
 		}
 		if err != nil {
