@@ -89,7 +89,7 @@ func (s *sJob) UpdateJob(ctx context.Context, input model.UpdateJobInput) (*mode
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
-	cronHandle := conf.Cron(input.Type)
+	cronHandle := conf.Cron(input.Type).SetName(input.Name).SetParams(params)
 	entry := gcron.Search(input.Name)
 	// 移除任务
 	if entry != nil {

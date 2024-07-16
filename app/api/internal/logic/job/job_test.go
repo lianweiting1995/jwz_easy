@@ -12,8 +12,8 @@ import (
 	"github.com/gogf/gf/v2/os/gcache"
 	"github.com/gogf/gf/v2/os/gcron"
 
+	"jwz_easy/app/api/internal/conf"
 	job2 "jwz_easy/app/api/internal/const/job"
-	"jwz_easy/app/api/internal/cron/demo"
 	"jwz_easy/app/api/internal/logic/job"
 	"jwz_easy/app/api/internal/model"
 )
@@ -36,7 +36,7 @@ func TestSJob_GetJobsWithCache(t *testing.T) {
 func TestSJob_UpdateJob(t *testing.T) {
 	jobObj := job.New()
 	ctx := context.Background()
-	_, err := gcron.Add(ctx, "*/5 * * * * *", demo.NewIDemoCron().Handle, "demo")
+	_, err := gcron.Add(ctx, "*/5 * * * * *", conf.Cron(999).SetName("demo").Handle, "demo")
 	if err != nil {
 		panic(err)
 	}
