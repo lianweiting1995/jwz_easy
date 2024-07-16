@@ -12,7 +12,7 @@ type CategoryRes struct {
 }
 
 type Item struct {
-	Id   uint   `json:"id"`
-	Icon string `json:"icon"`
+	Id uint `json:"id"`
+	//Icon string `json:"icon"`
 	Name string `json:"name"`
 }

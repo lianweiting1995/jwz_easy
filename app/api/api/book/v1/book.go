@@ -91,7 +91,7 @@ type UpdateBookListRes struct {
 
 type RecommendBookListReq struct {
 	g.Meta   `path:"/book/recommend" tags:"Book" method:"get" summary:"get recommend book list"`
-	LastId   int `p:"last_id" v:"required#input id"`
+	LastId   int `p:"last_id"`
 	PageSize int `p:"page_size" v:"required|between:1,20#input limit|overwrite number"`
 	Page     int `v:"required|min:1#page is empty|invalid page"`
 }

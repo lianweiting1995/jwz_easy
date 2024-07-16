@@ -18,8 +18,8 @@ func (c *ControllerV1) Category(ctx context.Context, req *v1.CategoryReq) (res *
 	for _, val := range result {
 		for _, child := range val.Children {
 			items = append(items, v1.Item{
-				Id:   child.ID,
-				Icon: child.Icon,
+				Id: child.ID,
+				//Icon: child.Icon,
 				Name: child.Name,
 			})
 		}
