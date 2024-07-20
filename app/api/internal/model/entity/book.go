@@ -14,13 +14,12 @@ type Book struct {
 	AuthorId          uint        `json:"author_id"           ` // author.id
 	CollectBookId     int         `json:"collect_book_id"     ` // 采集目标在源站ID
 	LastBookSourceId  uint64      `json:"last_book_source_id" ` // 最后使用的资源id:book_source.id
-	CollectWebIds     string      `json:"collect_web_ids"     ` // 当前可以进行采集站点ID
 	Title             string      `json:"title"               ` // 标题
 	UserCollectNumber int         `json:"user_collect_number" ` // 收藏数
 	Description       string      `json:"description"         ` // 简介
 	Cover             string      `json:"cover"               ` // 封面
 	CoverPath         string      `json:"cover_path"          ` // 下载的封面路径
-	IsFinsh           int         `json:"is_finsh"            ` // 是否完结：1=完结,2=连载中,3=已断更
+	IsFinish          int         `json:"is_finish"           ` // 是否完结：1=完结,2=连载中,3=已断更
 	AddAt             *gtime.Time `json:"add_at"              ` // 加入时间
 	LastUpdateAt      *gtime.Time `json:"last_update_at"      ` // 书籍的最近更新时间
 	CreatedAt         *gtime.Time `json:"created_at"          ` //

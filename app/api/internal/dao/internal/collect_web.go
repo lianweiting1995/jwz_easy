@@ -30,6 +30,7 @@ type CollectWebColumns struct {
 	Scheme      string // 协议
 	Weight      string // 权重
 	MaxNumber   string // 最大的ID数
+	IsShowList  string // 当前的站点数据是否展示在列表里：1=展示,2=不展示
 	CreatedAt   string //
 	UpdatedAt   string //
 	DeletedAt   string //
@@ -47,6 +48,7 @@ var collectWebColumns = CollectWebColumns{
 	Scheme:      "scheme",
 	Weight:      "weight",
 	MaxNumber:   "max_number",
+	IsShowList:  "is_show_list",
 	CreatedAt:   "created_at",
 	UpdatedAt:   "updated_at",
 	DeletedAt:   "deleted_at",

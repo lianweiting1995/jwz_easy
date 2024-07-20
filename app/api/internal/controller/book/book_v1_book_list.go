@@ -11,16 +11,6 @@ import (
 )
 
 func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *v1.BookListRes, err error) {
-	var lastId = 0
-	if req.LastId != "" {
-		var lId int64
-		lId, err = global.IdConfuse.Decode(req.LastId)
-		if err != nil {
-			return
-		}
-		lastId = int(lId)
-	}
-
 	var ids []int
 	if req.Ids != "" {
 		for _, id := range strings.Split(req.Ids, ",") {
@@ -34,15 +24,14 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 	}
 
 	result, err := service.Book().List(ctx, model.BookListInput{
-		PageSize:   req.PageSize,
-		LastId:     lastId,
-		Keyword:    req.Keyword,
-		CategoryId: req.CategoryId,
-		TagId:      req.TagId,
-		Page:       req.Page,
-		AuthorId:   req.AuthorId,
-		FilterType: req.FilterType,
-		Ids:        ids,
+		PageSize:     req.Limit,
+		Keyword:      req.Keyword,
+		CategoryId:   req.CategoryId,
+		TagId:        req.TagId,
+		AuthorId:     req.AuthorId,
+		FilterType:   req.FilterType,
+		Ids:          ids,
+		LastUpdateAt: req.LastUpdateAt,
 	})
 
 	var list []v1.BookListDetail

@@ -1,6 +1,8 @@
 package collect_web
 
 import (
+	"database/sql"
+	"errors"
 	"fmt"
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/errors/gerror"
@@ -71,4 +73,23 @@ func (s *sCollectWeb) FirstCache(ctx context.Context, id int, data *entity.Colle
 	err = cwRecord.Struct(&data)
 
 	return gerror.Cause(err)
+}
+
+// GetShowCollectWebIds 获取要展示的站点ID
+func (s *sCollectWeb) GetShowCollectWebIds(ctx context.Context) ([]uint, error) {
+	var collectWeb []entity.CollectWeb
+	err := dao.CollectWeb.Ctx(ctx).Cache(gdb.CacheOption{
+		Name:     "collect_web_show_list",
+		Duration: 20 * time.Minute,
+	}).Where("is_show_list = ?", collect_web.IsShowListTrue).
+		Scan(&collectWeb)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return nil, gerror.Cause(err)
+	}
+	var ids []uint
+	for _, val := range collectWeb {
+		ids = append(ids, val.Id)
+	}
+
+	return ids, nil
 }

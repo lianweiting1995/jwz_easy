@@ -10,10 +10,9 @@ import (
 
 func (c *ControllerV1) FinishBookList(ctx context.Context, req *v1.FinishBookListReq) (res *v1.FinishBookListRes, err error) {
 	result, err := service.Book().List(ctx, model.BookListInput{
-		PageSize: req.PageSize,
-		LastId:   req.LastId,
-		Page:     req.Page,
-		Type:     "finish",
+		PageSize:     req.Limit,
+		LastUpdateAt: req.LastUpdateAt,
+		Type:         "finish",
 	})
 
 	var list []v1.BookListDetail

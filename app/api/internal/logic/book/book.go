@@ -75,50 +75,32 @@ func (s *sBook) List(ctx context.Context, input model.BookListInput) (*model.Boo
 	}
 }
 
+// listWithBookSource
+func (s *sBook) listWithBookSource(ctx context.Context, fn ...func(g *gdb.Model) *gdb.Model) (*gdb.Model, error) {
+	//collectIds, err := service.CollectWeb().GetShowCollectWebIds(ctx)
+	//if err != nil {
+	//	return nil, gerror.Cause(err)
+	//}
+	//m := dao.Book.Ctx(ctx).WhereIn("id", dao.BookSource.Ctx(ctx).Fields("book_id").WhereIn("collect_web_id", collectIds))
+	m := dao.Book.Ctx(ctx)
+	for _, fnVal := range fn {
+		m = fnVal(m)
+	}
+
+	return m, nil
+}
+
 // listWithRecommend 获取推荐的书籍列表
 func (s *sBook) listWithRecommend(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
-	m := dao.BookRecommend.Ctx(ctx).
-		OrderDesc("weight").
-		Where("book_id in ?", dao.Book.Ctx(ctx).Fields("id"))
-
-	if input.LastId > 0 {
-		m = m.Where("book_id <= ?", input.LastId)
-	}
-
-	count, err := m.Count()
-	if err != nil {
-		return nil, gerror.Cause(err)
-	}
-	if count == 0 {
-		return &model.BookListOutput{}, nil
-	}
-
-	recommendRecord, err := m.Fields("book_id").Page(input.Page, input.PageSize).All()
-	if err != nil {
-		return nil, gerror.Cause(err)
-	}
-	if recommendRecord.IsEmpty() {
-		return &model.BookListOutput{}, nil
-	}
-
-	var recommendBooks []entity.BookRecommend
-	err = recommendRecord.Structs(&recommendBooks)
-	if err != nil {
-		return nil, gerror.Cause(err)
-	}
-	var bookIds []uint
-	for _, val := range recommendBooks {
-		bookIds = append(bookIds, val.BookId)
-	}
-	booksRecord, err := dao.Book.Ctx(ctx).WhereIn("id", bookIds).All()
-	if err != nil {
-		return nil, gerror.Cause(err)
-	}
-	if booksRecord.IsEmpty() {
-		return &model.BookListOutput{}, nil
+	m, err := s.listWithBookSource(ctx, func(g *gdb.Model) *gdb.Model {
+		g = g.WhereIn("id", dao.BookRecommend.Ctx(ctx).Fields("book_id"))
+		return g
+	})
+	if input.LastUpdateAt != "" {
+		m = m.Where("last_update_at < ?", input.LastUpdateAt)
 	}
 	var books []entity.Book
-	err = booksRecord.Structs(&books)
+	err = m.Limit(input.PageSize).Scan(&books)
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
@@ -126,28 +108,24 @@ func (s *sBook) listWithRecommend(ctx context.Context, input model.BookListInput
 
 	return &model.BookListOutput{
 		Books: reBooks,
-		Count: count,
 	}, gerror.Cause(err)
 }
 
 // listWithNew 获取新书列表
 func (s *sBook) listWithNew(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
-	m := dao.Book.Ctx(ctx).Where("add_at > ?", time.Now().Add(-30*24*time.Hour).Format(time.DateTime))
-	if input.LastId > 0 {
-		m = m.Where("id <= ?", input.LastId)
-	}
-
-	count, err := m.Count()
+	m, err := s.listWithBookSource(ctx)
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
-	if count == 0 {
-		return &model.BookListOutput{}, nil
+	if input.AddAt != "" {
+		m = m.Where("add_at < ?", input.AddAt)
 	}
-
 	var books []entity.Book
-
-	err = m.OrderDesc("add_at").Page(input.Page, input.PageSize).Scan(&books)
+	err = m.Fields("*").
+		Where("add_at > ?", time.Now().Add(-30*24*time.Hour).Format(time.DateTime)).
+		OrderDesc("add_at").
+		Limit(input.PageSize).
+		Scan(&books)
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
@@ -159,27 +137,22 @@ func (s *sBook) listWithNew(ctx context.Context, input model.BookListInput) (*mo
 
 	return &model.BookListOutput{
 		Books: reBooks,
-		Count: count,
 	}, gerror.Cause(err)
 }
 
+// listWithUpdate 更新列表
 func (s *sBook) listWithUpdate(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
-	m := dao.Book.Ctx(ctx)
-	if input.LastId > 0 {
-		m = m.Where("id <= ?", input.LastId)
-	}
-
-	count, err := m.Count()
+	m, err := s.listWithBookSource(ctx)
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
-	if count == 0 {
-		return &model.BookListOutput{}, nil
+	if input.LastUpdateAt != "" {
+		m = m.Where("last_update_at < ?", input.LastUpdateAt)
 	}
-
 	var books []entity.Book
-
-	err = m.OrderDesc("last_update_at").Page(input.Page, input.PageSize).Scan(&books)
+	err = m.OrderDesc("last_update_at").
+		Limit(input.PageSize).
+		Scan(&books)
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
@@ -188,35 +161,28 @@ func (s *sBook) listWithUpdate(ctx context.Context, input model.BookListInput) (
 	if len(books) > 0 {
 		reBooks, err = s.FormatBooks(ctx, books)
 	}
-
 	return &model.BookListOutput{
 		Books: reBooks,
-		Count: count,
 	}, gerror.Cause(err)
 }
 
 // listWithFinish 获取完结书籍
 func (s *sBook) listWithFinish(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
-	m := dao.Book.Ctx(ctx).Where("is_finsh", book2.FinishEnd)
-
-	if input.LastId > 0 {
-		m = m.Where("id <= ?", input.LastId)
-	}
-
-	count, err := m.Count()
+	m, err := s.listWithBookSource(ctx)
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
-	if count == 0 {
-		return &model.BookListOutput{}, nil
+	if input.LastUpdateAt != "" {
+		m = m.WhereLT("last_update_at", input.LastUpdateAt)
 	}
-
 	var books []entity.Book
-	err = m.OrderDesc("id").Page(input.Page, input.PageSize).Scan(&books)
+	err = m.Where("is_finish", book2.FinishEnd).
+		Limit(input.PageSize).
+		OrderDesc("last_update_at").
+		Scan(&books)
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
-
 	var reBooks []model.Book
 	if len(books) > 0 {
 		reBooks, err = s.FormatBooks(ctx, books)
@@ -224,7 +190,6 @@ func (s *sBook) listWithFinish(ctx context.Context, input model.BookListInput) (
 
 	return &model.BookListOutput{
 		Books: reBooks,
-		Count: count,
 	}, gerror.Cause(err)
 }
 
@@ -236,8 +201,8 @@ func (s *sBook) searchWithKeyWord(ctx context.Context, input model.BookListInput
 		Page:  input.Page,
 		Limit: input.PageSize,
 		Highlight: &model2.Highlight{
-			PreTag:  "<high class='keyword'>",
-			PostTag: "</high>",
+			PreTag:  "<span class='keyword'>",
+			PostTag: "</span>",
 		},
 	})
 	if err != nil {
@@ -281,48 +246,46 @@ func (s *sBook) searchWithKeyWord(ctx context.Context, input model.BookListInput
 }
 
 func (s *sBook) search(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
-	bookDao := dao.Book.Ctx(ctx)
-
-	if input.LastId > 0 {
-		bookDao = bookDao.Where("id < ?", input.LastId)
-	}
-
-	if input.TagId > 0 {
-		bookDao = bookDao.Where("id in ?", dao.BookTagRelation.Ctx(ctx).Where("tag_id = ?", input.TagId).Fields("book_id"))
-	}
-
-	if input.CategoryId > 0 {
-		bookDao = bookDao.Where("id in ?", dao.BookCategoryRelation.Ctx(ctx).Where("category_id = ?", input.CategoryId).Fields("book_id"))
-	}
-
-	if input.AuthorId > 0 {
-		bookDao = bookDao.Where("author_id = ?", input.AuthorId)
-	}
-
-	if input.Keyword != "" {
-		bookDao = bookDao.WhereLike("title", "%"+input.Keyword+"%")
-	}
-
-	if len(input.Ids) > 0 {
-		bookDao = bookDao.WhereIn("id", input.Ids)
-	}
-
-	count, err := bookDao.Count()
-	if err != nil {
-		return nil, err
-	}
-	var books []model.Book
-	if count > 0 {
-		var eBooks []entity.Book
-		err = bookDao.Page(input.Page, input.PageSize).OrderDesc("id").Scan(&eBooks)
-		if err != nil && !errors.Is(err, sql.ErrNoRows) {
-			return nil, gerror.Cause(err)
+	m, err := s.listWithBookSource(ctx, func(g *gdb.Model) *gdb.Model {
+		if input.TagId > 0 {
+			g = g.Where("id in ?", dao.BookTagRelation.Ctx(ctx).Where("tag_id = ?", input.TagId).Fields("book_id"))
 		}
-		books, err = s.FormatBooks(ctx, eBooks)
+
+		if input.CategoryId > 0 {
+			g = g.Where("id in ?", dao.BookCategoryRelation.Ctx(ctx).Where("category_id = ?", input.CategoryId).Fields("book_id"))
+		}
+
+		if input.AuthorId > 0 {
+			g = g.Where("author_id = ?", input.AuthorId)
+		}
+
+		if input.Keyword != "" {
+			g = g.WhereLike("title", input.Keyword+"%")
+		}
+
+		if len(input.Ids) > 0 {
+			g = g.WhereIn("id", input.Ids)
+		}
+
+		if input.LastUpdateAt != "" {
+			g = g.Where("last_update_at < ?", input.LastUpdateAt)
+		}
+
+		return g.Limit(input.PageSize).OrderDesc("last_update_at")
+	})
+	if err != nil {
+		return nil, gerror.Cause(err)
 	}
+
+	var books []model.Book
+	var eBooks []entity.Book
+	err = m.Scan(&eBooks)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return nil, gerror.Cause(err)
+	}
+	books, err = s.FormatBooks(ctx, eBooks)
 
 	return &model.BookListOutput{
-		Count: count,
 		Books: books,
 	}, gerror.Cause(err)
 }
@@ -449,6 +412,8 @@ func (s *sBook) FormatBooks(ctx context.Context, eBooks []entity.Book) ([]model.
 			Description: eBook.Description,
 			Tags:        tags,
 			Cates:       cates,
+			LastUpdate:  eBook.LastUpdateAt,
+			AddAt:       eBook.AddAt,
 		})
 	}
 
@@ -532,10 +497,11 @@ func (s *sBook) Detail(ctx context.Context, input model.BookDetailInput) (*model
 		IsFinish: slices.Contains([]int{
 			book2.FinishEnd,
 			book2.FinishBreakUpdate,
-		}, book.IsFinsh),
-		Status:           book.IsFinsh,
+		}, book.IsFinish),
+		Status:           book.IsFinish,
 		LastBookSourceId: book.LastBookSourceId,
 		LastUpdate:       book.LastUpdateAt,
+		AddAt:            book.AddAt,
 	}, nil
 }
 
@@ -575,7 +541,7 @@ func (s *sBook) ChaptersSource(ctx context.Context, input model.BookChapterSourc
 		IsFinsh: slices.Contains([]int{
 			book2.FinishEnd,
 			book2.FinishBreakUpdate,
-		}, book.IsFinsh),
+		}, book.IsFinish),
 		LastCollect: bookSource.LastCollectAt.Time,
 		LastUpdate:  bookSource.LastUpdateAt,
 	}, nil
@@ -583,14 +549,23 @@ func (s *sBook) ChaptersSource(ctx context.Context, input model.BookChapterSourc
 
 // CacheRankWithNew 缓存新书排行榜
 func (s *sBook) CacheRankWithNew(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
+	m, err := s.listWithBookSource(ctx, func(g *gdb.Model) *gdb.Model {
+		g = g.Where("add_at >= ?", time.Now().Add(-30*24*time.Hour).Format(time.DateTime)).
+			Fields("id")
+		return g
+	})
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
 	var bookLogs []entity.BookLog
 	// 获取新书列表
-	err := dao.BookLog.Ctx(ctx).
+	err = dao.BookLog.Ctx(ctx).
 		Where("source = ?", book_log.SourceForeign).
-		Where("book_id in ?", dao.Book.Ctx(ctx).Where("add_at >= ?", time.Now().Add(-30*24*time.Hour).Format(time.DateTime)).Fields("id")).
+		Where("book_id in ?", m).
 		Fields("book_id", "pv").
 		OrderDesc("pv").
-		Limit(200).Scan(&bookLogs)
+		Limit(200).
+		Scan(&bookLogs)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, gerror.Cause(err)
 	}
@@ -603,9 +578,17 @@ func (s *sBook) CacheRankWithNew(ctx context.Context, input model.CacheRankInput
 
 // CacheRankWithUpdate 缓存更新排行榜
 func (s *sBook) CacheRankWithUpdate(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
+	m, err := s.listWithBookSource(ctx, func(g *gdb.Model) *gdb.Model {
+		g = g.Where("last_update_at > ?", time.Now().Add(-24*time.Hour).Format(time.DateTime)).
+			Fields("id")
+		return g
+	})
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
 	var bookLogs []entity.BookLog
-	err := dao.BookLog.Ctx(ctx).
-		Where("book_id in ?", dao.Book.Ctx(ctx).Where("last_update_at > ?", time.Now().Add(-24*time.Hour).Format(time.DateTime)).Fields("id")).
+	err = dao.BookLog.Ctx(ctx).
+		Where("book_id in ?", m).
 		Limit(200).
 		OrderDesc("pv").
 		Scan(&bookLogs)
@@ -621,9 +604,15 @@ func (s *sBook) CacheRankWithUpdate(ctx context.Context, input model.CacheRankIn
 
 // CacheRankWithRecommend 缓存推荐数据
 func (s *sBook) CacheRankWithRecommend(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
+	m, err := s.listWithBookSource(ctx, func(g *gdb.Model) *gdb.Model {
+		return g.WhereIn("id", dao.BookRecommend.Ctx(ctx).Fields("book_id")).Fields("id")
+	})
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
 	var bookLogs []entity.BookLog
-	err := dao.BookLog.Ctx(ctx).
-		Where("book_id in ?", dao.BookRecommend.Ctx(ctx).Fields("book_id")).
+	err = dao.BookLog.Ctx(ctx).
+		Where("book_id in ?", m).
 		Limit(200).
 		OrderDesc("pv").
 		Scan(&bookLogs)
@@ -639,9 +628,15 @@ func (s *sBook) CacheRankWithRecommend(ctx context.Context, input model.CacheRan
 
 // CacheRankWithFinish 缓存完本数据
 func (s *sBook) CacheRankWithFinish(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
+	m, err := s.listWithBookSource(ctx, func(g *gdb.Model) *gdb.Model {
+		return g.Where("is_finish = ?", book2.FinishEnd).Fields("id")
+	})
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
 	var bookLogs []entity.BookLog
-	err := dao.BookLog.Ctx(ctx).
-		Where("book_id in ?", dao.Book.Ctx(ctx).Where("is_finsh = ?", book2.FinishEnd).Fields("id")).
+	err = dao.BookLog.Ctx(ctx).
+		Where("book_id in ?", m).
 		Limit(200).
 		OrderDesc("pv").
 		Scan(&bookLogs)
@@ -794,14 +789,13 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 		if errors.Is(err, sql.ErrNoRows) {
 			var bookId int64
 			bookId, err = dao.Book.Ctx(ctx).InsertAndGetId(do.Book{
-				AuthorId:      author.Id,
-				Title:         input.Name,
-				Description:   input.Description,
-				Cover:         input.Cover,
-				IsFinsh:       time.Now().Sub(input.LastUpdated) > time.Hour*24*30,
-				LastUpdateAt:  gtime.New(input.LastUpdated),
-				AddAt:         gtime.Now(),
-				CollectWebIds: []int{input.CollectWebId},
+				AuthorId:     author.Id,
+				Title:        input.Name,
+				Description:  input.Description,
+				Cover:        input.Cover,
+				IsFinish:     time.Now().Sub(input.LastUpdated) > time.Hour*24*30,
+				LastUpdateAt: gtime.New(input.LastUpdated),
+				AddAt:        gtime.Now(),
 			})
 			if err != nil {
 				return gerror.Cause(err)
@@ -810,20 +804,11 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 				Id: uint(bookId),
 			}
 		} else if !reflect.ValueOf(book).IsZero() {
-			var collectWebIds []int
-			err = json.Unmarshal([]byte(book.CollectWebIds), &collectWebIds)
-			if err != nil {
-				return gerror.Cause(err)
-			}
-			if !slices.Contains[[]int, int](collectWebIds, input.CollectWebId) {
-				collectWebIds = append(collectWebIds, input.CollectWebId)
-			}
 			_, err = dao.Book.Ctx(ctx).Where("title = ? and author_id = ?", input.Name, author.Id).Update(do.Book{
-				Description:   input.Description,
-				Cover:         input.Cover,
-				IsFinsh:       time.Now().Sub(input.LastUpdated) > time.Hour*24*30,
-				LastUpdateAt:  gtime.New(input.LastUpdated),
-				CollectWebIds: collectWebIds,
+				Description:  input.Description,
+				Cover:        input.Cover,
+				IsFinish:     time.Now().Sub(input.LastUpdated) > time.Hour*24*30,
+				LastUpdateAt: gtime.New(input.LastUpdated),
 			})
 		}
 		if err != nil {

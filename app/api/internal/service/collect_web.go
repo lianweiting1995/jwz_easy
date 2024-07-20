@@ -18,6 +18,8 @@ type (
 		DetailWithDomain(ctx context.Context, input model.CollectWebDetailInput) (*model.CollectWebDetailOutput, error)
 		DetailWithId(ctx context.Context, input model.CollectWebDetailInput) (*model.CollectWebDetailOutput, error)
 		FirstCache(ctx context.Context, id int, data *entity.CollectWeb) (err error)
+		// GetShowCollectWebIds 获取要展示的站点ID
+		GetShowCollectWebIds(ctx context.Context) ([]uint, error)
 	}
 )
 

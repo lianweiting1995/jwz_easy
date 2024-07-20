@@ -22,6 +22,7 @@ type CollectWeb struct {
 	Scheme      interface{} // 协议
 	Weight      interface{} // 权重
 	MaxNumber   interface{} // 最大的ID数
+	IsShowList  interface{} // 当前的站点数据是否展示在列表里：1=展示,2=不展示
 	CreatedAt   *gtime.Time //
 	UpdatedAt   *gtime.Time //
 	DeletedAt   *gtime.Time //

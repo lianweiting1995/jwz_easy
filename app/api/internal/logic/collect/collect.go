@@ -144,25 +144,19 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 
 	// 获取作者信息
 	var author entity.Author
-	authorRecord, err := dao.Author.Ctx(ctx).Where("name", respBookInfo.BookAuthor).One()
-	if err == nil && !authorRecord.IsEmpty() {
-		err = authorRecord.Struct(&author)
-	}
-	if err != nil {
+	err = dao.Author.Ctx(ctx).Where("name", respBookInfo.BookAuthor).Scan(&author)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return err
 	}
 
 	// 获取书籍信息
 	var book entity.Book
 	if author.Id != 0 {
-		bookRecord, err := dao.Book.Ctx(ctx).
+		err = dao.Book.Ctx(ctx).
 			Where("title", respBookInfo.BookName).
 			Where("author_id", author.Id).
-			One()
-		if err == nil && !bookRecord.IsEmpty() {
-			err = bookRecord.Struct(&book)
-		}
-		if err != nil {
+			Scan(&book)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
 			return err
 		}
 	}
@@ -281,16 +275,15 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 				Title:         respBookInfo.BookName,
 				Description:   respBookInfo.BookIntro,
 				Cover:         ImgPath,
-				IsFinsh:       bookIsFinish,
+				IsFinish:      bookIsFinish,
 				AddAt:         gtime.New(respBookInfo.BookAddTime),
 				LastUpdateAt:  gtime.New(respBookInfo.BookUptime),
-				CollectWebIds: webSourceIds,
 			}).Insert()
 			if err == nil {
 				bookId, err := bookResult.LastInsertId()
 				if err == nil {
 					book.Id = uint(bookId)
-					book.IsFinsh = bookIsFinish
+					book.IsFinish = bookIsFinish
 				}
 			}
 			// 添加分类关联
@@ -304,19 +297,9 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 				return err
 			}
 		} else {
-			var collectWebIds []uint
-			err = json.Unmarshal([]byte(book.CollectWebIds), &collectWebIds)
-			if len(collectWebIds) > 0 {
-				for _, collectWebId := range collectWebIds {
-					if !slices.Contains(webSourceIds, collectWebId) {
-						webSourceIds = append(webSourceIds, collectWebId)
-					}
-				}
-			}
 			_, err = tx.Model("book").Ctx(ctx).Where("id", book.Id).Update(do.Book{
-				IsFinsh:       bookIsFinish,
+				IsFinish:      bookIsFinish,
 				CollectBookId: input.BookSourceId,
-				CollectWebIds: webSourceIds,
 			})
 			if err != nil {
 				return err
@@ -819,7 +802,7 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 
 	if data == nil ||
 		len(data) == 0 ||
-		(book.IsFinsh == book2.FinishLoading && bookSource.LastCollectAt.Sub(gtime.Now()) > time.Hour*24) ||
+		(book.IsFinish == book2.FinishLoading && bookSource.LastCollectAt.Sub(gtime.Now()) > time.Hour*24) ||
 		input.IsForceRefresh {
 		data = nil
 	}

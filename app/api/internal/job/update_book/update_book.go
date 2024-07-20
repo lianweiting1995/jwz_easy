@@ -49,7 +49,7 @@ func (u UpdateBookJob) Handle(ctx context.Context, task *asynq.Task) error {
 	}
 	// 更新书籍数据
 	_, err = dao.Book.Ctx(ctx).Where("id = ?", payload.BookId).Update(do.Book{
-		IsFinsh:          isStop,
+		IsFinish:         isStop,
 		LastBookSourceId: result.SourceId,
 		LastUpdateAt:     gtime.New(result.UpdateAt),
 		Cover:            result.Cover,

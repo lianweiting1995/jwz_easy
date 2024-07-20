@@ -10,9 +10,8 @@ import (
 
 func (c *ControllerV1) NewBookList(ctx context.Context, req *v1.NewBookListReq) (res *v1.NewBookListRes, err error) {
 	result, err := service.Book().List(ctx, model.BookListInput{
-		PageSize: req.PageSize,
-		LastId:   req.LastId,
-		Page:     req.Page,
+		PageSize: req.Limit,
+		AddAt:    req.AddAt,
 		Type:     "new",
 	})
 

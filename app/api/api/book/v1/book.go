@@ -5,32 +5,34 @@ import (
 )
 
 type BookListReq struct {
-	g.Meta     `path:"/book" tags:"Book" method:"get" summary:"get book list"`
-	CategoryId int
-	TagId      int
-	AuthorId   int    `p:"author_id"`
-	Keyword    string `p:"keyword"`
-	FilterType int    `p:"filter_type"` // 检索方式
-	LastId     string `p:"last_id"`
-	PageSize   int    `p:"page_size" v:"required|between:1,20#input limit|overwrite number"`
-	Page       int    `v:"required|min:1#page is empty|invalid page"`
-	Ids        string `p:"ids"`
+	g.Meta       `path:"/book" tags:"Book" method:"get" summary:"get book list"`
+	CategoryId   int
+	TagId        int
+	AuthorId     int    `p:"author_id"`
+	Keyword      string `p:"keyword"`
+	FilterType   int    `p:"filter_type"` // 检索方式
+	Limit        int    `p:"limit" v:"required|between:1,60#input limit|overwrite number"`
+	Ids          string `p:"ids"`
+	LastUpdateAt string `p:"last_update_at"`
+	Id           string `p:"id"`
 }
 
 type BookListRes struct {
 	g.Meta `mime:"application/json"`
 	Items  []BookListDetail `json:"items"`
-	Total  int
+	Total  int              `json:"total"`
 }
 
 type BookListDetail struct {
-	ID     string         `json:"id"`
-	Title  string         `json:"title"`
-	Desc   string         `json:"desc"`
-	Icon   string         `json:"icon"`
-	Author string         `json:"author"`
-	Tags   []BookTag      `json:"tags"`
-	Cates  []BookCategory `json:"cates"`
+	ID           string         `json:"id"`
+	Title        string         `json:"title"`
+	Desc         string         `json:"desc"`
+	Icon         string         `json:"icon"`
+	Author       string         `json:"author"`
+	AddAt        string         `json:"add_at"`
+	LastUpdateAt string         `json:"last_update_at"`
+	Tags         []BookTag      `json:"tags"`
+	Cates        []BookCategory `json:"cates"`
 }
 
 type BookCategory struct {
@@ -77,61 +79,58 @@ type Source struct {
 }
 
 type UpdateBookListReq struct {
-	g.Meta   `path:"/book/update" tags:"Book" method:"get" summary:"get update book list"`
-	LastId   int `p:"last_id" v:"required#input id"`
-	PageSize int `p:"page_size" v:"required|between:1,20#input limit|overwrite number"`
-	Page     int `v:"required|min:1#page is empty|invalid page"`
+	g.Meta       `path:"/book/update" tags:"Book" method:"get" summary:"get update book list"`
+	LastUpdateAt string `p:"last_update_at"`
+	Limit        int    `p:"limit" v:"required|between:1,60#input limit|overwrite number"`
 }
 
 type UpdateBookListRes struct {
 	g.Meta `mime:"application/json"`
 	Items  []BookListDetail `json:"items"`
-	Total  int
+	Total  int              `json:"total"`
 }
 
 type RecommendBookListReq struct {
-	g.Meta   `path:"/book/recommend" tags:"Book" method:"get" summary:"get recommend book list"`
-	LastId   int `p:"last_id"`
-	PageSize int `p:"page_size" v:"required|between:1,20#input limit|overwrite number"`
-	Page     int `v:"required|min:1#page is empty|invalid page"`
+	g.Meta       `path:"/book/recommend" tags:"Book" method:"get" summary:"get recommend book list"`
+	Limit        int    `p:"limit" v:"required|between:1,60#input limit|overwrite number"`
+	LastUpdateAt string `p:"last_update_at"`
 }
 
 type RecommendBookListRes struct {
 	g.Meta `mime:"application/json"`
 	Items  []BookListDetail `json:"items"`
-	Total  int
+	Total  int              `json:"total"`
 }
 
 type NewBookListReq struct {
-	g.Meta   `path:"/book/new" tags:"Book" method:"get" summary:"get new book list"`
-	LastId   int `p:"last_id" v:"required#input id"`
-	PageSize int `p:"page_size" v:"required|between:1,20#input limit|overwrite number"`
-	Page     int `v:"required|min:1#page is empty|invalid page"`
+	g.Meta `path:"/book/new" tags:"Book" method:"get" summary:"get new book list"`
+	LastId string `p:"last_id"`
+	AddAt  string `p:"add_at"`
+	Limit  int    `p:"limit" v:"required|between:1,60#input limit|overwrite number"`
 }
 
 type NewBookListRes struct {
 	g.Meta `mime:"application/json"`
 	Items  []BookListDetail `json:"items"`
-	Total  int
+	Total  int              `json:"total"`
 }
 
 type FinishBookListReq struct {
-	g.Meta   `path:"/book/finish" tags:"Book" method:"get" summary:"get finish book list"`
-	LastId   int `p:"last_id" v:"required#input id"`
-	PageSize int `p:"page_size" v:"required|between:1,20#input limit|overwrite number"`
-	Page     int `v:"required|min:1#page is empty|invalid page"`
+	g.Meta       `path:"/book/finish" tags:"Book" method:"get" summary:"get finish book list"`
+	LastUpdateAt string `p:"last_update_at"`
+	Limit        int    `p:"limit" v:"required|between:1,60#input limit|overwrite number"`
 }
 
 type FinishBookListRes struct {
 	g.Meta `mime:"application/json"`
 	Items  []BookListDetail `json:"items"`
-	Total  int
+	Total  int              `json:"total"`
 }
 
 type RankListReq struct {
 	g.Meta   `path:"/rank/:type" tags:"rank" method:"get" summary:"get book rank list"`
 	Type     string `v:"required"`
-	PageSize int    `p:"page_size" v:"required|between:1,20#input limit|overwrite number"`
+	PageSize int    `p:"page_size" v:"required|between:1,60#input limit|overwrite number"`
 	Page     int    `v:"required|min:1#page is empty|invalid page"`
 }
 

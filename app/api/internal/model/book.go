@@ -16,16 +16,17 @@ type BookInput struct {
 }
 
 type BookListInput struct {
-	CategoryId int
-	Keyword    string
-	FilterType int // 检索方式：0=gofund的检索;1=数据库like检索
-	TagId      int
-	PageSize   int
-	LastId     int
-	Page       int
-	Type       string
-	AuthorId   int
-	Ids        []int
+	CategoryId   int
+	Keyword      string
+	FilterType   int // 检索方式：0=gofund的检索;1=数据库like检索
+	TagId        int
+	PageSize     int
+	Page         int
+	Type         string
+	AuthorId     int
+	Ids          []int
+	LastUpdateAt string
+	AddAt        string
 }
 
 type BookListOutput struct {
@@ -46,6 +47,7 @@ type Book struct {
 	IsFinish         bool
 	Status           int
 	LastBookSourceId uint64
+	AddAt            *gtime.Time
 }
 
 type BookCate struct {

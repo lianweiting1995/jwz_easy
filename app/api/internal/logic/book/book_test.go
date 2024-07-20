@@ -2,6 +2,7 @@ package book_test
 
 import (
 	"fmt"
+	"github.com/gogf/gf/v2/os/gcache"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/logic/collect"
 	"jwz_easy/app/api/internal/model/entity"
@@ -57,15 +58,22 @@ func initGoFund() {
 }
 
 func TestSBook_List(t *testing.T) {
-	initGoFund()
+	//initGoFund()
+	// 设置缓存
+	redisCache := gcache.NewAdapterRedis(g.Redis())
+	g.DB().GetCache().SetAdapter(redisCache)
 	lb := book.New()
 	ctx := context.TODO()
 	result, err := lb.List(ctx, model.BookListInput{
-		PageSize:   3,
-		Page:       1,
-		CategoryId: 37,
-		TagId:      30,
-		Keyword:    "",
+		PageSize:     3,
+		Page:         1,
+		CategoryId:   0,
+		TagId:        0,
+		FilterType:   1,
+		Keyword:      "",
+		Type:         "update",
+		AddAt:        "2024-07-10 12:00:11",
+		LastUpdateAt: "2022-10-25 22:47:19",
 	})
 	if err != nil {
 		panic(err)

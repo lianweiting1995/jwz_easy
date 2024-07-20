@@ -43,13 +43,15 @@ func modelBookListCover(ctx context.Context, books []model.Book) ([]v1.BookListD
 			return nil, gerror.Cause(err)
 		}
 		items = append(items, v1.BookListDetail{
-			ID:     id,
-			Title:  val.Title,
-			Desc:   val.Description,
-			Icon:   val.Cover,
-			Author: val.Author,
-			Tags:   tags,
-			Cates:  categories,
+			ID:           id,
+			Title:        val.Title,
+			Desc:         val.Description,
+			Icon:         val.Cover,
+			Author:       val.Author,
+			Tags:         tags,
+			Cates:        categories,
+			LastUpdateAt: val.LastUpdate.String(),
+			AddAt:        val.AddAt.String(),
 		})
 	}
 

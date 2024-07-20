@@ -16,13 +16,12 @@ type Book struct {
 	AuthorId          interface{} // author.id
 	CollectBookId     interface{} // 采集目标在源站ID
 	LastBookSourceId  interface{} // 最后使用的资源id:book_source.id
-	CollectWebIds     interface{} // 当前可以进行采集站点ID
 	Title             interface{} // 标题
 	UserCollectNumber interface{} // 收藏数
 	Description       interface{} // 简介
 	Cover             interface{} // 封面
 	CoverPath         interface{} // 下载的封面路径
-	IsFinsh           interface{} // 是否完结：1=完结,2=连载中,3=已断更
+	IsFinish          interface{} // 是否完结：1=完结,2=连载中,3=已断更
 	AddAt             *gtime.Time // 加入时间
 	LastUpdateAt      *gtime.Time // 书籍的最近更新时间
 	CreatedAt         *gtime.Time //

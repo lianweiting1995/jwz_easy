@@ -9,3 +9,8 @@ const (
 	StatusTrue = iota + 1
 	StatusFalse
 )
+
+const (
+	IsShowListTrue = iota + 1
+	IsShowListFalse
+)

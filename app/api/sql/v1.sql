@@ -107,7 +107,7 @@ CREATE TABLE `book`
     `title`           varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '标题',
     `description`     text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci COMMENT '简介',
     `cover`           varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '封面',
-    `is_finsh`        tinyint(1) NOT NULL DEFAULT '2' COMMENT '是否完结：1=完结,2=连载中,3=已断更',
+    `is_finish`        tinyint(1) NOT NULL DEFAULT '2' COMMENT '是否完结：1=完结,2=连载中,3=已断更',
     `add_at`          timestamp NULL DEFAULT NULL COMMENT '加入时间',
     `last_update_at`  timestamp NULL DEFAULT NULL COMMENT '书籍的最近更新时间',
     `created_at`      timestamp NULL DEFAULT CURRENT_TIMESTAMP,

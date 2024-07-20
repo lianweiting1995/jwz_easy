@@ -38,7 +38,7 @@ func (u *updateBookCron) Exec(ctx context.Context) (err error) {
 	// 检索是否完结
 	var books []entity.Book
 	err = dao.Book.Ctx(ctx).
-		Where("is_finsh <> ?", book.FinishEnd).
+		Where("is_finish <> ?", book.FinishEnd).
 		WhereBetween("id", data.StartId, data.EndId).
 		Fields("id").
 		Scan(&books)

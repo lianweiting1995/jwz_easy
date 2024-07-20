@@ -10,10 +10,9 @@ import (
 
 func (c *ControllerV1) RecommendBookList(ctx context.Context, req *v1.RecommendBookListReq) (res *v1.RecommendBookListRes, err error) {
 	result, err := service.Book().List(ctx, model.BookListInput{
-		PageSize: req.PageSize,
-		LastId:   req.LastId,
-		Page:     req.Page,
-		Type:     "recommend",
+		PageSize:     req.Limit,
+		LastUpdateAt: req.LastUpdateAt,
+		Type:         "recommend",
 	})
 
 	var list []v1.BookListDetail
