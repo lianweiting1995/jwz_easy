@@ -14,7 +14,6 @@ type BookListReq struct {
 	Limit        int    `p:"limit" v:"required|between:1,60#input limit|overwrite number"`
 	Ids          string `p:"ids"`
 	LastUpdateAt string `p:"last_update_at"`
-	Id           string `p:"id"`
 }
 
 type BookListRes struct {
@@ -75,7 +74,7 @@ type Chapter struct {
 
 type Source struct {
 	Id string `json:"id"`
-	//WebName string `json:"web_name"`
+	// WebName string `json:"web_name"`
 }
 
 type UpdateBookListReq struct {
