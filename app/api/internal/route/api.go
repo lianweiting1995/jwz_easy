@@ -2,6 +2,7 @@ package route
 
 import (
 	"github.com/gogf/gf/v2/net/ghttp"
+	"jwz_easy/app/api/internal/controller/demo"
 	"jwz_easy/app/api/internal/controller/login"
 
 	"jwz_easy/app/api/internal/controller/system"
@@ -28,5 +29,9 @@ func ApiGroup(s *ghttp.Server) {
 			middleware.MiddlewareIdentity,
 			middleware.MiddlewareAuth,
 			middleware.MiddlewareHandlerResponse).Bind(user.NewV1())
+	})
+
+	s.Group("/test", func(group *ghttp.RouterGroup) {
+		group.Middleware(middleware.MiddlewareIdentity).Bind(demo.NewV1())
 	})
 }

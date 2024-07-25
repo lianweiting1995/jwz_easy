@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"context"
+	"jwz_easy/app/api/internal/register"
 	"net/http"
 	"net/url"
 	"os"
@@ -18,10 +19,7 @@ import (
 	"github.com/gogf/gf/v2/net/ghttp"
 	"github.com/gogf/gf/v2/os/gcmd"
 	"github.com/gogf/gf/v2/os/gproc"
-	"github.com/sea-team/gofound/global"
-
 	"jwz_easy/app/api/internal/composer/event"
-	"jwz_easy/app/api/internal/composer/gofund"
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/conf"
 	global2 "jwz_easy/app/api/internal/global"
@@ -60,20 +58,7 @@ var (
 			// 初始化ID混淆器
 			initIdConfuse(ctx)
 
-			// 初始化检索
-			cfg, err := g.Cfg().Get(ctx, "gofund")
-
-			var goFundCfg global.Config
-			if err == nil {
-				err = cfg.Scan(&goFundCfg)
-			}
-			if err != nil {
-				panic(err)
-			}
-			err = initGoFund(ctx, goFundCfg)
-			if err != nil {
-				panic(err)
-			}
+			register.GofundInit(ctx)
 
 			// 注册事件
 			registerListener()
@@ -156,32 +141,6 @@ func initCronRun(ctx context.Context) {
 
 	// Block listening the shutdown signal.
 	g.Listen()
-}
-
-// 初始化GoFund
-func initGoFund(ctx context.Context, goFundCfg global.Config) error {
-	g.Log().Info(ctx, "init go fund composer")
-
-	goFund := gofund.NewGoFund()
-	goFund.Init(ctx, goFundCfg)
-
-	var dbs []string
-	cfg2, err := g.Cfg().Get(ctx, "gofund.db")
-	if err == nil {
-		err = cfg2.Scan(&dbs)
-	}
-	if err != nil {
-		panic(err)
-	}
-	for _, dbVal := range dbs {
-		if result := goFund.DBHas(ctx, dbVal); !result {
-			goFund.DBCreate(ctx, dbVal)
-		}
-	}
-
-	global2.ComposerGoFund = goFund
-
-	return nil
 }
 
 // 监听器注册

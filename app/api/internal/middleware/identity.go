@@ -1,10 +1,13 @@
 package middleware
 
 import (
+	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/net/ghttp"
-	"jwz_easy/app/api/internal/const/ctx"
-
+	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/composer/jwt"
+	"jwz_easy/app/api/internal/const/ctx"
+	"jwz_easy/app/api/internal/model"
+	"jwz_easy/app/api/internal/service"
 )
 
 func MiddlewareIdentity(r *ghttp.Request) {
@@ -29,6 +32,17 @@ func MiddlewareIdentity(r *ghttp.Request) {
 		clientIp = r.GetHeader("X-Forwarded-For")
 	}
 	r.SetCtxVar(ctx.ClientIp, clientIp)
+
+	// 插入访问IP
+	go func() {
+		_, err := service.RequestLog().RequestLogSave(context.Background(), model.RequestLogSaveInput{
+			IP:   clientIp,
+			Host: r.GetHeader("X-Original-Host"),
+		})
+		if err != nil {
+			g.Log().Errorf(context.Background(), "save request log failed !! +%v", err)
+		}
+	}()
 
 	r.Middleware.Next()
 }

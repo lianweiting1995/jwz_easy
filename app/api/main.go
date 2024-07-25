@@ -6,7 +6,6 @@ import (
 	_ "jwz_easy/app/api/internal/logic"
 
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
-	_ "jwz_easy/app/api/internal/packed"
 
 	_ "github.com/gogf/gf/contrib/nosql/redis/v2"
 )

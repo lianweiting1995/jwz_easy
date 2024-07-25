@@ -8,6 +8,7 @@ import (
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/model"
+	"jwz_easy/app/api/internal/register"
 	"jwz_easy/app/api/internal/service"
 	"sync"
 	"time"
@@ -24,16 +25,15 @@ var (
 			if err != nil {
 				return
 			}
+
 			var goFundCfg global2.Config
 			if err == nil {
 				err = cfg.Scan(&goFundCfg)
 			}
 			// 关闭后台
 			goFundCfg.EnableAdmin = false
-			err = initGoFund(ctx, goFundCfg)
-			if err != nil {
-				return
-			}
+			register.GofundInit(ctx, goFundCfg)
+
 			switch con {
 			case "clean":
 				fmt.Println("start clean goFund……")

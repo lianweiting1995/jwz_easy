@@ -435,18 +435,6 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 		return err
 	})
 
-	//// 投递书籍封面采集
-	//if saveCover != "" && err == nil {
-	//	q := queue.NewQueue()
-	//	err = q.SendJob(ctx, download_pic.DownloadPicJobName, download_pic.DownloadPicPayload{
-	//		SourcePic: respBookInfo.BookPic,
-	//		SavePic:   saveCover,
-	//	})
-	//	if err != nil {
-	//		return err
-	//	}
-	//}
-
 	err = global.Event.Process(context.TODO(), event.BookSaveEvent, event.BookSavePayload{
 		BookId: int(book.Id),
 	}, false)
