@@ -6,9 +6,13 @@ DOCKER_NAME = "api-template"
 include ../../hack/hack.mk
 
 # 建立路由
-.PHONY: ctrl
-ctrl:
-	@gf gen ctrl && gf gen ctrl -s admin -d internal/controller/admin
+.PHONY: ctrl-admin
+ctrl-admin:
+	@gf gen ctrl -s admin -d internal/controller/admin
+
+.PHONY: ctrl-page
+ctrl-page:
+	@gf gen ctrl -s page -d internal/controller/page
 
 # 建立一个绕过5秒盾Cloudflare和DDoS-GUARD的容器
 .PHONY: flar

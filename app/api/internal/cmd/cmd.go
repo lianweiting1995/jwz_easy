@@ -2,21 +2,16 @@ package cmd
 
 import (
 	"context"
-	"jwz_easy/app/api/internal/register"
-	"net/http"
-	"net/url"
-	"os"
-	"strings"
-
 	"github.com/gogf/gf/v2/os/gcache"
 	"github.com/gogf/gf/v2/os/gcron"
+	"jwz_easy/app/api/internal/register"
+	"os"
 
 	"jwz_easy/app/api/internal/composer/asynq"
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/service"
 
 	"github.com/gogf/gf/v2/frame/g"
-	"github.com/gogf/gf/v2/net/ghttp"
 	"github.com/gogf/gf/v2/os/gcmd"
 	"github.com/gogf/gf/v2/os/gproc"
 	"jwz_easy/app/api/internal/composer/event"
@@ -24,7 +19,6 @@ import (
 	"jwz_easy/app/api/internal/conf"
 	global2 "jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/route"
-	"jwz_easy/app/api/resource"
 )
 
 var (
@@ -43,17 +37,6 @@ var (
 			route.ApiGroup(s)
 			// 后台路由
 			route.AdminGroup(s)
-
-			// 添加静态文件访问
-			staticFn := func(r *ghttp.Request) {
-				staticServer := http.FileServer(http.FS(resource.Front))
-				path := "front/build/" + strings.TrimLeft(r.Request.RequestURI, "/front")
-				r.Request.URL = &url.URL{
-					Path: path,
-				}
-				staticServer.ServeHTTP(r.Response.Writer, r.Request)
-			}
-			s.BindHandler("GET:/*", staticFn)
 
 			// 初始化ID混淆器
 			initIdConfuse(ctx)

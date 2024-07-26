@@ -11,5 +11,9 @@ import (
 var Front embed.FS
 
 // IP查询数据库
-// go::embed GeoLite2-City.mmdb
-var geoLite embed.FS
+
+//go:embed GeoLite2-City.mmdb
+var GeoLite embed.FS
+
+//go:embed template
+var Templates embed.FS

@@ -2,8 +2,14 @@ package route
 
 import (
 	"github.com/gogf/gf/v2/net/ghttp"
+	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/controller/demo"
 	"jwz_easy/app/api/internal/controller/login"
+	"jwz_easy/app/api/internal/controller/template"
+	"jwz_easy/app/api/resource"
+	"net/http"
+	"net/url"
+	"strings"
 
 	"jwz_easy/app/api/internal/controller/system"
 
@@ -24,6 +30,7 @@ func ApiGroup(s *ghttp.Server) {
 		).Bind(book.NewV1(), ad.NewV1(), category.NewV1(), verify.NewV1(), system.NewV1(), login.NewV1())
 	})
 
+	// 接口
 	s.Group("/api/v1", func(group *ghttp.RouterGroup) {
 		group.Middleware(middleware.MiddlewareCors,
 			middleware.MiddlewareIdentity,
@@ -31,7 +38,36 @@ func ApiGroup(s *ghttp.Server) {
 			middleware.MiddlewareHandlerResponse).Bind(user.NewV1())
 	})
 
+	// 添加测试文件
 	s.Group("/test", func(group *ghttp.RouterGroup) {
 		group.Middleware(middleware.MiddlewareIdentity).Bind(demo.NewV1())
 	})
+
+	// 绑定模板文件
+	s.Group("", func(group *ghttp.RouterGroup) {
+		group.Middleware(middleware.MiddlewareIdentity).
+			GET("/book/detail/:id", templateHandle(template.NewTBook().BookDetail))
+	})
+
+	// 添加静态文件访问
+	staticFn := func(r *ghttp.Request) {
+		staticServer := http.FileServer(http.FS(resource.Front))
+		path := "front/build/" + strings.TrimLeft(r.Request.RequestURI, "/front")
+		r.Request.URL = &url.URL{
+			Path: path,
+		}
+		staticServer.ServeHTTP(r.Response.Writer, r.Request)
+	}
+	s.BindHandler("GET:/*", staticFn)
+}
+
+func templateHandle(fn func(ctx context.Context, req *ghttp.Request) error) func(req *ghttp.Request) {
+	return func(req *ghttp.Request) {
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		err := fn(ctx, req)
+		if err != nil {
+			req.Response.Write(err)
+		}
+	}
 }
