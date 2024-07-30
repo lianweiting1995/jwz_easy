@@ -1,4 +1,6 @@
 server:
+  name: "" # 当前站点名称
+  domain: "" # 当前站点域名
   address: ":8010"
   serverRoot: "/path/jwz_easy/app/api"
   openapiPath: "/api.json"

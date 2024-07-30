@@ -9,7 +9,7 @@ import (
 )
 
 func TestIDConfuse_Encode(t *testing.T) {
-	var id int64 = 126056
+	var id int64 = 118
 	obj := helper.NewIDConfuse([]byte("*A#@"))
 	result, err := obj.Encode(id)
 	if err != nil {
