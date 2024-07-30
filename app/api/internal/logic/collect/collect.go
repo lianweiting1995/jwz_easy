@@ -674,12 +674,47 @@ func (s *sCollect) Content(ctx context.Context, input model.CollectContentInput)
 		}, nil
 	}
 
+	result, err := s.GetContent(ctx, input)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	// 异步保存章节数据
+	go func() {
+		var err error
+		defer func() {
+			if err != nil {
+				g.Log("collect_detail").Errorf(context.TODO(), "collect book detail failed!! 【%+v】", err)
+			}
+		}()
+
+		mutex := sync.Mutex{}
+		mutex.Lock()
+		defer mutex.Unlock()
+
+		_, err = os.Stat(chapterDir)
+		if os.IsNotExist(err) {
+			err = os.MkdirAll(chapterDir, 0750)
+			if err != nil {
+				return
+			}
+		}
+
+		err = os.WriteFile(chapterFile, result, 0644)
+	}()
+
+	return &model.CollectContentOutput{
+		Content: result,
+	}, nil
+}
+
+func (s *sCollect) GetContent(ctx context.Context, input model.CollectContentInput) ([]byte, error) {
 	// 提取自定义规则
 	if input.CustomRules == "" {
 		return nil, gerror.Cause(errors.New("custom rule is not exists"))
 	}
 	var customRule model.CollectWebCustomRule
-	err = json.Unmarshal([]byte(input.CustomRules), &customRule)
+	err := json.Unmarshal([]byte(input.CustomRules), &customRule)
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
@@ -736,33 +771,7 @@ func (s *sCollect) Content(ctx context.Context, input model.CollectContentInput)
 	}
 	result = docResult.Text()
 
-	// 异步保存章节数据
-	go func() {
-		var err error
-		defer func() {
-			if err != nil {
-				g.Log("collect_detail").Errorf(context.TODO(), "collect book detail failed!! 【%+v】", err)
-			}
-		}()
-
-		mutex := sync.Mutex{}
-		mutex.Lock()
-		defer mutex.Unlock()
-
-		_, err = os.Stat(chapterDir)
-		if os.IsNotExist(err) {
-			err = os.MkdirAll(chapterDir, 0750)
-			if err != nil {
-				return
-			}
-		}
-
-		err = os.WriteFile(chapterFile, []byte(result), 0644)
-	}()
-
-	return &model.CollectContentOutput{
-		Content: []byte(result),
-	}, nil
+	return []byte(result), nil
 }
 
 // ContentWithSourceId 根据资源ID获取章节信息
@@ -774,7 +783,12 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 	}
 
 	var book entity.Book
-	err = dao.Book.Ctx(ctx).Where("id = ?", bookSource.BookId).Scan(&book)
+	err = dao.Book.Ctx(ctx).Cache(gdb.CacheOption{
+		Name:     fmt.Sprintf("table:book:%d", bookSource.BookId),
+		Duration: 10 * time.Minute,
+	}).
+		Where("id = ?", bookSource.BookId).
+		Scan(&book)
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}

@@ -18,10 +18,11 @@ type (
 		SaveBookSource(ctx context.Context, input model.SaveBookSourceInput) error
 		// PushGoFund 将数据填充到GoFund
 		PushGoFund(ctx context.Context, input model.PushGofundInput) error
-		// Chapters 获取章节列表
+		// AnalysisBookData 解析网站信息
 		AnalysisBookData(ctx context.Context, input model.AnalysisBookInput) (*model.AnalysisBookOutput, error)
 		// Content 获取章节内容
 		Content(ctx context.Context, input model.CollectContentInput) (*model.CollectContentOutput, error)
+		GetContent(ctx context.Context, input model.CollectContentInput) ([]byte, error)
 		// ContentWithSourceId 根据资源ID获取章节信息
 		ContentWithSourceId(ctx context.Context, input model.CollectContentWithSourceInput) (*model.CollectContentWithSourceOutput, error)
 		ClientRequest(ctx context.Context, uri string, method string) ([]byte, int, error)

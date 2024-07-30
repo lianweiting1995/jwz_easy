@@ -62,6 +62,9 @@ func (s *sBook) List(ctx context.Context, input model.BookListInput) (*model.Boo
 		case "new": // 新书
 			return s.listWithNew(ctx, input)
 		case "finish": // 完结
+			if input.LastUpdateAt == "" {
+				input.LastUpdateAt = time.Now().Format(time.DateTime)
+			}
 			return s.listWithFinish(ctx, input)
 		case "update":
 			if input.LastUpdateAt == "" {

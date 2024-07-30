@@ -24,7 +24,7 @@ func TestUpdateBookJob_Batch_Handle(t *testing.T) {
 	register.GofundInit(ctx)
 	time.Sleep(1 * time.Second)
 
-	for i := 316300; i < 316350; i++ {
+	for i := 316350; i < 1000000; i++ {
 		payload := update_book.UpdateBookPayload{
 			BookId: uint(i),
 		}
