@@ -1,13 +1,26 @@
 <!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>detail</title>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<title>小说{{.book_title}}免费阅读,{{.book_title}}最新章节 - {{.web_name}}</title>
+<meta name="keywords" content="{{.book_title}},{{.book_title}}小说,{{.book_title}}免费阅读,{{book_title}}最新章节" />
+<meta name="description" content="{{.web_name}}提供小说{{.book_title}}免费阅读，{{.book_title}}全文在线阅读，小说{{.book_title}}最新章节整理发布。" />
+<meta http-equiv="Cache-Control" content="no-transform" />
+<meta http-equiv="Cache-Control" content="no-siteapp" />
+<meta property="og:type" content="novel" />
+<meta property="og:title" content="{{.book_title}}" />
+<meta property="og:description"
+      content="{{.book_desc}}" />
+<meta property="og:image"
+      content="{{.book_img}}" />
+<meta property="og:novel:category" content="{{.book_category}}" />
+<meta property="og:novel:author" content="{{.author}}" />
+<meta property="og:novel:book_name" content="{{.book_title}}" />
+<meta property="og:novel:read_url" content="{{.url}}" />
+<meta property="og:novel:status" content="{{.book_status}}" />
+<meta property="og:novel:update_time" content="{{.book_update_time}}" />
+<meta property="og:novel:latest_chapter_name" content="{{.book_last_chapter}}" />
+<meta property="og:novel:latest_chapter_url" content="{{.book_last_chapter_url}}" />
 </head>
 <body>
-    {{.detail}}
 </body>
 </html>
