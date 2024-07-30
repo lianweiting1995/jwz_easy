@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"fmt"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/net/ghttp"
 	"golang.org/x/net/context"
@@ -20,7 +21,7 @@ func MiddlewareIdentity(r *ghttp.Request) {
 	if service.BlackIp().CheckBlackList(r.GetCtx(), model.CheckBlackListInput{
 		IP: clientIp,
 	}) {
-		r.Response.WriteJson(`{"code": -1, "msg": "current ip disable visit"}`)
+		r.Response.WriteJson(fmt.Sprintf(`{"code": -1, "msg": "current ip [%s] disable visit"}`, clientIp))
 		return
 	}
 

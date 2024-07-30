@@ -30,7 +30,7 @@ func (s *sBlackIp) CheckBlackList(ctx context.Context, input model.CheckBlackLis
 		Duration: 10 * time.Minute,
 		Name:     fmt.Sprintf("black_ip:%s", input.IP),
 		Force:    true,
-	}).Scan(&blackIp)
+	}).Where("value = ?", input.IP).Scan(&blackIp)
 
 	if blackIp.Value != "" {
 		return true
