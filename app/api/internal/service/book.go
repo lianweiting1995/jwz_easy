@@ -17,6 +17,8 @@ type (
 		List(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error)
 		FormatBooks(ctx context.Context, eBooks []entity.Book) ([]model.Book, error)
 		Detail(ctx context.Context, input model.BookDetailInput) (*model.Book, error)
+		// DetailWithCache 从缓存中获取详情
+		DetailWithCache(ctx context.Context, input model.BookDetailInput, refresh bool) (*model.Book, error)
 		// ChaptersSource 获取章节目录
 		ChaptersSource(ctx context.Context, input model.BookChapterSourceIntput) (*model.BookChapterSourceOutput, error)
 		// CacheRankWithNew 缓存新书排行榜

@@ -23,5 +23,6 @@ type IBookV1 interface {
 	Content(ctx context.Context, req *v1.ContentReq) (res *v1.ContentRes, err error)
 	ContentSave(ctx context.Context, req *v1.ContentSaveReq) (res *v1.ContentSaveRes, err error)
 	Directory(ctx context.Context, req *v1.DirectoryReq) (res *v1.DirectoryRes, err error)
+	BookFeedback(ctx context.Context, req *v1.BookFeedbackReq) (res *v1.BookFeedbackRes, err error)
 	SearchRecommend(ctx context.Context, req *v1.SearchRecommendReq) (res *v1.SearchRecommendRes, err error)
 }

@@ -65,15 +65,15 @@ func TestSBook_List(t *testing.T) {
 	lb := book.New()
 	ctx := context.TODO()
 	result, err := lb.List(ctx, model.BookListInput{
-		PageSize:     3,
+		PageSize:     13,
 		Page:         1,
 		CategoryId:   0,
 		TagId:        0,
 		FilterType:   1,
 		Keyword:      "",
-		Type:         "update",
-		AddAt:        "2024-07-10 12:00:11",
-		LastUpdateAt: "2022-10-25 22:47:19",
+		Type:         "finish",
+		AddAt:        "",
+		LastUpdateAt: "",
 	})
 	if err != nil {
 		panic(err)

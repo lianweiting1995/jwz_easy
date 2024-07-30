@@ -115,10 +115,11 @@ type BookDataInput struct {
 }
 
 type BookDataOutput struct {
-	Cover       string
-	UpdateAt    time.Time
-	SourceId    int
-	Body        []byte
-	LastChapter string
-	Status      int
+	Cover         string
+	UpdateAt      time.Time
+	SourceId      int
+	Body          []byte
+	LastChapter   string
+	Status        int
+	ChapterNumber int // 章节数
 }

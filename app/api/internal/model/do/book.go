@@ -24,6 +24,8 @@ type Book struct {
 	IsFinish          interface{} // 是否完结：1=完结,2=连载中,3=已断更
 	AddAt             *gtime.Time // 加入时间
 	LastUpdateAt      *gtime.Time // 书籍的最近更新时间
+	ChapterNumber     interface{} // 章节数
+	LastChapterName   interface{} // 最后章节
 	CreatedAt         *gtime.Time //
 	UpdatedAt         *gtime.Time //
 	DeletedAt         *gtime.Time //

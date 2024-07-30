@@ -26,7 +26,8 @@ func (e *Event) Init(listeners []listener.IListener) {
 // Process 异步调用执行
 //
 // asynq 是否同步执行
-func (e *Event) Process(ctx context.Context, event e1.EventType, payload any, asynq bool) error {
+func (e *Event) Process(event e1.EventType, payload any, asynq bool) error {
+	ctx := context.Background()
 	if _, ok := listenerMap[event]; !ok {
 		return err.EventNotFoundErr
 	}

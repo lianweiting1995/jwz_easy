@@ -156,5 +156,6 @@ type AlterSourceReq struct {
 }
 
 type AlterSourceRes struct {
+	g.Meta   `mime:"application/json"`
 	SourceId string `json:"source_id"`
 }

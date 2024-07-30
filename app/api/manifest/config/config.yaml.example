@@ -30,6 +30,11 @@ redis:
     db: 1
     pass:
     idleTimeout: 600
+  book_cache:
+    address: 127.0.0.1:6378
+    db: 3
+    pass:
+    idleTimeout: 600
 asynq:
   switch: true
   address: 127.0.0.1:6378
@@ -75,6 +80,10 @@ logger:
     level: "all"
     stdout: true
   job:
+    path: "/path"
+    level: "all"
+    stdout: true
+  analysis_book:
     path: "/path"
     level: "all"
     stdout: true

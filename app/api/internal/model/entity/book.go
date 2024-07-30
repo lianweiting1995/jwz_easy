@@ -22,6 +22,8 @@ type Book struct {
 	IsFinish          int         `json:"is_finish"           ` // 是否完结：1=完结,2=连载中,3=已断更
 	AddAt             *gtime.Time `json:"add_at"              ` // 加入时间
 	LastUpdateAt      *gtime.Time `json:"last_update_at"      ` // 书籍的最近更新时间
+	ChapterNumber     int         `json:"chapter_number"      ` // 章节数
+	LastChapterName   string      `json:"last_chapter_name"   ` // 最后章节
 	CreatedAt         *gtime.Time `json:"created_at"          ` //
 	UpdatedAt         *gtime.Time `json:"updated_at"          ` //
 	DeletedAt         *gtime.Time `json:"deleted_at"          ` //

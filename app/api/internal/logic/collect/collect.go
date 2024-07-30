@@ -435,7 +435,7 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 		return err
 	})
 
-	err = global.Event.Process(context.TODO(), event.BookSaveEvent, event.BookSavePayload{
+	err = global.Event.Process(event.BookSaveEvent, event.BookSavePayload{
 		BookId: int(book.Id),
 	}, false)
 
@@ -809,10 +809,12 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 
 	// 插入采集的数据
 	if data == nil && chaptersOutput.Content != nil {
-		_ = global.Event.Process(context.TODO(), event.BookSourceEvent, event.BookSourcePayload{
-			SourceId: input.SourceId,
-			Content:  chaptersOutput.Content,
-			Date:     time.Now(),
+		_ = global.Event.Process(event.BookSourceEvent, event.BookSourcePayload{
+			SourceId:    input.SourceId,
+			Content:     chaptersOutput.Content,
+			Date:        time.Now(),
+			BookId:      book.Id,
+			LastChapter: chaptersOutput.Chapters[len(chaptersOutput.Chapters)-1].Name,
 		}, false)
 	}
 
@@ -929,7 +931,7 @@ func (s *sCollect) BookInfoWithId(ctx context.Context, input model.BookDataInput
 			if errors.Is(err, sql.ErrNoRows) {
 				continue
 			}
-			g.Log().Errorf(ctx, "Analysis book data failed !! book id is 【%d】, source url is 【%s】, exception info =>  \n %+v", input.BookId, sources[i].Url, err)
+			g.Log("analysis_book").Errorf(ctx, "Analysis book data failed !! book id is 【%d】, source url is 【%s】, exception info =>  \n %+v", input.BookId, sources[i].Url, err)
 			continue
 		}
 		return result, nil
@@ -950,7 +952,7 @@ func handle(ctx context.Context, source entity.BookSource) (output *model.BookDa
 	sourceId := source.Id
 
 	var cw entity.CollectWeb
-	err = collect_web2.New().FirstCache(ctx, int(sourceId), &cw)
+	err = collect_web2.New().FirstCache(ctx, int(source.CollectWebId), &cw)
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
@@ -972,7 +974,7 @@ func handle(ctx context.Context, source entity.BookSource) (output *model.BookDa
 	}
 
 	// 距离上次更新小于一天，不用更新处理
-	if source.Content != nil && gtime.Now().Sub(source.UpdatedAt) < 24*time.Hour {
+	if (source.Content != nil || len(source.Content) != 0) && gtime.Now().Sub(source.UpdatedAt) < 24*time.Hour {
 		data = string(source.Content)
 	} else {
 		isUpdate = true

@@ -64,6 +64,9 @@ func (s *sBook) List(ctx context.Context, input model.BookListInput) (*model.Boo
 		case "finish": // 完结
 			return s.listWithFinish(ctx, input)
 		case "update":
+			if input.LastUpdateAt == "" {
+				input.LastUpdateAt = time.Now().Format(time.DateTime)
+			}
 			return s.listWithUpdate(ctx, input)
 		}
 	}
@@ -502,7 +505,38 @@ func (s *sBook) Detail(ctx context.Context, input model.BookDetailInput) (*model
 		LastBookSourceId: book.LastBookSourceId,
 		LastUpdate:       book.LastUpdateAt,
 		AddAt:            book.AddAt,
+		LastChapter:      book.LastChapterName,
 	}, nil
+}
+
+// DetailWithCache 从缓存中获取详情
+func (s *sBook) DetailWithCache(ctx context.Context, input model.BookDetailInput, refresh bool) (*model.Book, error) {
+	var (
+		bookOutput *model.Book
+		err        error
+	)
+	key := fmt.Sprintf("book_detail:%d", input.ID)
+	rCache := g.Redis("book_cache")
+	if refresh {
+		bookOutput, err = s.Detail(ctx, input)
+		_, err = rCache.Set(ctx, key, bookOutput)
+	} else {
+		result, err := rCache.Get(ctx, key)
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
+		if result.IsEmpty() {
+			bookOutput, err = s.Detail(ctx, input)
+			if err == nil {
+				_, err = rCache.Set(ctx, key, bookOutput)
+			}
+		} else {
+			bookStr := result.String()
+			err = json.Unmarshal([]byte(bookStr), &bookOutput)
+		}
+	}
+
+	return bookOutput, gerror.Cause(err)
 }
 
 // ChaptersSource 获取章节目录
@@ -914,7 +948,7 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 	})
 
 	if err == nil {
-		err = global.Event.Process(context.TODO(), event.BookSaveEvent, event.BookSavePayload{
+		err = global.Event.Process(event.BookSaveEvent, event.BookSavePayload{
 			BookId: saveBookId,
 		}, false)
 	}

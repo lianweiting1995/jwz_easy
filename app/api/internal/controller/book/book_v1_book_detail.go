@@ -102,7 +102,7 @@ func (c *ControllerV1) BookDetail(ctx context.Context, req *v1.BookDetailReq) (r
 	// 添加监听事件
 	t := time.Now().Format(time.TimeOnly)
 	tArr := strings.Split(t, ":")
-	_ = global.Event.Process(context.Background(), event.BookLogEvent, event.BookLogPayload{
+	_ = global.Event.Process(event.BookLogEvent, event.BookLogPayload{
 		BookId:       uint(bookId),
 		FromAnalysis: book_log.SourceLocal,
 		Date:         time.Now().Format(time.DateOnly),

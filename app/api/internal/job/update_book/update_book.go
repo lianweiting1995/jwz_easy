@@ -32,7 +32,7 @@ func (u UpdateBookJob) Handle(ctx context.Context, task *asynq.Task) error {
 		return gerror.Cause(err)
 	}
 
-	g.Log("cron").Infof(ctx, "start [update book] id is  [%d]", payload.BookId)
+	g.Log("job").Infof(ctx, "start [update book] id is  [%d]", payload.BookId)
 	result, err := service.Collect().BookInfoWithId(ctx, model.BookDataInput{
 		BookId: uint32(payload.BookId),
 	})
@@ -53,14 +53,7 @@ func (u UpdateBookJob) Handle(ctx context.Context, task *asynq.Task) error {
 		LastBookSourceId: result.SourceId,
 		LastUpdateAt:     gtime.New(result.UpdateAt),
 		Cover:            result.Cover,
-	})
-	if err != nil {
-		return gerror.Cause(err)
-	}
-	_, err = dao.BookSource.Ctx(ctx).Where("id = ?", result.SourceId).Update(do.BookSource{
-		Content:       result.Body,
-		LastCollectAt: gtime.Now(),
-		LastUpdateAt:  gtime.New(result.UpdateAt),
+		LastChapterName:  result.LastChapter,
 	})
 
 	if err != nil {
@@ -68,9 +61,9 @@ func (u UpdateBookJob) Handle(ctx context.Context, task *asynq.Task) error {
 	}
 
 	// 更新goFund缓存信息
-	err = global.Event.Process(context.Background(), event.BookSaveEvent, event.BookSavePayload{
+	err = global.Event.Process(event.BookSaveEvent, event.BookSavePayload{
 		BookId: int(payload.BookId),
-	}, false)
+	}, true)
 
 	return gerror.Cause(err)
 }

@@ -48,6 +48,7 @@ type Book struct {
 	Status           int
 	LastBookSourceId uint64
 	AddAt            *gtime.Time
+	LastChapter      string
 }
 
 type BookCate struct {

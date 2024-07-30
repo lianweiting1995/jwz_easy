@@ -32,6 +32,8 @@ type BookColumns struct {
 	IsFinish          string // 是否完结：1=完结,2=连载中,3=已断更
 	AddAt             string // 加入时间
 	LastUpdateAt      string // 书籍的最近更新时间
+	ChapterNumber     string // 章节数
+	LastChapterName   string // 最后章节
 	CreatedAt         string //
 	UpdatedAt         string //
 	DeletedAt         string //
@@ -51,6 +53,8 @@ var bookColumns = BookColumns{
 	IsFinish:          "is_finish",
 	AddAt:             "add_at",
 	LastUpdateAt:      "last_update_at",
+	ChapterNumber:     "chapter_number",
+	LastChapterName:   "last_chapter_name",
 	CreatedAt:         "created_at",
 	UpdatedAt:         "updated_at",
 	DeletedAt:         "deleted_at",

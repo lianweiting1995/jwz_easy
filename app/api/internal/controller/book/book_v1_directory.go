@@ -61,10 +61,12 @@ func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res
 
 	// 插入信息
 	if contentResult.Content != nil && data == nil {
-		_ = global.Event.Process(context.TODO(), event.BookSourceEvent, event.BookSourcePayload{
-			SourceId: int(sourceId),
-			Content:  contentResult.Content,
-			Date:     time.Now(),
+		_ = global.Event.Process(event.BookSourceEvent, event.BookSourcePayload{
+			SourceId:    int(sourceId),
+			Content:     contentResult.Content,
+			Date:        time.Now(),
+			BookId:      sourceResult.BookId,
+			LastChapter: contentResult.Chapters[len(contentResult.Chapters)-1].Name,
 		}, false)
 	}
 

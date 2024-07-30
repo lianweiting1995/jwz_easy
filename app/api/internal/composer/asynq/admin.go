@@ -133,7 +133,7 @@ func makeRedisConnOpt(cfg *Config) (asynq.RedisConnOpt, error) {
 
 func AdminServer(ctx context.Context, cfg *Config) (err error) {
 
-	redisConnOpt, err := makeRedisConnOpt(cfg)
+	redisConnOpt, err = makeRedisConnOpt(cfg)
 	if err != nil {
 		return
 	}

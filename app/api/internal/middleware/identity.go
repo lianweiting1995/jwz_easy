@@ -11,8 +11,20 @@ import (
 )
 
 func MiddlewareIdentity(r *ghttp.Request) {
-	token := r.GetHeader("token")
+	// 获取当前的用户IP
+	clientIp := r.GetClientIp()
+	if clientIp == "127.0.0.1" || clientIp == "localhost" {
+		clientIp = r.GetHeader("X-Forwarded-For")
+	}
+	r.SetCtxVar(ctx.ClientIp, clientIp)
+	if service.BlackIp().CheckBlackList(r.GetCtx(), model.CheckBlackListInput{
+		IP: clientIp,
+	}) {
+		r.Response.WriteJson(`{"code": -1, "msg": "current ip disable visit"}`)
+		return
+	}
 
+	token := r.GetHeader("token")
 	var (
 		uid    int64
 		jwtErr error
@@ -25,13 +37,6 @@ func MiddlewareIdentity(r *ghttp.Request) {
 	r.SetCtxVar(ctx.Token, token)
 	r.SetCtxVar(ctx.UID, uid)
 	r.SetCtxVar(ctx.JwtErr, jwtErr)
-
-	// 获取当前的用户IP
-	clientIp := r.GetClientIp()
-	if clientIp == "127.0.0.1" || clientIp == "localhost" {
-		clientIp = r.GetHeader("X-Forwarded-For")
-	}
-	r.SetCtxVar(ctx.ClientIp, clientIp)
 
 	// 插入访问IP
 	go func() {

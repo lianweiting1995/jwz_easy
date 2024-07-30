@@ -26,6 +26,6 @@ func TestControllerV1_BookDetail(t *testing.T) {
 	if err != nil {
 		panic(err)
 	}
-	fmt.Println(result.FirstChapterContent)
+	fmt.Println(result)
 	time.Sleep(2 * time.Second)
 }

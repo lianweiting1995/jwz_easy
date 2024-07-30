@@ -11,23 +11,52 @@ import (
 	"jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/job/update_book"
 	_ "jwz_easy/app/api/internal/logic"
-	_ "jwz_easy/app/api/internal/packed"
+	"jwz_easy/app/api/internal/register"
 	"testing"
+	"time"
 )
 
-func TestUpdateBookJob_Handle(t *testing.T) {
+func TestUpdateBookJob_Batch_Handle(t *testing.T) {
+	ctx := context.TODO()
 	global.Event = &event.Event{}
 	global.Event.Init(conf.Listeners)
 
+	register.GofundInit(ctx)
+	time.Sleep(1 * time.Second)
+
+	for i := 316300; i < 316350; i++ {
+		payload := update_book.UpdateBookPayload{
+			BookId: uint(i),
+		}
+		data, _ := json.Marshal(payload)
+		job := update_book.NewIUpdateBookJob()
+		task := asynq.NewTask(update_book.UpdateBookJobName, data)
+		err := job.Handle(ctx, task)
+		if err != nil {
+			panic(err)
+		}
+	}
+	time.Sleep(2 * time.Second)
+}
+
+func TestUpdateBookJob_Handle(t *testing.T) {
 	ctx := context.TODO()
+	global.Event = &event.Event{}
+	global.Event.Init(conf.Listeners)
+
+	register.GofundInit(ctx)
+
+	var bookId uint = 105701
+
 	payload := update_book.UpdateBookPayload{
-		BookId: 312277,
+		BookId: bookId,
 	}
 	data, _ := json.Marshal(payload)
 	job := update_book.NewIUpdateBookJob()
-	task := asynq.NewTask("", data)
+	task := asynq.NewTask(update_book.UpdateBookJobName, data)
 	err := job.Handle(ctx, task)
 	if err != nil {
 		panic(err)
 	}
+	time.Sleep(2 * time.Second)
 }
