@@ -10,6 +10,9 @@ import (
 //go:embed front/build/*
 var Front embed.FS
 
+//go:embed admin/build/*
+var Admin embed.FS
+
 // IP查询数据库
 
 //go:embed GeoLite2-City.mmdb
