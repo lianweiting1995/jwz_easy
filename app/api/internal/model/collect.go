@@ -73,8 +73,8 @@ type CollectContentWithSourceOutput struct {
 
 type AnalysisBookInput struct {
 	Url         string
-	Rules       string
-	CustomRules string
+	Rules       any
+	CustomRules any
 	Data        []byte
 	IsProxy     bool
 }

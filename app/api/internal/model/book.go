@@ -74,16 +74,17 @@ type BookChapterSourceIntput struct {
 }
 
 type BookChapterSourceOutput struct {
-	CustomRule  string
-	Rule        string
-	Url         string
-	Domain      string
-	BookId      uint
-	Content     []byte
-	IsProxy     bool
-	IsFinsh     bool
-	LastUpdate  *gtime.Time // 最后的更新时间
-	LastCollect time.Time   // 内容的最后采集时间
+	CustomRule   string
+	Rule         string
+	Url          string
+	Domain       string
+	BookId       uint
+	Content      []byte
+	IsProxy      bool
+	IsFinish     bool
+	CollectWebId uint
+	LastUpdate   *gtime.Time // 最后的更新时间
+	LastCollect  time.Time   // 内容的最后采集时间
 }
 
 type BookListTabInput struct {

@@ -474,14 +474,23 @@ func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBoo
 		return nil, gerror.Cause(errors.New("custom rule is not exists"))
 	}
 	var customRule model.CollectWebCustomRule
-	err := json.Unmarshal([]byte(input.CustomRules), &customRule)
-	if err != nil {
-		return nil, gerror.Cause(err)
+	if cr, ok := input.CustomRules.(string); ok {
+		err := json.Unmarshal([]byte(cr), &customRule)
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
+	} else {
+		customRule = input.CustomRules.(model.CollectWebCustomRule)
 	}
+
 	var rule model.CollectWebRule
-	err = json.Unmarshal([]byte(input.Rules), &rule)
-	if err != nil {
-		return nil, gerror.Cause(err)
+	if r, ok := input.Rules.(string); ok {
+		err := json.Unmarshal([]byte(r), &rule)
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
+	} else {
+		rule = input.Rules.(model.CollectWebRule)
 	}
 
 	var body []byte
@@ -808,9 +817,19 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 		input.IsForceRefresh {
 		data = nil
 	}
+
+	// 处理请求链接
+	bookSourceUrl, err := s.handleRequestUrl(ctx, model.FormatRequestInput{
+		Url:          bookSource.Url,
+		CollectWebId: int(bookSource.CollectWebId),
+	})
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
 	// 解析章节数据
 	chaptersOutput, err := s.AnalysisBookData(ctx, model.AnalysisBookInput{
-		Url:         bookSource.Url,
+		Url:         bookSourceUrl,
 		Rules:       collectWeb.Rule,
 		CustomRules: collectWeb.CustomRules,
 		Data:        data,
@@ -837,6 +856,15 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 		return nil, err2.ChapterNotExists
 	}
 	chapter := chaptersOutput.Chapters[input.Index-1]
+	// 处理章节请求链接
+	chapterUrl, err := s.handleRequestUrl(ctx, model.FormatRequestInput{
+		Url:          chapter.Url,
+		CollectWebId: int(bookSource.CollectWebId),
+	})
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
 	contentOutput, err := s.Content(ctx, model.CollectContentInput{
 		BookName:     book.Title,
 		Rules:        collectWeb.Rule,
@@ -844,7 +872,7 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 		IsProxy:      collectWeb.IsUseProxy == collect_web.IsUseProxyTrue,
 		Index:        input.Index,
 		BookSourceId: bookSource.Id,
-		Url:          chapter.Url,
+		Url:          chapterUrl,
 		ChapterName:  chapter.Name,
 		ForceRefresh: input.IsForceRefresh,
 	})
@@ -884,6 +912,11 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 		Name:        chapter.Name,
 		BookId:      book.Id,
 	}, nil
+}
+
+// handleRequestUrl 处理请求链接
+func (s *sCollect) handleRequestUrl(ctx context.Context, input model.FormatRequestInput) (string, error) {
+	return service.CollectWeb().FormatRequestUrl(ctx, input)
 }
 
 func (s *sCollect) ClientRequest(ctx context.Context, uri string, method string) ([]byte, int, error) {
@@ -940,7 +973,16 @@ func (s *sCollect) BookInfoWithId(ctx context.Context, input model.BookDataInput
 	}
 
 	for i := 0; i < len(sources); i++ {
-		result, err := handle(ctx, sources[i])
+		source := sources[i]
+		var err error
+		source.Url, err = service.CollectWeb().FormatRequestUrl(ctx, model.FormatRequestInput{
+			CollectWebId: int(source.CollectWebId),
+			Url:          source.Url,
+		})
+		if err != nil {
+			continue
+		}
+		result, err := s.handle(ctx, source)
 		if err != nil {
 			if errors.Is(err, sql.ErrNoRows) {
 				continue
@@ -954,7 +996,7 @@ func (s *sCollect) BookInfoWithId(ctx context.Context, input model.BookDataInput
 	return nil, err2.SourceEmptyErr
 }
 
-func handle(ctx context.Context, source entity.BookSource) (output *model.BookDataOutput, err error) {
+func (s *sCollect) handle(ctx context.Context, source entity.BookSource) (output *model.BookDataOutput, err error) {
 	defer func() {
 		e := recover()
 		if e != nil {
@@ -992,6 +1034,7 @@ func handle(ctx context.Context, source entity.BookSource) (output *model.BookDa
 		data = string(source.Content)
 	} else {
 		isUpdate = true
+		// 修正采集的链接
 		var c *string
 		// 获取数据
 		c, err = getDetail(ctx, struct {
@@ -1023,8 +1066,6 @@ func handle(ctx context.Context, source entity.BookSource) (output *model.BookDa
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
-	// 最后章节
-	lastChapter := findData(customRule.Info.LastChapter, docResult)
 
 	// 封面
 	cover, ok := docResult.Find(customRule.Info.Cover.Element).Attr("src")
@@ -1040,6 +1081,23 @@ func handle(ctx context.Context, source entity.BookSource) (output *model.BookDa
 		cover = fmt.Sprintf("%s://%s%s", uriParse.Scheme, uriParse.Host, coverUriParse.Path)
 	}
 
+	// 解析章节数据
+	chaptersOutput, err := s.AnalysisBookData(ctx, model.AnalysisBookInput{
+		Url:         source.Url,
+		Rules:       rule,
+		CustomRules: customRule,
+		Data:        []byte(data),
+	})
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	chapterCount := len(chaptersOutput.Chapters)
+	lastChapter := ""
+	if chapterCount > 0 {
+		lastChapter = chaptersOutput.Chapters[chapterCount-1].Name
+	}
+
 	// 更新源数据
 	if isUpdate {
 		_, err = dao.BookSource.Ctx(ctx).Where("id = ?", sourceId).Update(do.BookSource{
@@ -1047,15 +1105,17 @@ func handle(ctx context.Context, source entity.BookSource) (output *model.BookDa
 			LastChapterName: lastChapter,
 			LastUpdateAt:    gtime.New(updateDateTime),
 			LastCollectAt:   gtime.Now(),
+			ChapterNumber:   chapterCount,
 		})
 	}
 
 	output = &model.BookDataOutput{
-		Body:        []byte(data),
-		LastChapter: lastChapter,
-		UpdateAt:    updateDateTime,
-		SourceId:    int(sourceId),
-		Cover:       cover,
+		Body:          []byte(data),
+		LastChapter:   lastChapter,
+		ChapterNumber: chapterCount,
+		UpdateAt:      updateDateTime,
+		SourceId:      int(sourceId),
+		Cover:         cover,
 	}
 
 	return

@@ -568,14 +568,15 @@ func (s *sBook) ChaptersSource(ctx context.Context, input model.BookChapterSourc
 	}
 
 	return &model.BookChapterSourceOutput{
-		CustomRule: webCollect.CustomRules,
-		Rule:       webCollect.Rule,
-		Url:        bookSource.Url,
-		Domain:     fmt.Sprintf("%s://%s", webCollect.Scheme, webCollect.Domain),
-		BookId:     bookSource.BookId,
-		Content:    bookSource.Content,
-		IsProxy:    webCollect.IsUseProxy == collect_web.IsUseProxyTrue,
-		IsFinsh: slices.Contains([]int{
+		CollectWebId: bookSource.CollectWebId,
+		CustomRule:   webCollect.CustomRules,
+		Rule:         webCollect.Rule,
+		Url:          bookSource.Url,
+		Domain:       fmt.Sprintf("%s://%s", webCollect.Scheme, webCollect.Domain),
+		BookId:       bookSource.BookId,
+		Content:      bookSource.Content,
+		IsProxy:      webCollect.IsUseProxy == collect_web.IsUseProxyTrue,
+		IsFinish: slices.Contains([]int{
 			book2.FinishEnd,
 			book2.FinishBreakUpdate,
 		}, book.IsFinish),

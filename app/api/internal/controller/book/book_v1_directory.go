@@ -45,11 +45,17 @@ func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res
 
 	// 格式化章节数据
 	data := sourceResult.Content
-	if data == nil || len(data) == 0 || (!sourceResult.IsFinsh && time.Now().Sub(sourceResult.LastCollect) > time.Hour*24) {
+	if data == nil || len(data) == 0 || (!sourceResult.IsFinish && time.Now().Sub(sourceResult.LastCollect) > time.Hour*24) {
 		data = nil
 	}
+
+	requestUrl, err := service.CollectWeb().FormatRequestUrl(ctx, model.FormatRequestInput{
+		Url:          sourceResult.Url,
+		CollectWebId: int(sourceResult.CollectWebId),
+	})
+
 	contentResult, err := service.Collect().AnalysisBookData(ctx, model.AnalysisBookInput{
-		Url:         sourceResult.Url,
+		Url:         requestUrl,
 		Data:        data,
 		Rules:       sourceResult.Rule,
 		CustomRules: sourceResult.CustomRule,

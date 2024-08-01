@@ -20,6 +20,7 @@ type (
 		FirstCache(ctx context.Context, id int, data *entity.CollectWeb) (err error)
 		// GetShowCollectWebIds 获取要展示的站点ID
 		GetShowCollectWebIds(ctx context.Context) ([]uint, error)
+		FormatRequestUrl(ctx context.Context, input model.FormatRequestInput) (string, error)
 	}
 )
 

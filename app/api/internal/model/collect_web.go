@@ -81,3 +81,8 @@ type CustomRuleInfo struct {
 type MetaStruct struct {
 	Index int
 }
+
+type FormatRequestInput struct {
+	Url          string
+	CollectWebId int
+}
