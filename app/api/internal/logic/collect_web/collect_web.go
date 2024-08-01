@@ -12,6 +12,7 @@ import (
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
+	"net/url"
 	"time"
 )
 
@@ -92,4 +93,18 @@ func (s *sCollectWeb) GetShowCollectWebIds(ctx context.Context) ([]uint, error) 
 	}
 
 	return ids, nil
+}
+
+func (s *sCollectWeb) FormatRequestUrl(ctx context.Context, input model.FormatRequestInput) (string, error) {
+	var collectWeb entity.CollectWeb
+	err := s.FirstCache(ctx, input.CollectWebId, &collectWeb)
+	if err != nil {
+		return "", gerror.Cause(err)
+	}
+	parseUrl, err := url.Parse(input.Url)
+	if err != nil {
+		return "", err
+	}
+
+	return fmt.Sprintf("%s://%s%s", collectWeb.Scheme, collectWeb.Domain, parseUrl.Path), nil
 }
