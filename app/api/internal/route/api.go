@@ -1,6 +1,7 @@
 package route
 
 import (
+	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/net/ghttp"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/controller/demo"
@@ -59,6 +60,22 @@ func ApiGroup(s *ghttp.Server) {
 		staticServer.ServeHTTP(r.Response.Writer, r.Request)
 	}
 	s.BindHandler("GET:/*", staticFn)
+
+	CoverFn := func(r *ghttp.Request) {
+		// 获取静态封面文件路径
+		coverPathVar, err := g.Cfg().Get(context.Background(), "cover.path")
+		if err != nil {
+			panic(err)
+		}
+		coverPath := coverPathVar.String()
+		path := strings.TrimLeft(r.Request.RequestURI, "/cover/")
+		r.Request.URL = &url.URL{
+			Path: path,
+		}
+		staticServer := http.FileServer(http.Dir(coverPath))
+		staticServer.ServeHTTP(r.Response.Writer, r.Request)
+	}
+	s.BindHandler("GET:/cover/*", CoverFn)
 }
 
 func templateHandle(fn func(ctx context.Context, req *ghttp.Request) error) func(req *ghttp.Request) {
