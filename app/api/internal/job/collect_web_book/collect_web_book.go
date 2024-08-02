@@ -28,10 +28,15 @@ func (c CollectWebBookJob) Handle(ctx context.Context, task *asynq.Task) error {
 	if err != nil {
 		return gerror.Cause(err)
 	}
+	requestUrl, err := service.CollectWeb().FormatRequestUrl(ctx, model.FormatRequestInput{
+		Url:          payload.Url,
+		CollectWebId: payload.CollectWebId,
+		CollectWeb:   &collectWeb,
+	})
 	output, err := service.Collect().AnalysisBookData(ctx, model.AnalysisBookInput{
 		CustomRules: collectWeb.CustomRules,
 		Rules:       collectWeb.Rule,
-		Url:         payload.Url,
+		Url:         requestUrl,
 		IsProxy:     collectWeb.IsUseProxy == collect_web.IsUseProxyTrue,
 	})
 	if err != nil {

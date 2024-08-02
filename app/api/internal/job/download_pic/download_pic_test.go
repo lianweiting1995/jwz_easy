@@ -21,10 +21,12 @@ func TestDownloadPicJob_Handle(t *testing.T) {
 	}
 	job := download_pic.NewIDownloadPicJob()
 	payload := download_pic.DownloadPicPayload{
-		SourcePic: "https://www.43kanshu.com/images/94137/94137956/94137956s.jpg",
-		SavePath:  "/home/lian/Download/pic",
+		SourcePic: "http://www.mibaogexs.com/files/article/image/39/39007/39007s.jpg",
+		SavePath:  "/opt/jwz/book_data/00000045",
+		FileName:  "cover.jpg",
 		Type:      0,
-		BookId:    957,
+		BookId:    45,
+		IsProxy:   true,
 	}
 	data, _ := json.Marshal(payload)
 	task := asynq.NewTask(download_pic.DownloadPicJobName, data)

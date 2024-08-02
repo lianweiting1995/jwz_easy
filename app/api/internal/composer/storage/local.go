@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"errors"
+	"github.com/gogf/gf/v2/errors/gerror"
 	"io"
 	"os"
 	"path/filepath"
@@ -23,7 +24,9 @@ func (l Local) Save(ctx context.Context, reader io.Reader, path string) error {
 	if err != nil {
 		return err
 	}
-	defer fp.Close()
+	defer func() {
+		_ = fp.Close()
+	}()
 
 	var size = 1024
 
@@ -50,11 +53,14 @@ func (l Local) Save(ctx context.Context, reader io.Reader, path string) error {
 		}
 
 		if err == nil {
-			write.Flush()
+			err = write.Flush()
+		}
+		if err != nil {
+			return gerror.Cause(err)
 		}
 	}
 
-	return write.Flush()
+	return gerror.Cause(write.Flush())
 }
 
 func checkPath(path string) error {

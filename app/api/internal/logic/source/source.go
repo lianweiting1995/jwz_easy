@@ -40,11 +40,18 @@ func (s *sSource) Download(ctx context.Context, input model.DownloadInput) (*mod
 		return nil, gerror.Cause(err)
 	}
 
-	hasher := md5.New()
-	io.WriteString(hasher, string(resp))
-	hash := hasher.Sum(nil)
-	fileName := hex.EncodeToString(hash)
-
+	var fileName string
+	if input.FileName == "" {
+		harsher := md5.New()
+		_, err = io.WriteString(harsher, string(resp))
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
+		hash := harsher.Sum(nil)
+		fileName = hex.EncodeToString(hash)
+	} else {
+		fileName = input.FileName
+	}
 	err = local.Save(ctx, bytes.NewBuffer(resp), fmt.Sprintf("%s/%s", input.SavePath, fileName))
 	if err != nil {
 		return nil, gerror.Cause(err)
@@ -62,11 +69,21 @@ func (s *sSource) Download(ctx context.Context, input model.DownloadInput) (*mod
 // body 请求提
 func requestData(ctx context.Context, method string, requestUrl string, isProxy bool, body []byte) ([]byte, int, error) {
 	var err error
+
+	parse, err := url.Parse(requestUrl)
+	if err != nil {
+		return nil, 0, gerror.Cause(err)
+	}
+
 	transports := &http.Transport{
 		Proxy: nil,
 		// 跳过 https 验证
 		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
 	}
+	transports.ProxyConnectHeader = http.Header{}
+	transports.ProxyConnectHeader.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36")
+	transports.ProxyConnectHeader.Set("Host", parse.Host)
+	transports.ProxyConnectHeader.Set("Accept", "*/*")
 
 	// 是否开启代理
 	if isProxy {
@@ -86,7 +103,7 @@ func requestData(ctx context.Context, method string, requestUrl string, isProxy 
 
 	client := http.Client{
 		Transport: transports,
-		Timeout:   3 * time.Second,
+		Timeout:   20 * time.Second,
 	}
 
 	var request *http.Request
@@ -104,7 +121,9 @@ func requestData(ctx context.Context, method string, requestUrl string, isProxy 
 	if err != nil {
 		return nil, 0, err
 	}
-	defer resp.Body.Close()
+	defer func() {
+		_ = resp.Body.Close()
+	}()
 
 	data, err := io.ReadAll(resp.Body)
 

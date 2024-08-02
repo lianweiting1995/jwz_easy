@@ -3,19 +3,21 @@ package download_book_cover
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"github.com/gogf/gf/v2/container/gvar"
+	"github.com/gogf/gf/v2/frame/g"
 	"jwz_easy/app/api/internal/composer/queue"
+	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/cron"
 	"jwz_easy/app/api/internal/dao"
-	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/job/download_pic"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/entity"
+	"jwz_easy/app/api/internal/service"
+	"net/url"
+	"slices"
 	"strings"
 	"sync"
-	"time"
-
-	"github.com/gogf/gf/v2/container/gvar"
-	"github.com/gogf/gf/v2/frame/g"
 )
 
 type downloadBookCoverCron struct {
@@ -49,9 +51,6 @@ func (c *downloadBookCoverCron) Exec(ctx context.Context) (err error) {
 
 	q := queue.NewQueue()
 
-	maxNumber := 100000
-	minNumber := 0
-
 	ch := make(chan int, 100)
 	wg := sync.WaitGroup{}
 
@@ -64,13 +63,42 @@ func (c *downloadBookCoverCron) Exec(ctx context.Context) (err error) {
 				<-*ch
 			}()
 
-			second := int(helper.RandNumber(int64(minNumber), int64(maxNumber)))
-			err := q.SendDelayJob(context.Background(), download_pic.DownloadPicJobName, download_pic.DownloadPicPayload{
-				SourcePic: book.Cover,
-				SavePath:  "/" + strings.Trim(savePath, "/"),
+			urlParse, err := url.Parse(book.Cover)
+			if err != nil {
+				return
+			}
+			pathArr := strings.Split(urlParse.Path, ".")
+			fileName := "cover"
+			if len(pathArr) > 1 {
+				suffix := pathArr[len(pathArr)-1]
+				allowSuffix := []string{"jpg", "jpeg", "png"}
+				if slices.Contains[[]string, string](allowSuffix, strings.ToLower(suffix)) {
+					fileName = fmt.Sprintf("cover.%s", suffix)
+				}
+			}
+
+			// 重新格式化，处理域名
+			var collectWeb entity.CollectWeb
+			err = service.CollectWeb().FirstCacheWithDomain(ctx, urlParse.Host, &collectWeb)
+			if err != nil {
+				return
+			}
+			requestUrl, err := service.CollectWeb().FormatRequestUrl(ctx, model.FormatRequestInput{
+				Url:        book.Cover,
+				CollectWeb: &collectWeb,
+			})
+			if err != nil {
+				return
+			}
+
+			err = q.SendJob(context.Background(), download_pic.DownloadPicJobName, download_pic.DownloadPicPayload{
+				SourcePic: requestUrl,
+				SavePath:  fmt.Sprintf("/%s/%08d", strings.Trim(savePath, "/"), book.Id),
+				FileName:  fileName,
 				Type:      download_pic.BookCover,
 				BookId:    book.Id,
-			}, time.Duration(second)*time.Second)
+				IsProxy:   collectWeb.IsUseProxy == collect_web.IsUseProxyTrue,
+			})
 			if err != nil {
 				g.Log("cron").Errorf(ctx, "[download book cover] book [%d] send job failed!!%+v", book.Id, err)
 			}

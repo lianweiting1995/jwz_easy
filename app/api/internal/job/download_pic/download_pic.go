@@ -34,7 +34,8 @@ func (d DownloadPicJob) Handle(ctx context.Context, task *asynq.Task) error {
 	output, err := service.Source().Download(ctx, model.DownloadInput{
 		SourcePath: payload.SourcePic,
 		SavePath:   payload.SavePath,
-		IsProxy:    false,
+		FileName:   payload.FileName,
+		IsProxy:    payload.IsProxy,
 	})
 	if err != nil {
 		return err
@@ -54,8 +55,10 @@ func (d DownloadPicJob) Handle(ctx context.Context, task *asynq.Task) error {
 type DownloadPicPayload struct {
 	SourcePic string   `json:"source_pic"`
 	SavePath  string   `json:"save_path"`
+	FileName  string   `json:"fileName"`
 	Type      DownType `json:"type"`
 	BookId    uint     `json:"book_id"`
+	IsProxy   bool     `json:"is_proxy"` // 是否使用代理下载
 }
 
 func NewIDownloadPicJob() job.Job {

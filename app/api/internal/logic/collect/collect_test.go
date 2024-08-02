@@ -91,7 +91,7 @@ func TestSCollect_ContentWithSourceId(t *testing.T) {
 
 	result, err := s.ContentWithSourceId(ctx, model.CollectContentWithSourceInput{
 		SourceId: 47528,
-		Index:    1000,
+		Index:    1002,
 	})
 	if err != nil {
 		panic(err)

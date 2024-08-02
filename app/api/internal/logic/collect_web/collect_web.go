@@ -76,6 +76,26 @@ func (s *sCollectWeb) FirstCache(ctx context.Context, id int, data *entity.Colle
 	return gerror.Cause(err)
 }
 
+// FirstCacheWithDomain 根据域名生成缓存
+func (s *sCollectWeb) FirstCacheWithDomain(ctx context.Context, domain string, data *entity.CollectWeb) (err error) {
+	var cwRecord gdb.Record
+	// 获取资源数据
+	cwRecord, err = dao.CollectWeb.Ctx(ctx).Cache(gdb.CacheOption{
+		Name:     fmt.Sprintf("collect_web_domain:%s", domain),
+		Duration: 10 * time.Minute,
+		Force:    false,
+	}).Where("status = ?", collect_web.StatusTrue).
+		Where("domain = ?", domain).
+		One()
+	if err != nil {
+		err = gerror.Cause(err)
+		return
+	}
+	err = cwRecord.Struct(&data)
+
+	return gerror.Cause(err)
+}
+
 // GetShowCollectWebIds 获取要展示的站点ID
 func (s *sCollectWeb) GetShowCollectWebIds(ctx context.Context) ([]uint, error) {
 	var collectWeb []entity.CollectWeb
@@ -97,9 +117,13 @@ func (s *sCollectWeb) GetShowCollectWebIds(ctx context.Context) ([]uint, error) 
 
 func (s *sCollectWeb) FormatRequestUrl(ctx context.Context, input model.FormatRequestInput) (string, error) {
 	var collectWeb entity.CollectWeb
-	err := s.FirstCache(ctx, input.CollectWebId, &collectWeb)
-	if err != nil {
-		return "", gerror.Cause(err)
+	if input.CollectWeb == nil {
+		err := s.FirstCache(ctx, input.CollectWebId, &collectWeb)
+		if err != nil {
+			return "", gerror.Cause(err)
+		}
+	} else {
+		collectWeb = *input.CollectWeb
 	}
 	parseUrl, err := url.Parse(input.Url)
 	if err != nil {

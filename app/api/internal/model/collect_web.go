@@ -1,6 +1,9 @@
 package model
 
-import "time"
+import (
+	"jwz_easy/app/api/internal/model/entity"
+	"time"
+)
 
 type CollectWebDetailInput struct {
 	Domain string
@@ -85,4 +88,5 @@ type MetaStruct struct {
 type FormatRequestInput struct {
 	Url          string
 	CollectWebId int
+	CollectWeb   *entity.CollectWeb
 }
