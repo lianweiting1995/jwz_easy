@@ -41,9 +41,13 @@ func MiddlewareIdentity(r *ghttp.Request) {
 
 	// 插入访问IP
 	go func() {
+		host := r.GetHeader("X-Original-Host")
+		if host == "" {
+			host = r.Request.Host
+		}
 		_, err := service.RequestLog().RequestLogSave(context.Background(), model.RequestLogSaveInput{
 			IP:   clientIp,
-			Host: r.GetHeader("X-Original-Host"),
+			Host: host,
 		})
 		if err != nil {
 			g.Log().Errorf(context.Background(), "save request log failed !! +%v", err)
