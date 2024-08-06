@@ -10,7 +10,7 @@ import (
 //go:embed front/build/*
 var Front embed.FS
 
-//go:embed admin/build/*
+// --- go:embed admin/build/*
 var Admin embed.FS
 
 // IP查询数据库
