@@ -16,11 +16,14 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 		for _, id := range strings.Split(req.Ids, ",") {
 			var lId int64
 			lId, err = global.IdConfuse.Decode(id)
-			if err != nil {
-				return
+			if err == nil {
+				ids = append(ids, int(lId))
 			}
-			ids = append(ids, int(lId))
 		}
+	}
+
+	if ids == nil {
+		return
 	}
 
 	result, err := service.Book().List(ctx, model.BookListInput{

@@ -1,10 +1,12 @@
 package book
 
 import (
+	"bytes"
 	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"jwz_easy/app/api/internal/composer/storage"
 	"jwz_easy/app/api/internal/event"
 	"jwz_easy/app/api/internal/model/do"
 	"reflect"
@@ -827,13 +829,14 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 		if errors.Is(err, sql.ErrNoRows) {
 			var bookId int64
 			bookId, err = dao.Book.Ctx(ctx).InsertAndGetId(do.Book{
-				AuthorId:     author.Id,
-				Title:        input.Name,
-				Description:  input.Description,
-				Cover:        input.Cover,
-				IsFinish:     time.Now().Sub(input.LastUpdated) > time.Hour*24*30,
-				LastUpdateAt: gtime.New(input.LastUpdated),
-				AddAt:        gtime.Now(),
+				AuthorId:         author.Id,
+				Title:            input.Name,
+				Description:      input.Description,
+				Cover:            input.Cover,
+				IsFinish:         time.Now().Sub(input.LastUpdated) > time.Hour*24*30,
+				LastUpdateAt:     gtime.New(input.LastUpdated),
+				AddAt:            gtime.Now(),
+				DownloadChapters: "[]",
 			})
 			if err != nil {
 				return gerror.Cause(err)
@@ -956,6 +959,42 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 			BookId: saveBookId,
 		}, false)
 	}
+
+	return gerror.Cause(err)
+}
+
+// SaveBookToDisk 保存数据到本地
+func (s *sBook) SaveBookToDisk(ctx context.Context, input model.SaveBookToDiskInput) (*model.SaveBookToDiskOutput, error) {
+	// 获取保存书籍的路径
+	pathVar, err := g.Cfg().Get(ctx, "book.download_path")
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	path := strings.TrimRight(pathVar.String(), "/")
+	relatePath := s.DownloadBookPath(ctx, model.DownloadBookPath{
+		Id:          input.Id,
+		Title:       input.Title,
+		ChapterName: input.ChapterName,
+		Index:       input.Index,
+	})
+	local := storage.NewStorage(storage.NewILocal())
+	err = local.Save(ctx, bytes.NewReader(input.Data), fmt.Sprintf("%s/%s", path, relatePath))
+
+	return &model.SaveBookToDiskOutput{
+		RelatePath: relatePath,
+	}, gerror.Cause(err)
+}
+
+// DownloadBookPath 下载章节的文件路径
+func (s *sBook) DownloadBookPath(ctx context.Context, input model.DownloadBookPath) string {
+	return fmt.Sprintf("%08d-%s/%04d-%s.txt", input.Id, input.Title, input.Index, strings.ReplaceAll(input.ChapterName, "/", "_"))
+}
+
+// SaveBookChapters 保存书籍下载章节位置
+func (s *sBook) SaveBookChapters(ctx context.Context, input model.SaveBookChapterInput) error {
+	_, err := g.DB().Update(ctx, "book",
+		fmt.Sprintf("download_chapters = JSON_ARRAY_APPEND(download_chapters, '$', JSON_OBJECT('index', %d, 'title', '%s', 'path', '%s'))", input.Index, input.ChapterName, input.Path),
+		fmt.Sprintf("id = %d", input.BookId))
 
 	return gerror.Cause(err)
 }

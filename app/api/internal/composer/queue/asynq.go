@@ -23,10 +23,11 @@ type AsynqCfg struct {
 }
 
 type AsynqJobConfig struct {
-	Name      string        `json:"name"`
-	MaxRetry  int           `json:"max_retry"`
-	RetryTime time.Duration `json:"retry_time"`
-	Queue     int           `json:"queue"`
+	Name        string        `json:"name"`
+	MaxRetry    int           `json:"max_retry"`
+	RetryTime   time.Duration `json:"retry_time"`
+	Queue       int           `json:"queue"`
+	Concurrency int           `json:"concurrency"`
 }
 
 var cfg AsynqCfg
@@ -39,6 +40,9 @@ var maxRetries sync.Map
 
 // queues 运行队列
 var queues = map[string]int{}
+
+// concurrencies 运行的线程数
+var concurrencies = map[string]int{}
 
 type asynqQueue struct {
 	c *asynq.Client
@@ -69,37 +73,57 @@ func (a *asynqQueue) Init(ctx context.Context, jobs map[string]any) error {
 		retryTimes[val.Name] = val.RetryTime
 		maxRetries.Store(val.Name, val.MaxRetry)
 		queues[val.Name] = val.Queue
+		concurrencies[val.Name] = val.Concurrency
 	}
 
 	mux := asynq.NewServeMux()
-
-	for name, handle := range jobs {
-		if handleJob, ok := handle.(job); ok {
-			mux.HandleFunc(name, handleJob.Handle)
-		}
-	}
 	l := helper.Logger{
 		Ctx: ctx,
 	}
-	srv := asynq.NewServer(
-		opt,
-		asynq.Config{
-			// Specify how many concurrent workers to use
-			Concurrency: cfg.Concurrency,
-			Queues:      queues,
-			Logger:      l,
-			RetryDelayFunc: func(n int, e error, t *asynq.Task) time.Duration {
-				retryTime, ok := retryTimes[t.Type()]
-				if !ok {
-					retryTime = cfg.RetryTime
+
+	for name, handle := range jobs {
+		if handleJob, ok := handle.(job); ok {
+			go func(name string, handleJob job) {
+				// 注册处理任务处理器
+				mux.HandleFunc(name, handleJob.Handle)
+
+				// 获取处理的线程数
+				curConcurrency := cfg.Concurrency
+				if concurrency, ok := concurrencies[name]; ok {
+					curConcurrency = concurrency
 				}
 
-				return retryTime * time.Second
-			},
-		},
-	)
+				//
+				srv := asynq.NewServer(
+					opt,
+					asynq.Config{
+						// Specify how many concurrent workers to use
+						Concurrency: curConcurrency,
+						Queues: map[string]int{
+							name: 10,
+						},
+						Logger: l, // 日志记录
+						RetryDelayFunc: func(n int, e error, t *asynq.Task) time.Duration {
+							retryTime, ok := retryTimes[t.Type()]
+							if !ok {
+								retryTime = cfg.RetryTime
+							}
 
-	return srv.Run(mux)
+							return retryTime * time.Second
+						},
+					},
+				)
+
+				// 运行处理器
+				err = srv.Run(mux)
+				if err != nil {
+					panic(err)
+				}
+			}(name, handleJob)
+		}
+	}
+
+	return nil
 }
 
 // client 获取客户端

@@ -43,7 +43,7 @@ func (c *downloadBookCoverCron) Exec(ctx context.Context) (err error) {
 
 	// 获取存放的路径
 	var pathVar *gvar.Var
-	pathVar, err = g.Cfg().Get(ctx, "cover.path")
+	pathVar, err = g.Cfg().Get(ctx, "book.cover_path")
 	if err != nil {
 		return
 	}

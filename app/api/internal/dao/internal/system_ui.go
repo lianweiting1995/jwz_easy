@@ -23,7 +23,7 @@ type SystemUiColumns struct {
 	Id      string // ID
 	Title   string // 标题
 	Weight  string // 权重
-	Type    string // 类型：1=首页icon
+	Type    string // 类型：1=首页icon;2=广告script链接;3=友链
 	Disable string // 开关：1=启用,2=关闭
 	Config  string // 配置项
 }

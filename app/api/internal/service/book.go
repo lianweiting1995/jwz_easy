@@ -34,6 +34,11 @@ type (
 		UpdateWithId(ctx context.Context, input model.BookUpdateInput) error
 		Delete(ctx context.Context, input model.BookDelInput) error
 		Save(ctx context.Context, input model.BookSaveInput) error
+		// SaveBookToDisk 保存数据到本地
+		SaveBookToDisk(ctx context.Context, input model.SaveBookToDiskInput) (*model.SaveBookToDiskOutput, error)
+		DownloadBookPath(ctx context.Context, input model.DownloadBookPath) string
+		// SaveBookChapters 保存书籍下载章节位置
+		SaveBookChapters(ctx context.Context, input model.SaveBookChapterInput) error
 	}
 )
 

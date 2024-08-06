@@ -14,7 +14,7 @@ type SystemUi struct {
 	Id      interface{} // ID
 	Title   interface{} // 标题
 	Weight  interface{} // 权重
-	Type    interface{} // 类型：1=首页icon
+	Type    interface{} // 类型：1=首页icon;2=广告script链接;3=友链
 	Disable interface{} // 开关：1=启用,2=关闭
 	Config  interface{} // 配置项
 }

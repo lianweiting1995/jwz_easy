@@ -139,3 +139,36 @@ type BookSaveInput struct {
 	Body         []byte
 	Chapters     []Chapter
 }
+
+// BookChapter 章节结构体
+type BookChapter struct {
+	Index int    `json:"index"` // 所在位置索引
+	Title string `json:"title"` // 标题
+	Path  string `json:"path"`  // 保存的相对位置
+}
+
+type SaveBookToDiskInput struct {
+	Data        []byte
+	Id          int
+	Title       string
+	ChapterName string
+	Index       int
+}
+
+type SaveBookToDiskOutput struct {
+	RelatePath string
+}
+
+type DownloadBookPath struct {
+	Id          int
+	Title       string
+	ChapterName string
+	Index       int
+}
+
+type SaveBookChapterInput struct {
+	BookId      int
+	ChapterName string
+	Index       int
+	Path        string
+}

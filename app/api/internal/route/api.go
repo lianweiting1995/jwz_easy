@@ -63,7 +63,7 @@ func ApiGroup(s *ghttp.Server) {
 
 	CoverFn := func(r *ghttp.Request) {
 		// 获取静态封面文件路径
-		coverPathVar, err := g.Cfg().Get(context.Background(), "cover.path")
+		coverPathVar, err := g.Cfg().Get(context.Background(), "book.cover_path")
 		if err != nil {
 			panic(err)
 		}

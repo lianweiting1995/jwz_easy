@@ -79,8 +79,17 @@ func (c UpdateRankListCron) String() (string, error) {
 	return getString[UpdateRankListCron](c)
 }
 
+type DownloadBookCron struct {
+	StartId uint `json:"start_id"`
+	EndId   uint `json:"end_id"`
+}
+
+func (c DownloadBookCron) String() (string, error) {
+	return getString[DownloadBookCron](c)
+}
+
 type stringInterface interface {
-	CollectSourceBookCron | CollectWebBookCron | UpdateBookCron | DownloadBookCoverCron | UpdateRankListCron
+	CollectSourceBookCron | CollectWebBookCron | UpdateBookCron | DownloadBookCoverCron | UpdateRankListCron | DownloadBookCron
 }
 
 func getString[T stringInterface](obj T) (string, error) {

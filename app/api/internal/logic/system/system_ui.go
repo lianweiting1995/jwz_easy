@@ -5,12 +5,14 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"jwz_easy/app/api/internal/const/system_ui"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
+	"time"
 )
 
 func init() {
@@ -28,13 +30,22 @@ type sSystemUi struct {
 func (s *sSystemUi) GetConfig(ctx context.Context, input model.GetConfigInput) (*model.GetConfigOutput, error) {
 	var uis []entity.SystemUi
 	err := dao.SystemUi.Ctx(ctx).
+		Cache(gdb.CacheOption{
+			Name:     "system_ui",
+			Duration: 5 * time.Minute,
+			Force:    true,
+		}).
 		Where("disable = ?", system_ui.DisableTrue).
 		OrderDesc("weight").
 		Scan(&uis)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, gerror.Cause(err)
 	}
-	var IndexIcons []model.IndexIcon
+	var (
+		indexIcons []model.IndexIcon
+		links      []model.Link
+		scripts    []model.Script
+	)
 
 	for _, val := range uis {
 		switch val.Type {
@@ -44,11 +55,27 @@ func (s *sSystemUi) GetConfig(ctx context.Context, input model.GetConfigInput) (
 			if err != nil {
 				return nil, gerror.Cause(err)
 			}
-			IndexIcons = append(IndexIcons, icon)
+			indexIcons = append(indexIcons, icon)
+		case system_ui.TypeLink:
+			var link model.Link
+			err := json.Unmarshal([]byte(val.Config), &link)
+			if err != nil {
+				return nil, gerror.Cause(err)
+			}
+			links = append(links, link)
+		case system_ui.TypeScript:
+			var script model.Script
+			err := json.Unmarshal([]byte(val.Config), &script)
+			if err != nil {
+				return nil, gerror.Cause(err)
+			}
+			scripts = append(scripts, script)
 		}
 	}
 
 	return &model.GetConfigOutput{
-		IndexIcons: IndexIcons,
+		IndexIcons: indexIcons,
+		Scripts:    scripts,
+		Links:      links,
 	}, nil
 }

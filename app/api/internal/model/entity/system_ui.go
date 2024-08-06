@@ -9,7 +9,7 @@ type SystemUi struct {
 	Id      uint   `json:"id"      ` // ID
 	Title   string `json:"title"   ` // 标题
 	Weight  int    `json:"weight"  ` // 权重
-	Type    uint   `json:"type"    ` // 类型：1=首页icon
+	Type    uint   `json:"type"    ` // 类型：1=首页icon;2=广告script链接;3=友链
 	Disable int    `json:"disable" ` // 开关：1=启用,2=关闭
 	Config  string `json:"config"  ` // 配置项
 }

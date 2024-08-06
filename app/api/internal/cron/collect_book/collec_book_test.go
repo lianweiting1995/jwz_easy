@@ -20,7 +20,7 @@ func TestCollectBookCron_Handle(t *testing.T) {
 	c.SetParams(cron.CronParams{
 		Name:    "collect_book_source",
 		JobType: job.JobTypeCollectSource,
-		Params:  `{"start_index": 2681, "end_index": 1450450}`,
+		Params:  `{"start_index": 1450450, "end_index": 1460450}`,
 	})
 	err := c.Exec(ctx)
 	if err != nil {

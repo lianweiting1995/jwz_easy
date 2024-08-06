@@ -7,6 +7,7 @@ const (
 	JobTypeBookUpdate
 	JobTypeBookCoverDownload
 	JobTypeUpdateRankList
+	JobTypeDownloadBook
 )
 
 const (

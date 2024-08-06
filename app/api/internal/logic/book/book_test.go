@@ -3,59 +3,24 @@ package book_test
 import (
 	"fmt"
 	"github.com/gogf/gf/v2/os/gcache"
+	"jwz_easy/app/api/internal/composer/event"
+	"jwz_easy/app/api/internal/conf"
 	"jwz_easy/app/api/internal/dao"
+	"jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/logic/collect"
 	"jwz_easy/app/api/internal/model/entity"
+	"jwz_easy/app/api/internal/register"
 	"testing"
 	"time"
 
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
 	_ "github.com/gogf/gf/contrib/nosql/redis/v2"
 	"github.com/gogf/gf/v2/frame/g"
-	"github.com/sea-team/gofound/global"
 	"golang.org/x/net/context"
 
-	"jwz_easy/app/api/internal/composer/gofund"
-	global2 "jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/logic/book"
 	"jwz_easy/app/api/internal/model"
 )
-
-func initGoFund() {
-	ctx := context.TODO()
-	cfg, err := g.Cfg().Get(ctx, "gofund")
-
-	var goFundCfg global.Config
-	if err == nil {
-		err = cfg.Scan(&goFundCfg)
-	}
-	if err != nil {
-		panic(err)
-	}
-
-	goFundCfg.EnableAdmin = false
-
-	goFund := gofund.NewGoFund()
-	goFund.Init(ctx, goFundCfg)
-
-	var dbs []string
-	cfg2, err := g.Cfg().Get(ctx, "gofund.db")
-	if err == nil {
-		err = cfg2.Scan(&dbs)
-	}
-	if err != nil {
-		panic(err)
-	}
-	for _, dbVal := range dbs {
-		if result := goFund.DBHas(ctx, dbVal); !result {
-			goFund.DBCreate(ctx, dbVal)
-		}
-	}
-
-	global2.ComposerGoFund = goFund
-	fmt.Println("等待初始化")
-	time.Sleep(10 * time.Second)
-}
 
 func TestSBook_List(t *testing.T) {
 	//initGoFund()
@@ -148,9 +113,13 @@ func TestSBook_RankList(t *testing.T) {
 }
 
 func TestSBook_FormatBooks(t *testing.T) {
-	initGoFund()
-
 	ctx := context.Background()
+
+	global.Event = &event.Event{}
+	global.Event.Init(conf.Listeners)
+	register.GofundInit(ctx)
+	time.Sleep(9 * time.Second)
+
 	var books []entity.Book
 	id := 141917
 	err := dao.Book.Ctx(ctx).Where("id = ?", id).Scan(&books)
@@ -186,4 +155,19 @@ func TestSBook_FormatBooks(t *testing.T) {
 
 	fmt.Println("wait insert data")
 	time.Sleep(10 * time.Second)
+}
+
+func TestSBook_SaveBookChapters(t *testing.T) {
+	b := book.New()
+	ctx := context.Background()
+
+	err := b.SaveBookChapters(ctx, model.SaveBookChapterInput{
+		BookId:      1,
+		ChapterName: "章节1",
+		Index:       1,
+		Path:        "demo",
+	})
+	if err != nil {
+		panic(err)
+	}
 }

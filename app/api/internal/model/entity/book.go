@@ -20,6 +20,8 @@ type Book struct {
 	Cover             string      `json:"cover"               ` // 封面
 	CoverPath         string      `json:"cover_path"          ` // 下载的封面路径
 	IsFinish          int         `json:"is_finish"           ` // 是否完结：1=完结,2=连载中,3=已断更
+	DownloadChapters  string      `json:"download_chapters"   ` // 下载的章节数据：[{index: 索引值, title: 标题, path: 下载相对路径}]
+	IsDownload        uint        `json:"is_download"         ` // 下载状态：1=等待下载,2=下载完成
 	AddAt             *gtime.Time `json:"add_at"              ` // 加入时间
 	LastUpdateAt      *gtime.Time `json:"last_update_at"      ` // 书籍的最近更新时间
 	ChapterNumber     int         `json:"chapter_number"      ` // 章节数

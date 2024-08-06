@@ -121,5 +121,15 @@ type BookDataOutput struct {
 	Body          []byte
 	LastChapter   string
 	Status        int
-	ChapterNumber int // 章节数
+	ChapterNumber int        // 章节数
+	Chapters      []Chapter  // 章节列表
+	CollectWeb    CollectWeb // 采集的站点
+}
+
+type CollectWeb struct {
+	CustomRule string // 采集自定义的规则
+	Rule       string // 采集的规则
+	Id         uint   // 采集的站点ID
+	Name       string
+	Domain     string
 }

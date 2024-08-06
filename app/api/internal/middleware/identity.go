@@ -45,6 +45,9 @@ func MiddlewareIdentity(r *ghttp.Request) {
 		if host == "" {
 			host = r.Request.Host
 		}
+		if host == "" || clientIp == "" {
+			return
+		}
 		_, err := service.RequestLog().RequestLogSave(context.Background(), model.RequestLogSaveInput{
 			IP:   clientIp,
 			Host: host,

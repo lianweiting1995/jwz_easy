@@ -5,9 +5,6 @@ server:
   serverRoot: "/path/jwz_easy/app/api"
   openapiPath: "/api.json"
   swaggerPath: "/swagger"
-cover:
-  path: "/path/pic" # 图片存储路径
-  domain: "http://img.book.com" # 图片访问域名
 cron:
   switch: false # 是否开启定时任务
 id_encode_key: "*A#@" # ID混淆key
@@ -16,6 +13,9 @@ cors_domain: # 允许跨域的域名
   - lian.digital
 book:
   chapter_path: "/path/book" # 书籍存储路径
+  cover_path: "/path/pic" # 图片存储路径
+  cover_domain: "http://img.book.com" # 图片访问域名
+  download_path: "/path/download_path" # 下载的章节路径
 database:
   default:
     link: "mysql:user:password@tcp(127.0.0.1:3306)/e_jwz_dev"
@@ -50,19 +50,23 @@ asynq:
     - name: "job:collect_book_source"
       retry_time: 3
       max_retry: 3
-      queue: 20 # 运行队列
+      queue: 2 # 运行队列
     - name: "job:collect_web_book"
       retry_time: 15
       max_retry: 3
-      queue: 10 # 运行队列
+      queue: 2 # 运行队列
     - name: "job:download_pic"
       retry_time: 2
       max_retry: 3
-      queue: 4 # 运行的队列
+      queue: 1 # 运行的队列
     - name: "job:update_book"
       retry_time: 60
       max_retry: 3
-      queue: 10
+      queue: 3
+    - name: "job:download_content"
+      retry_time: 60
+      max_retry: 3
+      queue: 2
   admin:
     port: 9876
     redis_addr: 127.0.0.1:6378
@@ -74,21 +78,25 @@ logger:
   level: "all"
   stdout: true
   collect_detail:
-    path: "/path"
+    path: "/path/collect_detail"
     level: "all"
     stdout: true
   cron:
-    path: "/path"
+    path: "/path/cron"
     level: "all"
     stdout: true
   job:
-    path: "/path"
+    path: "/path/job"
     level: "all"
     stdout: true
   analysis_book:
-    path: "/path"
+    path: "/path/analysis_book"
     level: "all"
     stdout: true
+  download_book:
+    path: "/path/download_book"
+    level: "all"
+    stdout: false
 tg_robot:
   is_proxy: true
   proxy: http://127.0.0.1:7890

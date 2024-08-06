@@ -30,6 +30,8 @@ type BookColumns struct {
 	Cover             string // 封面
 	CoverPath         string // 下载的封面路径
 	IsFinish          string // 是否完结：1=完结,2=连载中,3=已断更
+	DownloadChapters  string // 下载的章节数据：[{index: 索引值, title: 标题, path: 下载相对路径}]
+	IsDownload        string // 下载状态：1=等待下载,2=下载完成
 	AddAt             string // 加入时间
 	LastUpdateAt      string // 书籍的最近更新时间
 	ChapterNumber     string // 章节数
@@ -51,6 +53,8 @@ var bookColumns = BookColumns{
 	Cover:             "cover",
 	CoverPath:         "cover_path",
 	IsFinish:          "is_finish",
+	DownloadChapters:  "download_chapters",
+	IsDownload:        "is_download",
 	AddAt:             "add_at",
 	LastUpdateAt:      "last_update_at",
 	ChapterNumber:     "chapter_number",

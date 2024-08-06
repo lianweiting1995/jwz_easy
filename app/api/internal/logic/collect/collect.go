@@ -144,7 +144,7 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 
 	// 获取作者信息
 	var author entity.Author
-	err = dao.Author.Ctx(ctx).Where("name", respBookInfo.BookAuthor).Scan(&author)
+	err = dao.Author.Ctx(ctx).Where("name = ?", respBookInfo.BookAuthor).Scan(&author)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return err
 	}
@@ -270,14 +270,15 @@ func (s *sCollect) SaveBookSource(ctx context.Context, input model.SaveBookSourc
 		if book.Id == 0 {
 			var err error
 			bookResult, err := tx.Model("book").Ctx(ctx).Data(do.Book{
-				AuthorId:      author.Id,
-				CollectBookId: input.BookSourceId,
-				Title:         respBookInfo.BookName,
-				Description:   respBookInfo.BookIntro,
-				Cover:         ImgPath,
-				IsFinish:      bookIsFinish,
-				AddAt:         gtime.New(respBookInfo.BookAddTime),
-				LastUpdateAt:  gtime.New(respBookInfo.BookUptime),
+				AuthorId:         author.Id,
+				CollectBookId:    input.BookSourceId,
+				Title:            respBookInfo.BookName,
+				Description:      respBookInfo.BookIntro,
+				Cover:            ImgPath,
+				IsFinish:         bookIsFinish,
+				AddAt:            gtime.New(respBookInfo.BookAddTime),
+				LastUpdateAt:     gtime.New(respBookInfo.BookUptime),
+				DownloadChapters: "[]",
 			}).Insert()
 			if err == nil {
 				bookId, err := bookResult.LastInsertId()
@@ -1116,6 +1117,14 @@ func (s *sCollect) handle(ctx context.Context, source entity.BookSource) (output
 		UpdateAt:      updateDateTime,
 		SourceId:      int(sourceId),
 		Cover:         cover,
+		Chapters:      chaptersOutput.Chapters,
+		CollectWeb: model.CollectWeb{
+			Id:         cw.Id,
+			Name:       cw.Name,
+			Domain:     cw.Domain,
+			CustomRule: cw.CustomRules,
+			Rule:       cw.Rule,
+		},
 	}
 
 	return

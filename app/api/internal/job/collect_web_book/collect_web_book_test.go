@@ -6,15 +6,13 @@ import (
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/hibiken/asynq"
-	global2 "github.com/sea-team/gofound/global"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/composer/event"
-	"jwz_easy/app/api/internal/composer/gofund"
 	"jwz_easy/app/api/internal/conf"
 	"jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/job/collect_web_book"
 	_ "jwz_easy/app/api/internal/logic"
-	_ "jwz_easy/app/api/internal/packed"
+	"jwz_easy/app/api/internal/register"
 	"sync"
 	"testing"
 	"time"
@@ -22,27 +20,18 @@ import (
 	_ "github.com/gogf/gf/contrib/nosql/redis/v2"
 )
 
-func init() {
-	ctx := context.Background()
+func TestCollectWebBookJob_Handle(t *testing.T) {
+	ctx := context.TODO()
+
 	global.Event = &event.Event{}
 	global.Event.Init(conf.Listeners)
+	register.GofundInit(ctx)
+	time.Sleep(9 * time.Second)
 
-	cfg, _ := g.Cfg().Get(ctx, "gofund")
-	var goFundCfg global2.Config
-	_ = cfg.Scan(&goFundCfg)
-	goFundCfg.EnableAdmin = false
-	goFund := gofund.NewGoFund()
-	goFund.Init(ctx, goFundCfg)
-	global.ComposerGoFund = goFund
-	time.Sleep(2 * time.Second)
-}
-
-func TestCollectWebBookJob_Handle(t *testing.T) {
 	collectWebId := 72
 	wg := sync.WaitGroup{}
-	ctx := context.Background()
 
-	for i := 152511; i < 152512; i++ {
+	for i := 152513; i < 152514; i++ {
 		wg.Add(1)
 		go func(i int, wg *sync.WaitGroup) {
 			defer func() {
@@ -52,7 +41,6 @@ func TestCollectWebBookJob_Handle(t *testing.T) {
 			payload := collect_web_book.CollectWebBookPayload{
 				CollectWebId: collectWebId,
 				Url:          fmt.Sprintf("https://www.qishuta.org/du/1/%d/", i),
-				//Url: "https://www.shuhaiju.net/80_80678/",
 			}
 			data, _ := json.Marshal(payload)
 
