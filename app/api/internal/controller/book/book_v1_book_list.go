@@ -22,10 +22,6 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 		}
 	}
 
-	if ids == nil {
-		return
-	}
-
 	result, err := service.Book().List(ctx, model.BookListInput{
 		PageSize:     req.Limit,
 		Keyword:      req.Keyword,
