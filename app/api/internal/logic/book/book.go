@@ -90,7 +90,9 @@ func (s *sBook) listWithBookSource(ctx context.Context, fn ...func(g *gdb.Model)
 	//	return nil, gerror.Cause(err)
 	//}
 	//m := dao.Book.Ctx(ctx).WhereIn("id", dao.BookSource.Ctx(ctx).Fields("book_id").WhereIn("collect_web_id", collectIds))
-	m := dao.Book.Ctx(ctx)
+	m := dao.Book.Ctx(ctx).Fields("id", "author_id", "collect_book_id", "last_book_source_id",
+		"title", "user_collect_number", "description", "cover", "cover_path", "is_finish", "add_at", "last_update_at",
+		"chapter_number", "last_chapter_name", "created_at", "updated_at")
 	for _, fnVal := range fn {
 		m = fnVal(m)
 	}
