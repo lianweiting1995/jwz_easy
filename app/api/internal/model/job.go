@@ -53,8 +53,9 @@ func (c CollectWebBookCron) String() (string, error) {
 }
 
 type UpdateBookCron struct {
-	StartId uint `json:"start_id"`
-	EndId   uint `json:"end_id"`
+	StartId uint   `json:"start_id"`
+	EndId   uint   `json:"end_id"`
+	Ids     []uint `json:"ids"`
 }
 
 func (u UpdateBookCron) String() (string, error) {

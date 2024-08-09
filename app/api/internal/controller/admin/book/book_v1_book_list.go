@@ -1,0 +1,181 @@
+package book
+
+import (
+	"context"
+	"jwz_easy/app/api/internal/dao"
+	"jwz_easy/app/api/internal/helper"
+	"jwz_easy/app/api/internal/model/entity"
+	"jwz_easy/app/api/internal/service"
+
+	"github.com/gogf/gf/v2/errors/gerror"
+
+	"jwz_easy/app/api/admin/book/v1"
+)
+
+func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *v1.BookListRes, err error) {
+
+	var books []entity.Book
+
+	d := dao.Book.Ctx(ctx).Fields("id", "is_finish", "description", "title", "author_id", "cover", "cover_path", "last_update_at", "created_at", "updated_at")
+
+	if req.Keyword != "" {
+		d = d.WhereLike("title", "%"+req.Keyword+"%")
+	}
+	err = d.OrderDesc("id").Page(req.Page, req.PageSize).Scan(&books)
+	if err != nil {
+		return
+	}
+
+	if books == nil {
+		return &v1.BookListRes{
+			List: []v1.Book{},
+		}, nil
+	}
+
+	list := helper.Iterate[entity.Book, *v1.Book](books, func(book entity.Book) *v1.Book {
+		return &v1.Book{
+			ID:           book.Id,
+			Title:        book.Title,
+			Desc:         book.Description,
+			AuthorId:     book.AuthorId,
+			Cover:        service.Book().GetCover(ctx, book),
+			IsFinish:     book.IsFinish,
+			LastUpdateAt: book.LastUpdateAt.String(),
+			CreateAt:     book.CreatedAt.String(),
+			UpdateAt:     book.UpdatedAt.String(),
+		}
+	})
+
+	// 获取作者信息
+	err = getAuthors(ctx, books, list)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	// 获取分类信息
+	err = getCategory(ctx, books, list)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	// 获取标签信息
+	err = getTags(ctx, books, list)
+
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	return &v1.BookListRes{
+		List: helper.Iterate[*v1.Book, v1.Book](list, func(book *v1.Book) v1.Book {
+			return *book
+		}),
+	}, nil
+}
+
+func getAuthors(ctx context.Context, books []entity.Book, returnBook []*v1.Book) error {
+	authorIds := helper.Iterate[entity.Book, int](books, func(book entity.Book) int {
+		return int(book.AuthorId)
+	})
+
+	var authors []entity.Author
+	err := dao.Author.Ctx(ctx).WhereIn("id", authorIds).Scan(&authors)
+	if err != nil {
+		return gerror.Cause(err)
+	}
+	authorMap := helper.Map[entity.Author, uint, string](authors, func(item entity.Author, result map[uint]string) {
+		result[item.Id] = item.Name
+	})
+
+	helper.Each[v1.Book](returnBook, func(book *v1.Book) {
+		if author, ok := authorMap[book.AuthorId]; ok {
+			book.Author = author
+		}
+	})
+
+	return nil
+}
+
+func getCategory(ctx context.Context, books []entity.Book, returnBook []*v1.Book) error {
+	bookIds := helper.Iterate[entity.Book, uint](books, func(book entity.Book) uint {
+		return book.Id
+	})
+
+	var categoryRelation []entity.BookCategoryRelation
+	err := dao.BookCategoryRelation.Ctx(ctx).WhereIn("book_id", bookIds).Scan(&categoryRelation)
+	if err != nil {
+		return gerror.Cause(err)
+	}
+	bookCategoryRelation := helper.Map[entity.BookCategoryRelation, uint, []uint](categoryRelation, func(item entity.BookCategoryRelation, result map[uint][]uint) {
+		result[item.BookId] = append(result[item.BookId], item.CategoryId)
+	})
+
+	categoryIds := helper.Iterate[entity.BookCategoryRelation, uint](categoryRelation, func(relation entity.BookCategoryRelation) uint {
+		return relation.CategoryId
+	})
+	var categories []entity.Category
+	err = dao.Category.Ctx(ctx).WhereIn("id", categoryIds).Fields("id", "name").Scan(&categories)
+	if err != nil {
+		return gerror.Cause(err)
+	}
+	categoryMap := helper.Map[entity.Category, uint, string](categories, func(item entity.Category, result map[uint]string) {
+		result[item.Id] = item.Name
+	})
+
+	helper.Each[v1.Book](returnBook, func(v *v1.Book) {
+		if bookCategoryIds, ok := bookCategoryRelation[v.ID]; ok {
+			v.Categories = helper.Iterate[uint, v1.Category](bookCategoryIds, func(u uint) v1.Category {
+				c := v1.Category{
+					ID: u,
+				}
+				if category, ok := categoryMap[u]; ok {
+					c.Name = category
+				}
+				return c
+			})
+		}
+	})
+
+	return nil
+}
+
+func getTags(ctx context.Context, books []entity.Book, returnBook []*v1.Book) error {
+	bookIds := helper.Iterate[entity.Book, uint](books, func(book entity.Book) uint {
+		return book.Id
+	})
+
+	var tagRelation []entity.BookTagRelation
+	err := dao.BookTagRelation.Ctx(ctx).WhereIn("book_id", bookIds).Scan(&tagRelation)
+	if err != nil {
+		return gerror.Cause(err)
+	}
+	bookTagMap := helper.Map[entity.BookTagRelation, uint, []uint](tagRelation, func(item entity.BookTagRelation, result map[uint][]uint) {
+		result[item.BookId] = append(result[item.BookId], item.TagId)
+	})
+	tagIds := helper.Iterate[entity.BookTagRelation, uint](tagRelation, func(tagRelation entity.BookTagRelation) uint {
+		return tagRelation.TagId
+	})
+	var tags []entity.BookTag
+	err = dao.BookTag.Ctx(ctx).WhereIn("id", tagIds).Scan(&tags)
+	if err != nil {
+		return gerror.Cause(err)
+	}
+	tagMap := helper.Map[entity.BookTag, uint, string](tags, func(item entity.BookTag, result map[uint]string) {
+		result[item.Id] = item.Name
+	})
+	helper.Each[v1.Book](returnBook, func(v *v1.Book) {
+		if tagsIds, ok := bookTagMap[v.ID]; ok {
+			v.Tags = helper.Iterate[uint, v1.Tag](tagsIds, func(u uint) v1.Tag {
+				tag := v1.Tag{
+					ID: u,
+				}
+				if tagName, ok := tagMap[u]; ok {
+					tag.Name = tagName
+				}
+
+				return tag
+			})
+		}
+	})
+
+	return nil
+}

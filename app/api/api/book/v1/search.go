@@ -5,7 +5,7 @@ import (
 )
 
 type SearchRecommendReq struct {
-	g.Meta         `path:"/search/recommend" method:"get" summary:"search recommend"`
+	g.Meta         `path:"/search/recommend" tags:"BookRecommend" method:"get" summary:"search recommend"`
 	SearchKeyWords []string
 }
 

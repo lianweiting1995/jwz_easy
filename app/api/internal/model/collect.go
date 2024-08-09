@@ -37,8 +37,6 @@ type GetBookSourceOutput struct {
 type SaveBookSourceInput struct {
 	Data         []byte
 	BookSourceId uint
-	AnalysisUrl  string
-	Source       int
 }
 
 type CollectContentInput struct {

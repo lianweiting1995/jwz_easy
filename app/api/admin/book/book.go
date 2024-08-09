@@ -1,0 +1,31 @@
+// =================================================================================
+// Code generated and maintained by GoFrame CLI tool. DO NOT EDIT.
+// =================================================================================
+
+package book
+
+import (
+	"context"
+
+	"jwz_easy/app/api/admin/book/v1"
+)
+
+type IBookV1 interface {
+	BookList(ctx context.Context, req *v1.BookListReq) (res *v1.BookListRes, err error)
+	BookCount(ctx context.Context, req *v1.BookCountReq) (res *v1.BookCountRes, err error)
+	BookCreate(ctx context.Context, req *v1.BookCreateReq) (res *v1.BookCreateRes, err error)
+	BookSave(ctx context.Context, req *v1.BookSaveReq) (res *v1.BookSaveRes, err error)
+	BookDel(ctx context.Context, req *v1.BookDelReq) (res *v1.BookDelRes, err error)
+	UpdateBookChapter(ctx context.Context, req *v1.UpdateBookChapterReq) (res *v1.UpdateBookChapterRes, err error)
+	BookDownload(ctx context.Context, req *v1.BookDownloadReq) (res *v1.BookDownloadRes, err error)
+	BookDownloadDel(ctx context.Context, req *v1.BookDownloadDelReq) (res *v1.BookDownloadDelRes, err error)
+	BookDownloadChapter(ctx context.Context, req *v1.BookDownloadChapterReq) (res *v1.BookDownloadChapterRes, err error)
+	BookDownloadChapterDel(ctx context.Context, req *v1.BookDownloadChapterDelReq) (res *v1.BookDownloadChapterDelRes, err error)
+	BookDownloadChapterCreate(ctx context.Context, req *v1.BookDownloadChapterCreateReq) (res *v1.BookDownloadChapterCreateRes, err error)
+	BookDownloadChapterSave(ctx context.Context, req *v1.BookDownloadChapterSaveReq) (res *v1.BookDownloadChapterSaveRes, err error)
+	BookSource(ctx context.Context, req *v1.BookSourceReq) (res *v1.BookSourceRes, err error)
+	BookSourceDetail(ctx context.Context, req *v1.BookSourceDetailReq) (res *v1.BookSourceDetailRes, err error)
+	BookSourceDelete(ctx context.Context, req *v1.BookSourceDeleteReq) (res *v1.BookSourceDeleteRes, err error)
+	BookSourceCreate(ctx context.Context, req *v1.BookSourceCreateReq) (res *v1.BookSourceCreateRes, err error)
+	BookSourceUpdate(ctx context.Context, req *v1.BookSourceUpdateReq) (res *v1.BookSourceUpdateRes, err error)
+}

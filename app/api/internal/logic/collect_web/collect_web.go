@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/errors/gerror"
+	"github.com/gogf/gf/v2/frame/g"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/dao"
@@ -46,17 +47,6 @@ func (s *sCollectWeb) DetailWithDomain(ctx context.Context, input model.CollectW
 	}, gerror.Cause(err)
 }
 
-func (s *sCollectWeb) DetailWithId(ctx context.Context, input model.CollectWebDetailInput) (*model.CollectWebDetailOutput, error) {
-	var collectWeb entity.CollectWeb
-
-	err := dao.CollectWeb.Ctx(ctx).Where("id=?", input.Id).Scan(&collectWeb)
-	if err != nil {
-
-	}
-
-	return nil, nil
-}
-
 func (s *sCollectWeb) FirstCache(ctx context.Context, id int, data *entity.CollectWeb) (err error) {
 	var cwRecord gdb.Record
 	// 获取资源数据
@@ -92,6 +82,15 @@ func (s *sCollectWeb) FirstCacheWithDomain(ctx context.Context, domain string, d
 		return
 	}
 	err = cwRecord.Struct(&data)
+
+	return gerror.Cause(err)
+}
+
+// CleanCache 清理缓存
+func (s *sCollectWeb) CleanCache(ctx context.Context, input model.CleanCacheInput) error {
+	_, err := g.Redis().Del(ctx, fmt.Sprintf("SelectCache:collect_web_show_list"),
+		fmt.Sprintf("SelectCache:collect_web_domain:%s", input.Domain),
+		fmt.Sprintf("SelectCache:collect_web:%d", input.ID))
 
 	return gerror.Cause(err)
 }

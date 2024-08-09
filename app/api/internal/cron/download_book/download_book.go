@@ -28,7 +28,9 @@ func (c *downloadBookCron) Exec(ctx context.Context) (err error) {
 	}
 	// 获取书籍列表
 	var books []entity.Book
-	err = dao.Book.Ctx(ctx).WhereBetween("id", data.StartId, data.EndId).Scan(&books)
+	err = dao.Book.Ctx(ctx).WhereBetween("id", data.StartId, data.EndId).
+		Fields("id", "title", "download_chapters").
+		Scan(&books)
 	if err != nil {
 		return
 	}

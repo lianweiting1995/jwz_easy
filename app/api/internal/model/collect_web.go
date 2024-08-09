@@ -90,3 +90,8 @@ type FormatRequestInput struct {
 	CollectWebId int
 	CollectWeb   *entity.CollectWeb
 }
+
+type CleanCacheInput struct {
+	ID     uint
+	Domain string
+}

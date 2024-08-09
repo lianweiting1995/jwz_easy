@@ -1,0 +1,64 @@
+package v1
+
+import "github.com/gogf/gf/v2/frame/g"
+
+type BookDownloadReq struct {
+	g.Meta `path:"/book/download/:book_id" tags:"Admin,BookDownload" method:"get" summary:"下载的书籍列表"`
+	BookId int `p:"book_id"`
+}
+
+type BookDownloadRes struct {
+	g.Meta `mime:"application/json"`
+}
+
+type BookDownloadDelReq struct {
+	g.Meta `path:"/book/download/:book_id" tags:"Admin,BookDownload" method:"delete" summary:"清空的下载的书籍章节"`
+}
+
+type BookDownloadDelRes struct {
+	g.Meta `mime:"application/json"`
+}
+
+type BookDownloadChapterReq struct {
+	g.Meta `path:"/book/download/:book_id/chapter/:index" tags:"Admin,BookDownload" method:"get" summary:"下载的书籍章节详情"`
+	BookId int `p:"book_id"`
+	Index  int `p:"index"`
+}
+
+type BookDownloadChapterRes struct {
+	g.Meta  `mime:"application/json"`
+	Content string
+}
+
+type BookDownloadChapterDelReq struct {
+	g.Meta `path:"/book/download/:book_id/chapter/:index" tags:"Admin,BookDownload" method:"delete" summary:"删除下载的书籍章节"`
+	BookId int `p:"book_id"`
+	Index  int `p:"index"`
+}
+
+type BookDownloadChapterDelRes struct {
+	g.Meta `mime:"application/json"`
+	Data   string
+}
+
+type BookDownloadChapterCreateReq struct {
+	g.Meta  `path:"/book/download/:book_id/chapter" tags:"Admin,BookDownload" method:"put" summary:"新增下载的书籍章节"`
+	BookId  int    `p:"book_id"`
+	Index   int    `p:"index"`
+	Content string `p:"data"`
+}
+
+type BookDownloadChapterCreateRes struct {
+	g.Meta `mime:"application/json"`
+}
+
+type BookDownloadChapterSaveReq struct {
+	g.Meta  `path:"/book/download/:book_id/chapter/:index" tags:"Admin,BookDownload" method:"post" summary:"更新下载的书籍章节"`
+	BookId  int    `p:"book_id"`
+	Index   int    `p:"index"`
+	Content string `p:"data"`
+}
+
+type BookDownloadChapterSaveRes struct {
+	g.Meta `mime:"application/json"`
+}

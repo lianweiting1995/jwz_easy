@@ -3,6 +3,7 @@ package update_book
 import (
 	"encoding/json"
 	"jwz_easy/app/api/internal/const/book"
+	"jwz_easy/app/api/internal/dao"
 	"sync"
 	"time"
 
@@ -11,7 +12,6 @@ import (
 
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/cron"
-	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/job/update_book"
 	"jwz_easy/app/api/internal/model"
@@ -21,8 +21,6 @@ import (
 type updateBookCron struct {
 	cron.CronParams
 }
-
-var runStatus = false
 
 func (u *updateBookCron) Exec(ctx context.Context) (err error) {
 	var data model.UpdateBookCron
@@ -37,12 +35,21 @@ func (u *updateBookCron) Exec(ctx context.Context) (err error) {
 
 	// 检索是否完结
 	var books []entity.Book
-	err = dao.Book.Ctx(ctx).
-		Where("(cover = '' and last_chapter_name = '') or is_finish <> ?", book.FinishEnd).
-		Where("last_update_at <= ?", time.Now().Add(-24*time.Hour).Format(time.DateTime)).
-		WhereBetween("id", data.StartId, data.EndId).
-		Fields("id").
-		Scan(&books)
+	if data.Ids != nil {
+		err = dao.Book.Ctx(ctx).
+			Where("(cover = '' and last_chapter_name = '') or is_finish <> ?", book.FinishEnd).
+			Where("last_update_at <= ?", time.Now().Add(-24*time.Hour).Format(time.DateTime)).
+			WhereIn("id", data.Ids).
+			Fields("id").
+			Scan(&books)
+	} else {
+		err = dao.Book.Ctx(ctx).
+			Where("(cover = '' and last_chapter_name = '') or is_finish <> ?", book.FinishEnd).
+			Where("last_update_at <= ?", time.Now().Add(-24*time.Hour).Format(time.DateTime)).
+			WhereBetween("id", data.StartId, data.EndId).
+			Fields("id").
+			Scan(&books)
+	}
 	if err != nil {
 		return
 	}

@@ -49,6 +49,7 @@ type Book struct {
 	LastBookSourceId uint64
 	AddAt            *gtime.Time
 	LastChapter      string
+	CreatedAt        *gtime.Time
 }
 
 type BookCate struct {
@@ -171,4 +172,34 @@ type SaveBookChapterInput struct {
 	ChapterName string
 	Index       int
 	Path        string
+}
+
+type SaveBookInput struct {
+	Category         entity.Category
+	Author           string
+	BookName         string
+	Sources          []BookSource // 采集的源
+	Domains          []string     // 采集源的域名
+	BookIntro        string       // 简介
+	CollectSourceUrl string       // 采集的源数据接口
+	Tags             []string     // 标签数据
+	BookFinish       int          // 是否完结：1=已完结
+	DomainRules      map[string]struct {
+		Name string
+		Rule map[string]interface{}
+	} // 域名采集规则
+	BookSourceId uint // 采集的目标源ID
+	Cover        string
+	AddTime      int64  // 添加时间
+	UpTime       string // 更新时间
+	BookAllVisit int    // 浏览量
+}
+
+type BookSource struct {
+	Url           string // 采集链接
+	ChapterNumber int    // 章节数
+	LastChapter   string // 最后的章节
+}
+
+type SaveBookOutput struct {
 }

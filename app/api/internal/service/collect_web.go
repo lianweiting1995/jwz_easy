@@ -16,10 +16,11 @@ type (
 	ICollectWeb interface {
 		// DetailWithDomain 根据域名获取详情
 		DetailWithDomain(ctx context.Context, input model.CollectWebDetailInput) (*model.CollectWebDetailOutput, error)
-		DetailWithId(ctx context.Context, input model.CollectWebDetailInput) (*model.CollectWebDetailOutput, error)
 		FirstCache(ctx context.Context, id int, data *entity.CollectWeb) (err error)
 		// FirstCacheWithDomain 根据域名生成缓存
 		FirstCacheWithDomain(ctx context.Context, domain string, data *entity.CollectWeb) (err error)
+		// CleanCache 清理缓存
+		CleanCache(ctx context.Context, input model.CleanCacheInput) error
 		// GetShowCollectWebIds 获取要展示的站点ID
 		GetShowCollectWebIds(ctx context.Context) ([]uint, error)
 		FormatRequestUrl(ctx context.Context, input model.FormatRequestInput) (string, error)

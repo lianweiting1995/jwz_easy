@@ -127,7 +127,7 @@ type FinishBookListRes struct {
 }
 
 type RankListReq struct {
-	g.Meta   `path:"/rank/:type" tags:"rank" method:"get" summary:"get book rank list"`
+	g.Meta   `path:"/rank/:type" tags:"Rank" method:"get" summary:"get book rank list"`
 	Type     string `v:"required"`
 	PageSize int    `p:"page_size" v:"required|between:1,60#input limit|overwrite number"`
 	Page     int    `v:"required|min:1#page is empty|invalid page"`
@@ -140,7 +140,7 @@ type RankListRes struct {
 }
 
 type BookUpdateReq struct {
-	g.Meta       `path:"/book/:book_id" method:"put" summary:"update book info"`
+	g.Meta       `path:"/book/:book_id" tags:"Book" method:"put" summary:"update book info"`
 	BookId       string `v:"required"`
 	BookSourceId string `v:"required"`
 }
@@ -150,7 +150,7 @@ type BookUpdateRes struct {
 }
 
 type AlterSourceReq struct {
-	g.Meta   `path:"/book/alter-source/:book_id" method:"post" summary:"alter current use source"`
+	g.Meta   `path:"/book/alter-source/:book_id" tags:"Book" method:"post" summary:"alter current use source"`
 	BookId   string `p:"book_id" v:"required"`
 	SourceId string `p:"source_id" v:"required"`
 }

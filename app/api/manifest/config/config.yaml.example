@@ -5,6 +5,9 @@ server:
   serverRoot: "/path/jwz_easy/app/api"
   openapiPath: "/api.json"
   swaggerPath: "/swagger"
+admin:
+  username: admin
+  passwd: 123456
 cron:
   switch: false # 是否开启定时任务
 id_encode_key: "*A#@" # ID混淆key

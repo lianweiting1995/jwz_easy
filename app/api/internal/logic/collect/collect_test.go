@@ -2,20 +2,22 @@ package collect_test
 
 import (
 	"fmt"
+	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
+	_ "github.com/gogf/gf/contrib/nosql/redis/v2"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gcache"
 	"golang.org/x/net/context"
+	"jwz_easy/app/api/internal/composer/event"
+	"jwz_easy/app/api/internal/conf"
+	global2 "jwz_easy/app/api/internal/global"
+	_ "jwz_easy/app/api/internal/logic"
+	"jwz_easy/app/api/internal/logic/collect"
+	"jwz_easy/app/api/internal/model"
+	"jwz_easy/app/api/internal/register"
 	"net/http"
 	"sync"
 	"testing"
 	"time"
-
-	"jwz_easy/app/api/internal/logic/collect"
-	"jwz_easy/app/api/internal/model"
-
-	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
-
-	_ "github.com/gogf/gf/contrib/nosql/redis/v2"
 )
 
 func TestSCollect_Content(t *testing.T) {
@@ -114,4 +116,35 @@ func TestSCollect_BookData(t *testing.T) {
 		panic(err)
 	}
 	fmt.Println(result.Cover, result.UpdateAt, result.LastChapter)
+}
+
+func TestSCollect_SaveBookSource(t *testing.T) {
+	global2.Event = &event.Event{}
+	global2.Event.Init(conf.Listeners)
+	ctx := context.TODO()
+	register.GofundInit(ctx)
+	time.Sleep(2 * time.Second)
+
+	s := collect.New()
+	var sourceId uint = 1460454
+
+	resp, err := s.GetBookSource(ctx, model.GetBookSourceInput{
+		BookSourceId: sourceId,
+	})
+	if err != nil {
+		panic(err)
+	}
+	if resp.Status != http.StatusOK {
+		panic("request failed")
+	}
+
+	err = s.SaveBookSource(ctx, model.SaveBookSourceInput{
+		Data:         resp.Data,
+		BookSourceId: sourceId,
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	time.Sleep(3 * time.Second)
 }
