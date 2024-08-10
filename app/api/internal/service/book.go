@@ -23,6 +23,12 @@ type (
 		DetailWithCache(ctx context.Context, input model.BookDetailInput, refresh bool) (*model.Book, error)
 		// ChaptersSource 获取章节目录
 		ChaptersSource(ctx context.Context, input model.BookChapterSourceIntput) (*model.BookChapterSourceOutput, error)
+		UpdateWithId(ctx context.Context, input model.BookUpdateInput) error
+		Delete(ctx context.Context, input model.BookDelInput) error
+		// Save 保存
+		Save(ctx context.Context, input model.BookSaveInput) error
+		// SaveBook 保存书籍信息
+		SaveBook(ctx context.Context, input model.SaveBookInput) (*model.SaveBookOutput, error)
 		// CacheRankWithNew 缓存新书排行榜
 		CacheRankWithNew(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error)
 		// CacheRankWithUpdate 缓存更新排行榜
@@ -33,22 +39,28 @@ type (
 		CacheRankWithFinish(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error)
 		// RankList 排行榜
 		RankList(ctx context.Context, input model.RankInput) (*model.RankOutput, error)
-		UpdateWithId(ctx context.Context, input model.BookUpdateInput) error
-		Delete(ctx context.Context, input model.BookDelInput) error
-		Save(ctx context.Context, input model.BookSaveInput) error
-		// SaveBookToDisk 保存数据到本地
-		SaveBookToDisk(ctx context.Context, input model.SaveBookToDiskInput) (*model.SaveBookToDiskOutput, error)
+	}
+	IBookChapter interface {
+		// CreateBookChapterContent 新增章节数据
+		CreateBookChapterContent(ctx context.Context, input model.CreateBookChapterContentInput) (*model.SaveBookToDiskOutput, error)
 		// DownloadBookPath 下载章节的文件路径
 		DownloadBookPath(ctx context.Context, input model.DownloadBookPath) string
+		// GetBookChapterContent 获取章节内容
+		GetBookChapterContent(ctx context.Context, input model.GetBookChapterContentInput) ([]byte, error)
 		// SaveBookChapters 保存书籍下载章节位置
 		SaveBookChapters(ctx context.Context, input model.SaveBookChapterInput) error
-		// SaveBook 保存书籍信息
-		SaveBook(ctx context.Context, input model.SaveBookInput) (*model.SaveBookOutput, error)
+		// SaveBookChapterContent 更新本地章节内容
+		SaveBookChapterContent(ctx context.Context, input model.SaveBookChapterContentInput) (*model.SaveBookChapterContentOutput, error)
+		// DelBookChapterContent 删除章节数据
+		DelBookChapterContent(ctx context.Context, input model.DelBookChapterContentInput) error
+		// CleanBookChapterContent 删除书籍下的所有的章节
+		CleanBookChapterContent(ctx context.Context, input model.CleanBookChapterContentInput) error
 	}
 )
 
 var (
-	localBook IBook
+	localBook        IBook
+	localBookChapter IBookChapter
 )
 
 func Book() IBook {
@@ -60,4 +72,15 @@ func Book() IBook {
 
 func RegisterBook(i IBook) {
 	localBook = i
+}
+
+func BookChapter() IBookChapter {
+	if localBookChapter == nil {
+		panic("implement not found for interface IBookChapter, forgot register?")
+	}
+	return localBookChapter
+}
+
+func RegisterBookChapter(i IBookChapter) {
+	localBookChapter = i
 }

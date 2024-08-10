@@ -54,23 +54,12 @@ func (d DownloadContentJob) Handle(ctx context.Context, task *asynq.Task) error 
 		return gerror.Cause(err)
 	}
 
-	downloadResult, err := service.Book().SaveBookToDisk(ctx, model.SaveBookToDiskInput{
+	_, err = service.BookChapter().CreateBookChapterContent(ctx, model.CreateBookChapterContentInput{
 		Id:          payload.BookId,
 		Data:        result,
 		Title:       payload.BookTitle,
 		ChapterName: payload.ChapterName,
 		Index:       int(payload.Index),
-	})
-
-	if err != nil {
-		return gerror.Cause(err)
-	}
-
-	err = service.Book().SaveBookChapters(ctx, model.SaveBookChapterInput{
-		BookId:      payload.BookId,
-		ChapterName: payload.ChapterName,
-		Index:       int(payload.Index),
-		Path:        downloadResult.RelatePath,
 	})
 
 	return gerror.Cause(err)

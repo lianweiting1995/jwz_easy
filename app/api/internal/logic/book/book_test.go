@@ -156,18 +156,3 @@ func TestSBook_FormatBooks(t *testing.T) {
 	fmt.Println("wait insert data")
 	time.Sleep(10 * time.Second)
 }
-
-func TestSBook_SaveBookChapters(t *testing.T) {
-	b := book.New()
-	ctx := context.Background()
-
-	err := b.SaveBookChapters(ctx, model.SaveBookChapterInput{
-		BookId:      1,
-		ChapterName: "章节1",
-		Index:       1,
-		Path:        "demo",
-	})
-	if err != nil {
-		panic(err)
-	}
-}

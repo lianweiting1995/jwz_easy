@@ -1,5 +1,7 @@
 package helper
 
+import "slices"
+
 // Iterate 迭代器，用户返回列表中的数据
 func Iterate[T any, R any](list []T, handle func(T) R) []R {
 	var result []R
@@ -25,4 +27,33 @@ func Map[T any, I uint | int | string, D any](list []T, handle func(item T, resu
 	}
 
 	return result
+}
+
+// ObjSort 对象排序
+func ObjSort[T any](list []T, indexFn func(T) int) []T {
+	var listMap map[int]T
+	var sortList []int
+	for _, val := range list {
+		k := indexFn(val)
+		listMap[k] = val
+		sortList = append(sortList, k)
+	}
+	slices.Sort(sortList)
+	var result []T
+	for _, val := range sortList {
+		result = append(result, listMap[val])
+	}
+
+	return result
+}
+
+// Search 查找数据
+func Search[T any](list []T, checkFn func(T) bool) *T {
+	for _, val := range list {
+		if checkFn(val) {
+			return &val
+		}
+	}
+
+	return nil
 }

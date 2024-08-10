@@ -1,25 +1,21 @@
 package book
 
 import (
-	"bytes"
 	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"jwz_easy/app/api/internal/composer/storage"
 	"jwz_easy/app/api/internal/event"
 	"jwz_easy/app/api/internal/model/do"
 	"net/url"
 	"reflect"
 	"slices"
-	"strconv"
 	"strings"
 	"time"
 
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/os/gtime"
 
-	"github.com/gogf/gf/v2/database/gredis"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	model2 "github.com/sea-team/gofound/searcher/model"
@@ -577,12 +573,9 @@ func (s *sBook) ChaptersSource(ctx context.Context, input model.BookChapterSourc
 	}
 
 	var webCollect entity.CollectWeb
-	err = dao.CollectWeb.Ctx(ctx).Where("id = ?", bookSource.CollectWebId).Scan(&webCollect)
+	err = service.CollectWeb().FirstCache(ctx, int(bookSource.CollectWebId), &webCollect)
 	if err != nil {
 		return nil, gerror.Cause(err)
-	}
-	if webCollect.Status != collect_web.StatusTrue {
-		return nil, gerror.Cause(errors.New("current resource is disable！！"))
 	}
 
 	return &model.BookChapterSourceOutput{
@@ -603,206 +596,6 @@ func (s *sBook) ChaptersSource(ctx context.Context, input model.BookChapterSourc
 	}, nil
 }
 
-// CacheRankWithNew 缓存新书排行榜
-func (s *sBook) CacheRankWithNew(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
-	m, err := s.listWithBookSource(ctx, func(g *gdb.Model) *gdb.Model {
-		g = g.Where("add_at >= ?", time.Now().Add(-30*24*time.Hour).Format(time.DateTime)).
-			Fields("id")
-		return g
-	})
-	if err != nil {
-		return nil, gerror.Cause(err)
-	}
-	var bookLogs []entity.BookLog
-	// 获取新书列表
-	err = dao.BookLog.Ctx(ctx).
-		Where("source = ?", book_log.SourceForeign).
-		Where("book_id in ?", m).
-		Fields("book_id", "pv").
-		OrderDesc("pv").
-		Limit(200).
-		Scan(&bookLogs)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, gerror.Cause(err)
-	}
-
-	return s.cacheRank(ctx, model.CacheRankInput{
-		CacheKey: cacheRankNew,
-		BookLogs: bookLogs,
-	})
-}
-
-// CacheRankWithUpdate 缓存更新排行榜
-func (s *sBook) CacheRankWithUpdate(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
-	m, err := s.listWithBookSource(ctx, func(g *gdb.Model) *gdb.Model {
-		g = g.Where("last_update_at > ?", time.Now().Add(-24*time.Hour).Format(time.DateTime)).
-			Fields("id")
-		return g
-	})
-	if err != nil {
-		return nil, gerror.Cause(err)
-	}
-	var bookLogs []entity.BookLog
-	err = dao.BookLog.Ctx(ctx).
-		Where("book_id in ?", m).
-		Limit(200).
-		OrderDesc("pv").
-		Scan(&bookLogs)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, gerror.Cause(err)
-	}
-
-	return s.cacheRank(ctx, model.CacheRankInput{
-		CacheKey: cacheRankUpdate,
-		BookLogs: bookLogs,
-	})
-}
-
-// CacheRankWithRecommend 缓存推荐数据
-func (s *sBook) CacheRankWithRecommend(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
-	m, err := s.listWithBookSource(ctx, func(g *gdb.Model) *gdb.Model {
-		return g.WhereIn("id", dao.BookRecommend.Ctx(ctx).Fields("book_id")).Fields("id")
-	})
-	if err != nil {
-		return nil, gerror.Cause(err)
-	}
-	var bookLogs []entity.BookLog
-	err = dao.BookLog.Ctx(ctx).
-		Where("book_id in ?", m).
-		Limit(200).
-		OrderDesc("pv").
-		Scan(&bookLogs)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, gerror.Cause(err)
-	}
-
-	return s.cacheRank(ctx, model.CacheRankInput{
-		CacheKey: cacheRankRecommend,
-		BookLogs: bookLogs,
-	})
-}
-
-// CacheRankWithFinish 缓存完本数据
-func (s *sBook) CacheRankWithFinish(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
-	m, err := s.listWithBookSource(ctx, func(g *gdb.Model) *gdb.Model {
-		return g.Where("is_finish = ?", book2.FinishEnd).Fields("id")
-	})
-	if err != nil {
-		return nil, gerror.Cause(err)
-	}
-	var bookLogs []entity.BookLog
-	err = dao.BookLog.Ctx(ctx).
-		Where("book_id in ?", m).
-		Limit(200).
-		OrderDesc("pv").
-		Scan(&bookLogs)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, gerror.Cause(err)
-	}
-
-	return s.cacheRank(ctx, model.CacheRankInput{
-		CacheKey: cacheRankFinish,
-		BookLogs: bookLogs,
-	})
-}
-
-func (s *sBook) cacheRank(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
-	bookLogs := input.BookLogs
-	key := input.CacheKey
-
-	if len(bookLogs) > 0 {
-
-		var members []gredis.ZAddMember
-
-		for _, val := range bookLogs {
-			members = append(members, gredis.ZAddMember{
-				Score:  float64(val.Pv),
-				Member: val.BookId,
-			})
-		}
-
-		option := gredis.ZAddOption{}
-		if len(members) > 1 {
-			_, err := g.Redis().ZAdd(ctx, key, &option, members[0], members[1:]...)
-			if err != nil {
-				return nil, gerror.Cause(err)
-			}
-		} else {
-			_, err := g.Redis().ZAdd(ctx, key, &option, members[0])
-			if err != nil {
-				return nil, gerror.Cause(err)
-			}
-		}
-
-	}
-
-	return nil, nil
-}
-
-// RankList 排行榜
-func (s *sBook) RankList(ctx context.Context, input model.RankInput) (*model.RankOutput, error) {
-	bookIds, count, err := s.rankFromCache(ctx, input)
-	if err != nil {
-		return nil, gerror.Cause(err)
-	}
-
-	if len(bookIds) == 0 {
-		return &model.RankOutput{}, nil
-	}
-	var books []entity.Book
-
-	ids := []string{}
-	sort := "case id"
-
-	for index, id := range bookIds {
-		ids = append(ids, strconv.Itoa(id))
-		sort = fmt.Sprintf("%s when %d then %d", sort, id, index)
-	}
-	sqlStr := fmt.Sprintf("select * from book where id in (%s) and deleted_at is null order by %s end", strings.Join(ids, ","), sort)
-
-	record, err := g.DB().GetAll(ctx, sqlStr)
-	if err != nil {
-		return nil, gerror.Cause(err)
-	}
-	err = record.Structs(&books)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, gerror.Cause(err)
-	}
-
-	reBooks, err := s.FormatBooks(ctx, books)
-
-	return &model.RankOutput{
-		Count: count,
-		Books: reBooks,
-	}, gerror.Cause(err)
-}
-
-func (s *sBook) rankFromCache(ctx context.Context, input model.RankInput) ([]int, int, error) {
-	gVar, err := g.Redis().ZRevRange(ctx, input.Type, 0, -1)
-	if err != nil {
-		return nil, 0, gerror.Cause(err)
-	}
-
-	var bookIds []int
-	err = gVar.Scan(&bookIds)
-	if err != nil {
-		return nil, 0, gerror.Cause(err)
-	}
-
-	count := len(bookIds)
-	start := (input.Page - 1) * input.PageSize
-	end := start + input.PageSize
-	if start > count {
-		return nil, count, nil
-	}
-	if end > count {
-		end = count
-	}
-	bookIds = bookIds[start:end]
-
-	return bookIds, count, nil
-}
-
 func (s *sBook) UpdateWithId(ctx context.Context, input model.BookUpdateInput) error {
 	up := do.Book{
 		LastBookSourceId: input.BookSourceId,
@@ -817,6 +610,7 @@ func (s *sBook) Delete(ctx context.Context, input model.BookDelInput) error {
 	panic("TODO")
 }
 
+// Save 保存
 func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 	var saveBookId int
 	err := g.DB().Transaction(ctx, func(ctx context.Context, tx gdb.TX) error {
@@ -979,42 +773,6 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 	return gerror.Cause(err)
 }
 
-// SaveBookToDisk 保存数据到本地
-func (s *sBook) SaveBookToDisk(ctx context.Context, input model.SaveBookToDiskInput) (*model.SaveBookToDiskOutput, error) {
-	// 获取保存书籍的路径
-	pathVar, err := g.Cfg().Get(ctx, "book.download_path")
-	if err != nil {
-		return nil, gerror.Cause(err)
-	}
-	path := strings.TrimRight(pathVar.String(), "/")
-	relatePath := s.DownloadBookPath(ctx, model.DownloadBookPath{
-		Id:          input.Id,
-		Title:       input.Title,
-		ChapterName: input.ChapterName,
-		Index:       input.Index,
-	})
-	local := storage.NewStorage(storage.NewILocal())
-	err = local.Save(ctx, bytes.NewReader(input.Data), fmt.Sprintf("%s/%s", path, relatePath))
-
-	return &model.SaveBookToDiskOutput{
-		RelatePath: relatePath,
-	}, gerror.Cause(err)
-}
-
-// DownloadBookPath 下载章节的文件路径
-func (s *sBook) DownloadBookPath(ctx context.Context, input model.DownloadBookPath) string {
-	return fmt.Sprintf("%08d-%s/%04d-%s.txt", input.Id, input.Title, input.Index, strings.ReplaceAll(input.ChapterName, "/", "_"))
-}
-
-// SaveBookChapters 保存书籍下载章节位置
-func (s *sBook) SaveBookChapters(ctx context.Context, input model.SaveBookChapterInput) error {
-	_, err := g.DB().Update(ctx, "book",
-		fmt.Sprintf("download_chapters = JSON_ARRAY_APPEND(download_chapters, '$', JSON_OBJECT('index', %d, 'title', '%s', 'path', '%s'))", input.Index, input.ChapterName, input.Path),
-		fmt.Sprintf("id = %d", input.BookId))
-
-	return gerror.Cause(err)
-}
-
 // SaveBook 保存书籍信息
 func (s *sBook) SaveBook(ctx context.Context, input model.SaveBookInput) (*model.SaveBookOutput, error) {
 	// 获取要保存的分类信息
@@ -1029,7 +787,14 @@ func (s *sBook) SaveBook(ctx context.Context, input model.SaveBookInput) (*model
 
 	// 获取书籍信息
 	var book entity.Book
-	if author.Id != 0 {
+	if input.ID != 0 {
+		err = dao.Book.Ctx(ctx).
+			Where("id = ?", input.ID).
+			Scan(&book)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return nil, gerror.Cause(err)
+		}
+	} else if author.Id != 0 {
 		err = dao.Book.Ctx(ctx).
 			Where("title", input.BookName).
 			Where("author_id", author.Id).
@@ -1175,6 +940,7 @@ func (s *sBook) SaveBook(ctx context.Context, input model.SaveBookInput) (*model
 			_, err = tx.Model("book").Ctx(ctx).Where("id", book.Id).Update(do.Book{
 				IsFinish:      bookIsFinish,
 				CollectBookId: input.BookSourceId,
+				AuthorId:      author.Id,
 			})
 			if err != nil {
 				return err
@@ -1186,7 +952,7 @@ func (s *sBook) SaveBook(ctx context.Context, input model.SaveBookInput) (*model
 			_, err = tx.Model("book_log").Ctx(ctx).Where("id = ?", bookLog.Id).Update(do.BookLog{
 				Pv: input.BookAllVisit,
 			})
-		} else {
+		} else if input.CollectSourceUrl != "" {
 			_, err = tx.Model("book_log").Ctx(ctx).Save(do.BookLog{
 				BookId:      book.Id,
 				Pv:          input.BookAllVisit,

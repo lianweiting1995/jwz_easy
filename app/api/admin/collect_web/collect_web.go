@@ -13,6 +13,7 @@ import (
 type ICollectWebV1 interface {
 	CollectWeb(ctx context.Context, req *v1.CollectWebReq) (res *v1.CollectWebRes, err error)
 	CollectWebCreate(ctx context.Context, req *v1.CollectWebCreateReq) (res *v1.CollectWebCreateRes, err error)
+	CollectWebDetail(ctx context.Context, req *v1.CollectWebDetailReq) (res *v1.CollectWebDetailRes, err error)
 	CollectWebSave(ctx context.Context, req *v1.CollectWebSaveReq) (res *v1.CollectWebSaveRes, err error)
 	CollectWebDel(ctx context.Context, req *v1.CollectWebDelReq) (res *v1.CollectWebDelRes, err error)
 	CollectWebSwitch(ctx context.Context, req *v1.CollectWebSwitchReq) (res *v1.CollectWebSwitchRes, err error)

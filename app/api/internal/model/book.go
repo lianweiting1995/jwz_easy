@@ -148,7 +148,7 @@ type BookChapter struct {
 	Path  string `json:"path"`  // 保存的相对位置
 }
 
-type SaveBookToDiskInput struct {
+type CreateBookChapterContentInput struct {
 	Data        []byte
 	Id          int
 	Title       string
@@ -175,6 +175,7 @@ type SaveBookChapterInput struct {
 }
 
 type SaveBookInput struct {
+	ID               uint // 书籍ID
 	Category         entity.Category
 	Author           string
 	BookName         string
@@ -202,4 +203,29 @@ type BookSource struct {
 }
 
 type SaveBookOutput struct {
+}
+
+type GetBookChapterContentInput struct {
+	BookId uint
+	Index  int
+}
+
+type SaveBookChapterContentInput struct {
+	BookId      uint
+	Index       int
+	ChapterName string
+	Data        []byte
+}
+
+type SaveBookChapterContentOutput struct {
+	RelatePath string
+}
+
+type DelBookChapterContentInput struct {
+	BookId uint
+	Index  int
+}
+
+type CleanBookChapterContentInput struct {
+	BookId uint
 }

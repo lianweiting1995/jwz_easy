@@ -16,7 +16,7 @@ type IBookV1 interface {
 	BookCreate(ctx context.Context, req *v1.BookCreateReq) (res *v1.BookCreateRes, err error)
 	BookSave(ctx context.Context, req *v1.BookSaveReq) (res *v1.BookSaveRes, err error)
 	BookDel(ctx context.Context, req *v1.BookDelReq) (res *v1.BookDelRes, err error)
-	UpdateBookChapter(ctx context.Context, req *v1.UpdateBookChapterReq) (res *v1.UpdateBookChapterRes, err error)
+	UpdateBookDetail(ctx context.Context, req *v1.UpdateBookDetailReq) (res *v1.UpdateBookDetailRes, err error)
 	BookDownload(ctx context.Context, req *v1.BookDownloadReq) (res *v1.BookDownloadRes, err error)
 	BookDownloadDel(ctx context.Context, req *v1.BookDownloadDelReq) (res *v1.BookDownloadDelRes, err error)
 	BookDownloadChapter(ctx context.Context, req *v1.BookDownloadChapterReq) (res *v1.BookDownloadChapterRes, err error)
@@ -28,4 +28,6 @@ type IBookV1 interface {
 	BookSourceDelete(ctx context.Context, req *v1.BookSourceDeleteReq) (res *v1.BookSourceDeleteRes, err error)
 	BookSourceCreate(ctx context.Context, req *v1.BookSourceCreateReq) (res *v1.BookSourceCreateRes, err error)
 	BookSourceUpdate(ctx context.Context, req *v1.BookSourceUpdateReq) (res *v1.BookSourceUpdateRes, err error)
+	BookSourceChapters(ctx context.Context, req *v1.BookSourceChaptersReq) (res *v1.BookSourceChaptersRes, err error)
+	BookSourceChapterContent(ctx context.Context, req *v1.BookSourceChapterContentReq) (res *v1.BookSourceChapterContentRes, err error)
 }

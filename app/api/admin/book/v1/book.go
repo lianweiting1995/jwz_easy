@@ -36,7 +36,7 @@ type Book struct {
 	CreateAt     string     `json:"create_at"`
 	UpdateAt     string     `json:"update_at"`
 	Sources      []Source   `json:"sources"`    // 源
-	Categories   []Category `json:"Categories"` // 分类
+	Categories   []Category `json:"categories"` // 分类
 	Tags         []Tag      `json:"tags"`       // 标签
 }
 
@@ -76,6 +76,7 @@ type BookCreateRes struct {
 
 type BookSaveReq struct {
 	g.Meta      `path:"/book/:id" tags:"Admin,Book" method:"post" summary:"更新书籍数据"`
+	ID          uint   `p:"id" v:"required"`
 	Title       string `p:"title" v:"required" description:"标题"`
 	Description string `p:"description" v:"required" description:"简介"`
 	Cover       string `p:"cover" description:"封面"`
@@ -96,11 +97,11 @@ type BookDelRes struct {
 	g.Meta `mime:"application/json"`
 }
 
-type UpdateBookChapterReq struct {
-	g.Meta `path:"/book/:id/update-book-chapter" tags:"Admin,Book" method:"get" summary:"更新书籍章节"`
-	ID     int `p:"id"`
+type UpdateBookDetailReq struct {
+	g.Meta `path:"/book/:id/update-book-detail" tags:"Admin,Book" method:"get" summary:"从网络源更新书籍信息"`
+	ID     uint `p:"id"`
 }
 
-type UpdateBookChapterRes struct {
+type UpdateBookDetailRes struct {
 	g.Meta `mime:"application/json"`
 }

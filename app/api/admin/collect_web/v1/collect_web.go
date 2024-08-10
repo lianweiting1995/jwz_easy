@@ -59,16 +59,16 @@ type CustomRule struct {
 		} `json:"replace"` // 替换
 	} `json:"content"` // 正文的章节规则
 	Info struct {
-		Update      CustomRuleInfo `json:"update"`       // 更新日期
-		LastChapter CustomRuleInfo `json:"last_chapter"` // 最后章节
-		Cover       CustomRuleInfo `json:"cover"`        // 封面
+		Update      CustomRules `json:"update"`       // 更新日期
+		LastChapter CustomRules `json:"last_chapter"` // 最后章节
+		Cover       CustomRules `json:"cover"`        // 封面
 	} `json:"info"` // 书籍内容
 	Meta struct {
 		UpdateFormat string `json:"update_format"` // 爬取的更新时间的格式
 	} `json:"meta"`
 }
 
-type CustomRuleInfo struct {
+type CustomRules struct {
 	Index      int    `json:"index"`
 	Element    string `json:"element"`
 	Split      string `json:"split"`
@@ -99,6 +99,17 @@ type CollectWebCreateReq struct {
 
 type CollectWebCreateRes struct {
 	g.Meta `mime:"application/json"`
+}
+
+type CollectWebDetailReq struct {
+	g.Meta `path:"/collect-web/:id" method:"get" tags:"Admin,CollectWeb" summary:"站点信息"`
+	ID     int `p:"id" v:"required"`
+}
+
+type CollectWebDetailRes struct {
+	g.Meta     `mime:"application/json"`
+	Rule       Rule        `json:"rule"`
+	CustomRule CustomRules `json:"custom_rule"`
 }
 
 type CollectWebSaveReq struct {
