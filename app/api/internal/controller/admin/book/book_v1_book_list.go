@@ -2,10 +2,13 @@ package book
 
 import (
 	"context"
+	"fmt"
+	"github.com/gogf/gf/v2/database/gdb"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
+	"time"
 
 	"github.com/gogf/gf/v2/errors/gerror"
 
@@ -25,7 +28,11 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 			d = d.WhereLike("title", "%"+req.Keyword+"%")
 		}
 	}
-	count, err := d.Count()
+	count, err := d.Cache(gdb.CacheOption{
+		Name:     fmt.Sprintf("admin_book_count:%s", req.Keyword),
+		Duration: 3 * time.Minute,
+		Force:    true,
+	}).Count()
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}

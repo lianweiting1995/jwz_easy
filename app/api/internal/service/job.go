@@ -7,6 +7,7 @@ package service
 
 import (
 	"jwz_easy/app/api/internal/model"
+	"jwz_easy/app/api/internal/model/entity"
 
 	"golang.org/x/net/context"
 )
@@ -14,7 +15,19 @@ import (
 type (
 	IJob interface {
 		GetJobsWithCache(ctx context.Context) (*model.JobOutput, error)
+		// CreateJob 新增定时任务
+		CreateJob(ctx context.Context, input model.CreateJobInput) error
+		// PushJob 投递任务直接运行
+		PushJob(ctx context.Context, input model.PushJobInput) error
 		UpdateJob(ctx context.Context, input model.UpdateJobInput) (*model.UpdateJobOutput, error)
+		// GetCronParams 提取参数
+		GetCronParams(ctx context.Context, input model.GetCronParamsInput) (model.ICron, error)
+		// CleanCache 清理缓存
+		CleanCache(ctx context.Context) error
+		// Detail 获取任务详情
+		Detail(ctx context.Context, input model.CronDetailInput) (*entity.Job, error)
+		// Delete 删除任务
+		Delete(ctx context.Context, input model.CronDelInput) error
 	}
 	IJobLog interface{}
 )

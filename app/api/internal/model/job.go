@@ -19,6 +19,15 @@ type ICron interface {
 	String() (string, error)
 }
 
+type CreateJobInput struct {
+	Name    string
+	State   int
+	Type    int
+	Desc    string
+	Params  ICron
+	Runtime string
+}
+
 type UpdateJobInput struct {
 	Id      uint
 	Name    string
@@ -89,15 +98,34 @@ func (c DownloadBookCron) String() (string, error) {
 	return getString[DownloadBookCron](c)
 }
 
-type stringInterface interface {
+type StringInterface interface {
 	CollectSourceBookCron | CollectWebBookCron | UpdateBookCron | DownloadBookCoverCron | UpdateRankListCron | DownloadBookCron
 }
 
-func getString[T stringInterface](obj T) (string, error) {
+func getString[T StringInterface](obj T) (string, error) {
 	data, err := json.Marshal(obj)
 	if err != nil {
 		return "", err
 	}
 
 	return string(data), err
+}
+
+type PushJobInput struct {
+	Type   int    `json:"type"`   // 任务类型
+	Params ICron  `json:"params"` // 任务参数
+	Name   string `json:"name"`   // 执行名称
+}
+
+type GetCronParamsInput struct {
+	CronType int
+	Params   []byte
+}
+
+type CronDetailInput struct {
+	ID uint
+}
+
+type CronDelInput struct {
+	ID uint
 }

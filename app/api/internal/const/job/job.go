@@ -1,13 +1,13 @@
 package job
 
 const (
-	JobTypeCollectWebBook = iota + 1
-	JobTypeCollectSource
-	JobTypeCollectCover
-	JobTypeBookUpdate
-	JobTypeBookCoverDownload
-	JobTypeUpdateRankList
-	JobTypeDownloadBook
+	JobTypeCollectWebBook    = iota + 1 // 采集指定站点数据
+	JobTypeCollectSource                // 采集源数据
+	JobTypeCollectCover                 // 采集书籍图片
+	JobTypeBookUpdate                   // 更新书籍信息
+	JobTypeBookCoverDownload            // 下载图片
+	JobTypeUpdateRankList               // 更新推荐列表
+	JobTypeDownloadBook                 // 下载书籍内容
 )
 
 const (
