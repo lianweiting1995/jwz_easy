@@ -20,5 +20,4 @@ type IJobV1 interface {
 	JobPush(ctx context.Context, req *v1.JobPushReq) (res *v1.JobPushRes, err error)
 	JobDel(ctx context.Context, req *v1.JobDelReq) (res *v1.JobDelRes, err error)
 	JobLog(ctx context.Context, req *v1.JobLogReq) (res *v1.JobLogRes, err error)
-	JobLogDelete(ctx context.Context, req *v1.JobLogDeleteReq) (res *v1.JobLogDeleteRes, err error)
 }
