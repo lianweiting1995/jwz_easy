@@ -9,7 +9,7 @@ import (
 
 func AdminGroup(s *ghttp.Server) {
 	s.Group("/admin_api/v1", func(group *ghttp.RouterGroup) {
-		group.Middleware(middleware.MiddlewareHandlerResponse).
+		group.Middleware(middleware.MiddlewareHandlerResponse, middleware.MiddlewareCors).
 			Bind(book.NewV1(), collect_web.NewV1())
 	})
 }

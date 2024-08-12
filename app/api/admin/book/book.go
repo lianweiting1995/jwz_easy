@@ -12,7 +12,6 @@ import (
 
 type IBookV1 interface {
 	BookList(ctx context.Context, req *v1.BookListReq) (res *v1.BookListRes, err error)
-	BookCount(ctx context.Context, req *v1.BookCountReq) (res *v1.BookCountRes, err error)
 	BookCreate(ctx context.Context, req *v1.BookCreateReq) (res *v1.BookCreateRes, err error)
 	BookSave(ctx context.Context, req *v1.BookSaveReq) (res *v1.BookSaveRes, err error)
 	BookDel(ctx context.Context, req *v1.BookDelReq) (res *v1.BookDelRes, err error)

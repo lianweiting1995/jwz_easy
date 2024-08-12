@@ -16,12 +16,27 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 
 	var books []entity.Book
 
-	d := dao.Book.Ctx(ctx).Fields("id", "is_finish", "description", "title", "author_id", "cover", "cover_path", "last_update_at", "created_at", "updated_at")
+	d := dao.Book.Ctx(ctx)
 
 	if req.Keyword != "" {
-		d = d.WhereLike("title", "%"+req.Keyword+"%")
+		if req.Match == 0 {
+			d = d.WhereLike("title", req.Keyword+"%")
+		} else {
+			d = d.WhereLike("title", "%"+req.Keyword+"%")
+		}
 	}
-	err = d.OrderDesc("id").Page(req.Page, req.PageSize).Scan(&books)
+	count, err := d.Count()
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	if count == 0 {
+		return &v1.BookListRes{
+			List: []v1.Book{},
+		}, nil
+	}
+
+	err = d.Fields("id", "is_finish", "description", "title", "author_id", "cover", "cover_path", "last_update_at", "created_at", "updated_at").
+		OrderDesc("id").Page(req.Page, req.PageSize).Scan(&books)
 	if err != nil {
 		return
 	}
@@ -69,6 +84,7 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 		List: helper.Iterate[*v1.Book, v1.Book](list, func(book *v1.Book) v1.Book {
 			return *book
 		}),
+		Total: count,
 	}, nil
 }
 

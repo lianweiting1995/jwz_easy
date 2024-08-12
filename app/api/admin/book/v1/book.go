@@ -5,23 +5,15 @@ import "github.com/gogf/gf/v2/frame/g"
 type BookListReq struct {
 	g.Meta   `path:"/book" tags:"Admin,Book" method:"get" summary:"书籍列表"`
 	Keyword  string `p:"keyword"`
-	Page     int    `p:"page" v:"required"`
-	PageSize int    `p:"page_size" v:"required|max:100"`
+	Page     int    `p:"pageNum" v:"required"`
+	PageSize int    `p:"pageSize" v:"required|max:100"`
+	Match    int    `p:"match" description:"匹配模式：0=前缀匹配,1=全局匹配"`
 }
 
 type BookListRes struct {
 	g.Meta `mime:"application/json"`
 	List   []Book `json:"list"`
-}
-
-type BookCountReq struct {
-	g.Meta  `path:"/book/count" tags:"Admin,Book" method:"get" summary:"书籍总数"`
-	Keyword string `p:"keyword"`
-}
-
-type BookCountRes struct {
-	g.Meta `mime:"application/json"`
-	Count  int `json:"count"`
+	Total  int    `json:"total"`
 }
 
 type Book struct {
