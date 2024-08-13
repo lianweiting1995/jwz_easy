@@ -128,8 +128,7 @@ func (s *sBook) listWithNew(ctx context.Context, input model.BookListInput) (*mo
 		m = m.Where("add_at < ?", input.AddAt)
 	}
 	var books []entity.Book
-	err = m.Fields("*").
-		Where("add_at > ?", time.Now().Add(-30*24*time.Hour).Format(time.DateTime)).
+	err = m.Where("add_at > ?", time.Now().Add(-30*24*time.Hour).Format(time.DateTime)).
 		OrderDesc("add_at").
 		Limit(input.PageSize).
 		Scan(&books)
