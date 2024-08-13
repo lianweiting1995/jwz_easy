@@ -8,8 +8,8 @@ import (
 	"jwz_easy/app/api/internal/model"
 )
 
-// modelBookListCover 模型列表转化为输出列表
-func modelBookListCover(ctx context.Context, books []model.Book) ([]v1.BookListDetail, error) {
+// modelBookListFormat 模型列表转化为输出列表
+func modelBookListFormat(ctx context.Context, books []model.Book) ([]v1.BookListDetail, error) {
 	var items []v1.BookListDetail
 
 	confuse := global.IdConfuse

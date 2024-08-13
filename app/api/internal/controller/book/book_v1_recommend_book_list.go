@@ -17,7 +17,7 @@ func (c *ControllerV1) RecommendBookList(ctx context.Context, req *v1.RecommendB
 
 	var list []v1.BookListDetail
 	if err == nil {
-		list, err = modelBookListCover(ctx, result.Books)
+		list, err = modelBookListFormat(ctx, result.Books)
 	}
 
 	if err != nil {

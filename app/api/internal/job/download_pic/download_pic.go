@@ -3,8 +3,10 @@ package download_pic
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"jwz_easy/app/api/internal/dao"
+	err2 "jwz_easy/app/api/internal/err"
 	"jwz_easy/app/api/internal/job"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/do"
@@ -38,7 +40,11 @@ func (d DownloadPicJob) Handle(ctx context.Context, task *asynq.Task) error {
 		IsProxy:    payload.IsProxy,
 	})
 	if err != nil {
-		return err
+		if errors.Is(err, err2.HttpRequestFailed) {
+			return nil
+		} else {
+			return err
+		}
 	}
 
 	switch payload.Type {

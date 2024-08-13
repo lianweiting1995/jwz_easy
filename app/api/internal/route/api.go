@@ -72,6 +72,10 @@ func ApiGroup(s *ghttp.Server) {
 		r.Request.URL = &url.URL{
 			Path: path,
 		}
+		// 为响应设置适当的 Content-Type 和缓存头
+		r.Response.Writer.Header().Set("Cache-Control", "public, max-age=3600") // 设置缓存时间为1小时
+		r.Response.Writer.Header().Set("Content-Type", "png")                   // 根据文件扩展名设置 Content-Type
+
 		staticServer := http.FileServer(http.Dir(coverPath))
 		staticServer.ServeHTTP(r.Response.Writer, r.Request)
 	}

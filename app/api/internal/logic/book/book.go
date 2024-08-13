@@ -415,7 +415,7 @@ func (s *sBook) FormatBooks(ctx context.Context, eBooks []entity.Book) ([]model.
 			Author:      authorStr,
 			AuthorId:    eBook.AuthorId,
 			Title:       eBook.Title,
-			Cover:       eBook.Cover,
+			Cover:       s.GetCover(ctx, eBook),
 			Description: eBook.Description,
 			Tags:        tags,
 			Cates:       cates,
@@ -520,7 +520,7 @@ func (s *sBook) GetCover(ctx context.Context, book entity.Book) string {
 	if book.CoverPath != "" {
 		cover = strings.TrimLeft(book.CoverPath, g.Cfg().MustGet(ctx, "book.cover_path").String())
 		domain := g.Cfg().MustGet(ctx, "book.cover_domain").String()
-		cover = fmt.Sprintf("%s/%s", domain, cover)
+		cover = fmt.Sprintf("%s/cover/%s", domain, cover)
 	}
 
 	return cover

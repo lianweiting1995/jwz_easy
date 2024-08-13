@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"io"
+	err2 "jwz_easy/app/api/internal/err"
 	"net/http"
 	"net/url"
 	"time"
@@ -35,9 +36,12 @@ type sSource struct {
 func (s *sSource) Download(ctx context.Context, input model.DownloadInput) (*model.DownloadOutput, error) {
 	local := storage.NewILocal()
 
-	resp, _, err := requestData(ctx, "GET", input.SourcePath, input.IsProxy, nil)
+	resp, code, err := requestData(ctx, "GET", input.SourcePath, input.IsProxy, nil)
 	if err != nil {
 		return nil, gerror.Cause(err)
+	}
+	if code != http.StatusOK {
+		return nil, gerror.Cause(err2.HttpRequestFailed)
 	}
 
 	var fileName string

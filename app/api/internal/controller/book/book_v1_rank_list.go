@@ -17,7 +17,7 @@ func (c *ControllerV1) RankList(ctx context.Context, req *v1.RankListReq) (res *
 
 	var list []v1.BookListDetail
 	if err == nil {
-		list, err = modelBookListCover(ctx, result.Books)
+		list, err = modelBookListFormat(ctx, result.Books)
 	}
 
 	if err != nil {
