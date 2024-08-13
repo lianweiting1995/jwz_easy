@@ -6,6 +6,7 @@ import (
 	"jwz_easy/app/api/internal/cron/collect_book"
 	"jwz_easy/app/api/internal/cron/collect_web_book"
 	"jwz_easy/app/api/internal/cron/demo"
+	"jwz_easy/app/api/internal/cron/download_book"
 	"jwz_easy/app/api/internal/cron/download_book_cover"
 	"jwz_easy/app/api/internal/cron/update_book"
 	"jwz_easy/app/api/internal/cron/update_rank_list"
@@ -26,6 +27,8 @@ func Cron(t int) cron.ICron {
 		handle = download_book_cover.NewIDownloadBookCoverCron()
 	case job.JobTypeUpdateRankList:
 		handle = update_rank_list.NewIUpdateRankListCron()
+	case job.JobTypeDownloadBook:
+		handle = download_book.NewIDownloadBookCron()
 	default:
 		handle = demo.NewIDemoCron()
 	}
