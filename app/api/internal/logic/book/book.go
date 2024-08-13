@@ -518,9 +518,9 @@ func (s *sBook) Detail(ctx context.Context, input model.BookDetailInput) (*model
 func (s *sBook) GetCover(ctx context.Context, book entity.Book) string {
 	cover := book.Cover
 	if book.CoverPath != "" {
-		cover = g.Cfg().MustGet(ctx, "book.cover_path").String()
+		cover = strings.TrimLeft(book.CoverPath, g.Cfg().MustGet(ctx, "book.cover_path").String())
 		domain := g.Cfg().MustGet(ctx, "book.cover_domain").String()
-		cover = fmt.Sprintf("%s%s", domain, cover)
+		cover = fmt.Sprintf("%s/%s", domain, cover)
 	}
 
 	return cover

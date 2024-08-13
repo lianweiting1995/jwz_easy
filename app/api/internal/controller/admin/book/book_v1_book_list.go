@@ -21,15 +21,15 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 
 	d := dao.Book.Ctx(ctx)
 
-	if req.Keyword != "" {
+	if req.Title != "" {
 		if req.Match == 0 {
-			d = d.WhereLike("title", req.Keyword+"%")
+			d = d.WhereLike("title", req.Title+"%")
 		} else {
-			d = d.WhereLike("title", "%"+req.Keyword+"%")
+			d = d.WhereLike("title", "%"+req.Title+"%")
 		}
 	}
 	count, err := d.Cache(gdb.CacheOption{
-		Name:     fmt.Sprintf("admin_book_count:%s", req.Keyword),
+		Name:     fmt.Sprintf("admin_book_count:%s", req.Title),
 		Duration: 3 * time.Minute,
 		Force:    true,
 	}).Count()
@@ -82,6 +82,11 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 
 	// 获取标签信息
 	err = getTags(ctx, books, list)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	err = getSources(ctx, books, list)
 
 	if err != nil {
 		return nil, gerror.Cause(err)
@@ -198,6 +203,56 @@ func getTags(ctx context.Context, books []entity.Book, returnBook []*v1.Book) er
 				return tag
 			})
 		}
+	})
+
+	return nil
+}
+
+func getSources(ctx context.Context, books []entity.Book, returnBook []*v1.Book) error {
+	bookIds := helper.Iterate[entity.Book, uint](books, func(book entity.Book) uint {
+		return book.Id
+	})
+
+	var sources []entity.BookSource
+	err := dao.BookSource.Ctx(ctx).WhereIn("book_id", bookIds).
+		Fields("id", "collect_web_id", "book_id", "url").
+		OrderDesc("updated_at").
+		Scan(&sources)
+	if err != nil {
+		return gerror.Cause(err)
+	}
+	sourceMap := helper.Map[entity.BookSource, uint, []entity.BookSource](sources, func(item entity.BookSource, result map[uint][]entity.BookSource) {
+		result[item.BookId] = append(result[item.BookId], item)
+	})
+
+	cwIds := helper.Iterate[entity.BookSource, uint](sources, func(source entity.BookSource) uint {
+		return source.CollectWebId
+	})
+	var cws []entity.CollectWeb
+	err = dao.CollectWeb.Ctx(ctx).WhereIn("id", cwIds).Scan(&cws)
+	if err != nil {
+		return gerror.Cause(err)
+	}
+	cwMap := helper.Map[entity.CollectWeb, uint, string](cws, func(item entity.CollectWeb, result map[uint]string) {
+		result[item.Id] = item.Name
+	})
+
+	helper.Each(returnBook, func(v *v1.Book) {
+		var sources []v1.Source
+		if bookSources, ok := sourceMap[v.ID]; ok {
+			for _, bookSource := range bookSources {
+				if cwName, ok := cwMap[bookSource.CollectWebId]; ok {
+					sources = append(sources, v1.Source{
+						SourceId:   bookSource.Id,
+						WebName:    cwName,
+						RequestUrl: bookSource.Url,
+						WebId:      bookSource.CollectWebId,
+					})
+				}
+			}
+		}
+
+		v.Sources = sources
 	})
 
 	return nil

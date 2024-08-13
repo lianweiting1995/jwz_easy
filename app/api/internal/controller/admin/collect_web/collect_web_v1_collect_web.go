@@ -14,8 +14,8 @@ import (
 func (c *ControllerV1) CollectWeb(ctx context.Context, req *v1.CollectWebReq) (res *v1.CollectWebRes, err error) {
 	var collectWebs []entity.CollectWeb
 	d := dao.CollectWeb.Ctx(ctx)
-	if req.Keyword != "" {
-		d = d.WhereLike("name", "%"+req.Keyword+"%")
+	if req.Name != "" {
+		d = d.WhereLike("name", "%"+req.Name+"%")
 	}
 	err = d.Page(req.Page, req.PageSize).OrderDesc("id").Scan(&collectWebs)
 	if err != nil {

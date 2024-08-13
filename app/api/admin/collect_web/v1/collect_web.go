@@ -8,7 +8,7 @@ import (
 
 type CollectWebReq struct {
 	g.Meta   `path:"/collect-web" method:"get" tags:"Admin,CollectWeb" summary:"获取站点列表"`
-	Keyword  string `p:"keyword"`
+	Name     string `p:"name"`
 	Page     int    `p:"page" v:"required"`
 	PageSize int    `p:"page_size" v:"required|max:100"`
 }

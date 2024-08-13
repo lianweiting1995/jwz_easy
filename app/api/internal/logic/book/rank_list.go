@@ -12,6 +12,7 @@ import (
 	book2 "jwz_easy/app/api/internal/const/book"
 	"jwz_easy/app/api/internal/const/book_log"
 	"jwz_easy/app/api/internal/dao"
+	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/entity"
 	"strconv"
@@ -76,21 +77,48 @@ func (s *sBook) CacheRankWithUpdate(ctx context.Context, input model.CacheRankIn
 
 // CacheRankWithRecommend 缓存推荐数据
 func (s *sBook) CacheRankWithRecommend(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
+	// 清理缓存数据
+	_, err := g.Redis().Del(ctx, cacheRankRecommend)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	// 获取推荐数据
+	var recommends []*entity.BookRecommend
+	err = dao.BookRecommend.Ctx(ctx).Scan(&recommends)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	var bookIds []uint
+	recommendMap := map[uint]uint{}
+
+	helper.Each[entity.BookRecommend](recommends, func(e *entity.BookRecommend) {
+		bookIds = append(bookIds, e.BookId)
+		recommendMap[e.BookId] = e.Weight
+	})
+
 	m, err := s.listWithBookSource(ctx, func(g *gdb.Model) *gdb.Model {
-		return g.WhereIn("id", dao.BookRecommend.Ctx(ctx).Fields("book_id")).Fields("id")
+		return g.WhereIn("id", bookIds).Fields("id")
 	})
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
-	var bookLogs []entity.BookLog
-	err = dao.BookLog.Ctx(ctx).
-		Where("book_id in ?", m).
-		Limit(200).
-		OrderDesc("pv").
-		Scan(&bookLogs)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+	var books []entity.Book
+	err = m.Scan(&books)
+	if err != nil {
 		return nil, gerror.Cause(err)
 	}
+
+	bookLogs := helper.Iterate[entity.Book, entity.BookLog](books, func(book entity.Book) entity.BookLog {
+		var weight uint = 0
+		if w, ok := recommendMap[book.Id]; ok {
+			weight = w
+		}
+		return entity.BookLog{
+			Pv:     weight,
+			BookId: book.Id,
+		}
+	})
 
 	return s.cacheRank(ctx, model.CacheRankInput{
 		CacheKey: cacheRankRecommend,
@@ -174,7 +202,7 @@ func (s *sBook) RankList(ctx context.Context, input model.RankInput) (*model.Ran
 		ids = append(ids, strconv.Itoa(id))
 		sort = fmt.Sprintf("%s when %d then %d", sort, id, index)
 	}
-	sqlStr := fmt.Sprintf("select * from book where id in (%s) and deleted_at is null order by %s end", strings.Join(ids, ","), sort)
+	sqlStr := fmt.Sprintf("select id,author_id,collect_book_id,last_book_source_id,title,user_collect_number,description,cover,cover_path,is_finish,add_at,last_update_at,chapter_number,last_chapter_name,created_at,updated_at from book where id in (%s) and deleted_at is null order by %s end", strings.Join(ids, ","), sort)
 
 	record, err := g.DB().GetAll(ctx, sqlStr)
 	if err != nil {

@@ -18,7 +18,7 @@ func TestControllerV1_BookList(t *testing.T) {
 	re, err := b.BookList(ctx, &v1.BookListReq{
 		Page:     2,
 		PageSize: 20,
-		Keyword:  "兔",
+		Title:    "兔",
 	})
 
 	if err != nil {

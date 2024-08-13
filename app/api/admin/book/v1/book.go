@@ -4,7 +4,7 @@ import "github.com/gogf/gf/v2/frame/g"
 
 type BookListReq struct {
 	g.Meta   `path:"/book" tags:"Admin,Book" method:"get" summary:"书籍列表"`
-	Keyword  string `p:"keyword"`
+	Title    string `p:"title"`
 	Page     int    `p:"pageNum" v:"required"`
 	PageSize int    `p:"pageSize" v:"required|max:100"`
 	Match    int    `p:"match" description:"匹配模式：0=前缀匹配,1=全局匹配"`
@@ -46,7 +46,7 @@ type Source struct {
 	SourceId   uint   `json:"id"`
 	WebName    string `json:"web_name"`
 	RequestUrl string `json:"request_url"`
-	WebId      int    `json:"web_id"`
+	WebId      uint   `json:"web_id"`
 }
 
 type BookCreateReq struct {
