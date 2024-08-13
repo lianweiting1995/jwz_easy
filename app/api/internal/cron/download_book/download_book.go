@@ -72,7 +72,7 @@ func (c *downloadBookCron) Exec(ctx context.Context) (err error) {
 				return
 			}
 			for index, bVal := range bookInfo.Chapters {
-				chapterRelatePath := service.Book().DownloadBookPath(ctx, model.DownloadBookPath{
+				chapterRelatePath := service.BookChapter().DownloadBookPath(ctx, model.DownloadBookPath{
 					Id:          int(book.Id),
 					ChapterName: bVal.Name,
 					Index:       index,
