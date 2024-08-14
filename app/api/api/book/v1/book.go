@@ -14,6 +14,7 @@ type BookListReq struct {
 	Limit        int    `p:"limit" v:"required|between:1,60#input limit|overwrite number"`
 	Ids          string `p:"ids"`
 	LastUpdateAt string `p:"last_update_at"`
+	Sex          int    `p:"sex" v:"in:1,2"`
 }
 
 type BookListRes struct {
@@ -81,6 +82,7 @@ type UpdateBookListReq struct {
 	g.Meta       `path:"/book/update" tags:"Book" method:"get" summary:"get update book list"`
 	LastUpdateAt string `p:"last_update_at"`
 	Limit        int    `p:"limit" v:"required|between:1,60#input limit|overwrite number"`
+	Sex          int    `p:"sex" v:"in:1,2"`
 }
 
 type UpdateBookListRes struct {
@@ -93,6 +95,7 @@ type RecommendBookListReq struct {
 	g.Meta       `path:"/book/recommend" tags:"Book" method:"get" summary:"get recommend book list"`
 	Limit        int    `p:"limit" v:"required|between:1,60#input limit|overwrite number"`
 	LastUpdateAt string `p:"last_update_at"`
+	Sex          int    `p:"sex" v:"in:1,2"`
 }
 
 type RecommendBookListRes struct {
@@ -106,6 +109,7 @@ type NewBookListReq struct {
 	LastId string `p:"last_id"`
 	AddAt  string `p:"add_at"`
 	Limit  int    `p:"limit" v:"required|between:1,60#input limit|overwrite number"`
+	Sex    int    `p:"sex" v:"in:1,2"`
 }
 
 type NewBookListRes struct {
@@ -118,6 +122,7 @@ type FinishBookListReq struct {
 	g.Meta       `path:"/book/finish" tags:"Book" method:"get" summary:"get finish book list"`
 	LastUpdateAt string `p:"last_update_at"`
 	Limit        int    `p:"limit" v:"required|between:1,60#input limit|overwrite number"`
+	Sex          int    `p:"sex" v:"in:1,2"`
 }
 
 type FinishBookListRes struct {
@@ -131,6 +136,7 @@ type RankListReq struct {
 	Type     string `v:"required"`
 	PageSize int    `p:"page_size" v:"required|between:1,60#input limit|overwrite number"`
 	Page     int    `v:"required|min:1#page is empty|invalid page"`
+	Sex      int    `p:"sex" v:"in:1,2"`
 }
 
 type RankListRes struct {

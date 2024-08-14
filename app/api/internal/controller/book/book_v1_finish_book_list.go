@@ -13,6 +13,7 @@ func (c *ControllerV1) FinishBookList(ctx context.Context, req *v1.FinishBookLis
 		PageSize:     req.Limit,
 		LastUpdateAt: req.LastUpdateAt,
 		Type:         "finish",
+		Sex:          req.Sex,
 	})
 
 	var list []v1.BookListDetail

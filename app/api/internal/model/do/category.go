@@ -15,6 +15,7 @@ type Category struct {
 	Id        interface{} //
 	Pid       interface{} // 上级ID
 	SourceId  interface{} // 来源ID
+	Sex       interface{} // 频道：1=男频;2=女频
 	Name      interface{} //
 	Icon      interface{} // 分类图标
 	Number    interface{} // 书籍数量

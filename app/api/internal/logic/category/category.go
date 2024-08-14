@@ -4,7 +4,10 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/errors/gerror"
+	"strconv"
+	"time"
 
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/model"
@@ -26,15 +29,15 @@ type sCategory struct {
 
 // List 获取分类列表
 func (s *sCategory) List(ctx context.Context, input model.CategoryListInput) (map[uint]model.CategoryListOutput, error) {
-	var categorys []entity.Category
-	err := dao.Category.Ctx(ctx).Scan(&categorys)
+	var categories []entity.Category
+	err := dao.Category.Ctx(ctx).Where("pid = ?", input.Pid).Scan(&categories)
 	outputs := map[uint]model.CategoryListOutput{}
 
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return outputs, gerror.Cause(err)
 	}
 
-	for _, cVal := range categorys {
+	for _, cVal := range categories {
 		if cVal.Pid > 0 {
 			var parent model.CategoryListOutput
 			if val, ok := outputs[uint(cVal.Pid)]; ok {
@@ -97,4 +100,22 @@ func (s *sCategory) Save(ctx context.Context, input model.CategoryCreateInput) (
 
 func (s *sCategory) BatchSave(ctx context.Context, inputs []model.CategoryCreateInput) error {
 	panic("wait")
+}
+
+// GetSexCateWithCache 获取分类且进行缓存
+func (s *sCategory) GetSexCateWithCache(ctx context.Context, input model.GetCateInput) ([]entity.Category, error) {
+	var category entity.Category
+	err := dao.Category.Ctx(ctx).Where("sex = ? and pid = 0", input.Sex).Scan(&category)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	var categories []entity.Category
+	err = dao.Category.Ctx(ctx).Cache(gdb.CacheOption{
+		Name:     "categories:" + strconv.Itoa(int(input.Sex)),
+		Duration: time.Minute * 20,
+		Force:    true,
+	}).Where("pid = ?", category.Id).Scan(&categories)
+
+	return categories, gerror.Cause(err)
 }

@@ -5,6 +5,7 @@ import (
 	"github.com/gogf/gf/v2/os/gcache"
 	"jwz_easy/app/api/internal/composer/event"
 	"jwz_easy/app/api/internal/conf"
+	"jwz_easy/app/api/internal/const/sex"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/logic/collect"
@@ -65,12 +66,36 @@ func TestSBook_CacheRankWithNew(t *testing.T) {
 	if err != nil {
 		panic(err)
 	}
+	_, err = b.CacheRankWithNew(ctx, model.CacheRankInput{
+		Sex: sex.SexBoy,
+	})
+	if err != nil {
+		panic(err)
+	}
+	_, err = b.CacheRankWithNew(ctx, model.CacheRankInput{
+		Sex: sex.SexGirl,
+	})
+	if err != nil {
+		panic(err)
+	}
 }
 
 func TestSBook_CacheRankWithFinish(t *testing.T) {
 	b := book.New()
 	ctx := context.Background()
 	_, err := b.CacheRankWithFinish(ctx, model.CacheRankInput{})
+	if err != nil {
+		panic(err)
+	}
+	_, err = b.CacheRankWithFinish(ctx, model.CacheRankInput{
+		Sex: sex.SexBoy,
+	})
+	if err != nil {
+		panic(err)
+	}
+	_, err = b.CacheRankWithFinish(ctx, model.CacheRankInput{
+		Sex: sex.SexGirl,
+	})
 	if err != nil {
 		panic(err)
 	}
@@ -83,12 +108,36 @@ func TestSBook_CacheRankWithUpdate(t *testing.T) {
 	if err != nil {
 		panic(err)
 	}
+	_, err = b.CacheRankWithUpdate(ctx, model.CacheRankInput{
+		Sex: sex.SexBoy,
+	})
+	if err != nil {
+		panic(err)
+	}
+	_, err = b.CacheRankWithUpdate(ctx, model.CacheRankInput{
+		Sex: sex.SexGirl,
+	})
+	if err != nil {
+		panic(err)
+	}
 }
 
 func TestSBook_CacheRankWithRecommend(t *testing.T) {
 	b := book.New()
 	ctx := context.Background()
 	_, err := b.CacheRankWithRecommend(ctx, model.CacheRankInput{})
+	if err != nil {
+		panic(err)
+	}
+	_, err = b.CacheRankWithRecommend(ctx, model.CacheRankInput{
+		Sex: sex.SexBoy,
+	})
+	if err != nil {
+		panic(err)
+	}
+	_, err = b.CacheRankWithRecommend(ctx, model.CacheRankInput{
+		Sex: sex.SexGirl,
+	})
 	if err != nil {
 		panic(err)
 	}

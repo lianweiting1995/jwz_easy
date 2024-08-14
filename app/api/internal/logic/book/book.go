@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"jwz_easy/app/api/internal/event"
+	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model/do"
 	"net/url"
 	"reflect"
@@ -87,14 +88,41 @@ func (s *sBook) listWithBookSource(ctx context.Context, fn ...func(g *gdb.Model)
 	//	return nil, gerror.Cause(err)
 	//}
 	//m := dao.Book.Ctx(ctx).WhereIn("id", dao.BookSource.Ctx(ctx).Fields("book_id").WhereIn("collect_web_id", collectIds))
-	m := dao.Book.Ctx(ctx).Fields("id", "author_id", "collect_book_id", "last_book_source_id",
-		"title", "user_collect_number", "description", "cover", "cover_path", "is_finish", "add_at", "last_update_at",
-		"chapter_number", "last_chapter_name", "created_at", "updated_at")
+	m := dao.Book.Ctx(ctx)
 	for _, fnVal := range fn {
-		m = fnVal(m)
+		if fnVal != nil {
+			m = fnVal(m)
+		}
 	}
 
 	return m, nil
+}
+
+// withFields 返回指定字段
+func withFields() func(g *gdb.Model) *gdb.Model {
+	return func(g *gdb.Model) *gdb.Model {
+		return g.Fields("id", "author_id", "collect_book_id", "last_book_source_id",
+			"title", "user_collect_number", "description", "cover", "cover_path", "is_finish", "add_at", "last_update_at",
+			"chapter_number", "last_chapter_name", "created_at", "updated_at")
+	}
+}
+
+// withCategory 分类检索
+func withCategory(ctx context.Context, sex int) func(g *gdb.Model) *gdb.Model {
+	if sex == 0 {
+		return nil
+	}
+	categories, err := service.Category().GetSexCateWithCache(ctx, model.GetCateInput{Sex: sex})
+	if err != nil {
+		return nil
+	}
+
+	cateIds := helper.Iterate[entity.Category, uint](categories, func(category entity.Category) uint {
+		return category.Id
+	})
+	return func(g *gdb.Model) *gdb.Model {
+		return g.WhereIn("id", dao.BookCategoryRelation.Ctx(ctx).WhereIn("category_id", cateIds).Fields("book_id"))
+	}
 }
 
 // listWithRecommend 获取推荐的书籍列表
@@ -102,7 +130,7 @@ func (s *sBook) listWithRecommend(ctx context.Context, input model.BookListInput
 	m, err := s.listWithBookSource(ctx, func(g *gdb.Model) *gdb.Model {
 		g = g.WhereIn("id", dao.BookRecommend.Ctx(ctx).Fields("book_id"))
 		return g
-	})
+	}, withCategory(ctx, input.Sex), withFields())
 	if input.LastUpdateAt != "" {
 		m = m.Where("last_update_at < ?", input.LastUpdateAt)
 	}
@@ -120,7 +148,7 @@ func (s *sBook) listWithRecommend(ctx context.Context, input model.BookListInput
 
 // listWithNew 获取新书列表
 func (s *sBook) listWithNew(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
-	m, err := s.listWithBookSource(ctx)
+	m, err := s.listWithBookSource(ctx, withCategory(ctx, input.Sex), withFields())
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
@@ -128,10 +156,7 @@ func (s *sBook) listWithNew(ctx context.Context, input model.BookListInput) (*mo
 		m = m.Where("add_at < ?", input.AddAt)
 	}
 	var books []entity.Book
-	err = m.Where("add_at > ?", time.Now().Add(-30*24*time.Hour).Format(time.DateTime)).
-		OrderDesc("add_at").
-		Limit(input.PageSize).
-		Scan(&books)
+	err = m.OrderDesc("add_at").Limit(input.PageSize).Scan(&books)
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
@@ -148,7 +173,7 @@ func (s *sBook) listWithNew(ctx context.Context, input model.BookListInput) (*mo
 
 // listWithUpdate 更新列表
 func (s *sBook) listWithUpdate(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
-	m, err := s.listWithBookSource(ctx)
+	m, err := s.listWithBookSource(ctx, withCategory(ctx, input.Sex), withFields())
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
@@ -174,7 +199,7 @@ func (s *sBook) listWithUpdate(ctx context.Context, input model.BookListInput) (
 
 // listWithFinish 获取完结书籍
 func (s *sBook) listWithFinish(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
-	m, err := s.listWithBookSource(ctx)
+	m, err := s.listWithBookSource(ctx, withCategory(ctx, input.Sex), withFields())
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
@@ -278,7 +303,7 @@ func (s *sBook) search(ctx context.Context, input model.BookListInput) (*model.B
 		}
 
 		return g.Limit(input.PageSize).OrderDesc("last_update_at")
-	})
+	}, withCategory(ctx, input.Sex), withFields())
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}

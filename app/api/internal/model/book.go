@@ -2,6 +2,7 @@ package model
 
 import (
 	"github.com/gogf/gf/v2/os/gtime"
+	"jwz_easy/app/api/internal/const/sex"
 	"time"
 
 	"jwz_easy/app/api/internal/model/entity"
@@ -27,6 +28,7 @@ type BookListInput struct {
 	Ids          []int
 	LastUpdateAt string
 	AddAt        string
+	Sex          int // 检索的性别类型
 }
 
 type BookListOutput struct {
@@ -99,6 +101,7 @@ type BookListTabOutput struct {
 
 type RankInput struct {
 	Type     string
+	Sex      sex.Sex
 	LastId   int
 	Page     int
 	PageSize int
@@ -112,6 +115,7 @@ type RankOutput struct {
 type CacheRankInput struct {
 	CacheKey string
 	BookLogs []entity.BookLog
+	Sex      sex.Sex
 }
 
 type CacheRankOutput struct {

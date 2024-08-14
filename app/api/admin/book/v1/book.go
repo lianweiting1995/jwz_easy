@@ -3,11 +3,14 @@ package v1
 import "github.com/gogf/gf/v2/frame/g"
 
 type BookListReq struct {
-	g.Meta   `path:"/book" tags:"Admin,Book" method:"get" summary:"书籍列表"`
-	Title    string `p:"title"`
-	Page     int    `p:"pageNum" v:"required"`
-	PageSize int    `p:"pageSize" v:"required|max:100"`
-	Match    int    `p:"match" description:"匹配模式：0=前缀匹配,1=全局匹配"`
+	g.Meta       `path:"/book" tags:"Admin,Book" method:"get" summary:"书籍列表"`
+	Title        string `p:"title"`
+	Page         int    `p:"pageNum" v:"required"`
+	PageSize     int    `p:"pageSize" v:"required|max:100"`
+	Match        int    `p:"match" description:"匹配模式：0=前缀匹配,1=全局匹配"`
+	CollectWebId int    `p:"collect_web_id" description:"站点ID"`
+	CategoryId   int    `p:"category_id" description:"分类ID"`
+	TagId        int    `p:"tag_id" description:"标签ID"`
 }
 
 type BookListRes struct {
@@ -97,3 +100,26 @@ type UpdateBookDetailReq struct {
 type UpdateBookDetailRes struct {
 	g.Meta `mime:"application/json"`
 }
+
+type CollectWebsReq struct {
+	g.Meta `path:"/book/collect-web" method:"get" tags:"Admin,Book,CollectWeb" summary:"站点列表"`
+}
+
+type CollectWebsRes []CollectWeb
+
+type CollectWeb struct {
+	ID   uint   `json:"id"`
+	Name string `json:"name"`
+}
+
+type TagsReq struct {
+	g.Meta `path:"/book/tags" method:"get" tags:"Admin,Book,Tag" summary:"标签列表"`
+}
+
+type TagsRes []Tag
+
+type CategoriesReq struct {
+	g.Meta `path:"/book/categories" method:"get" tags:"Admin,Book,Category" summary:"分类列表"`
+}
+
+type CategoriesRes []Category

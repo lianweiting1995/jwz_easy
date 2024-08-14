@@ -1,6 +1,7 @@
 package model
 
 type CategoryListInput struct {
+	Pid uint
 }
 
 type CategoryListOutput struct {
@@ -25,4 +26,8 @@ type CategoryCreateInput struct {
 type CategoryCreateOutput struct {
 	ID   uint
 	Name string
+}
+
+type GetCateInput struct {
+	Sex int
 }

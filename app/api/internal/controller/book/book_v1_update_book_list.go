@@ -13,6 +13,7 @@ func (c *ControllerV1) UpdateBookList(ctx context.Context, req *v1.UpdateBookLis
 		PageSize:     req.Limit,
 		LastUpdateAt: req.LastUpdateAt,
 		Type:         "update",
+		Sex:          req.Sex,
 	})
 
 	var list []v1.BookListDetail

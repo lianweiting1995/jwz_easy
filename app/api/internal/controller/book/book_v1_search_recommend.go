@@ -84,7 +84,7 @@ func (c *ControllerV1) SearchRecommend(ctx context.Context, req *v1.SearchRecomm
 				Scan(&userHistory)
 			if err == nil {
 				for _, val := range userHistory {
-					history = append(history, val.Key)
+					history = append(history, val.Keyword)
 				}
 			}
 		}

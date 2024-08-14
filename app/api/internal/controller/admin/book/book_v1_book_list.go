@@ -2,15 +2,11 @@ package book
 
 import (
 	"context"
-	"fmt"
-	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/errors/gerror"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
-	"time"
-
-	"github.com/gogf/gf/v2/errors/gerror"
 
 	"jwz_easy/app/api/admin/book/v1"
 )
@@ -21,6 +17,18 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 
 	d := dao.Book.Ctx(ctx)
 
+	if req.CategoryId != 0 {
+		d = d.WhereIn("id", dao.BookCategoryRelation.Ctx(ctx).Where("category_id = ?", req.CategoryId).Fields("book_id"))
+	}
+
+	if req.TagId != 0 {
+		d = d.WhereIn("id", dao.BookTagRelation.Ctx(ctx).Where("tag_id = ?", req.TagId).Fields("book_id"))
+	}
+
+	if req.CollectWebId != 0 {
+		d = d.WhereIn("id", dao.BookSource.Ctx(ctx).Where("collect_web_id = ?", req.CollectWebId).Fields("book_id"))
+	}
+
 	if req.Title != "" {
 		if req.Match == 0 {
 			d = d.WhereLike("title", req.Title+"%")
@@ -28,11 +36,7 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 			d = d.WhereLike("title", "%"+req.Title+"%")
 		}
 	}
-	count, err := d.Cache(gdb.CacheOption{
-		Name:     fmt.Sprintf("admin_book_count:%s", req.Title),
-		Duration: 3 * time.Minute,
-		Force:    true,
-	}).Count()
+	count, err := d.Count()
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}

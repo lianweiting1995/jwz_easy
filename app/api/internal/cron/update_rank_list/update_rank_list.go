@@ -3,6 +3,7 @@ package update_rank_list
 import (
 	"context"
 	"encoding/json"
+	"jwz_easy/app/api/internal/const/sex"
 	"jwz_easy/app/api/internal/cron"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
@@ -23,12 +24,52 @@ func (c *updateRankListCron) Exec(ctx context.Context) (err error) {
 		switch val {
 		case "update":
 			_, err = service.Book().CacheRankWithUpdate(ctx, model.CacheRankInput{})
+			if err == nil {
+				_, err = service.Book().CacheRankWithUpdate(ctx, model.CacheRankInput{
+					Sex: sex.SexBoy,
+				})
+			}
+			if err == nil {
+				_, err = service.Book().CacheRankWithUpdate(ctx, model.CacheRankInput{
+					Sex: sex.SexGirl,
+				})
+			}
 		case "finish":
 			_, err = service.Book().CacheRankWithFinish(ctx, model.CacheRankInput{})
+			if err == nil {
+				_, err = service.Book().CacheRankWithFinish(ctx, model.CacheRankInput{
+					Sex: sex.SexBoy,
+				})
+			}
+			if err == nil {
+				_, err = service.Book().CacheRankWithFinish(ctx, model.CacheRankInput{
+					Sex: sex.SexGirl,
+				})
+			}
 		case "recommend":
 			_, err = service.Book().CacheRankWithRecommend(ctx, model.CacheRankInput{})
+			if err == nil {
+				_, err = service.Book().CacheRankWithRecommend(ctx, model.CacheRankInput{
+					Sex: sex.SexBoy,
+				})
+			}
+			if err == nil {
+				_, err = service.Book().CacheRankWithRecommend(ctx, model.CacheRankInput{
+					Sex: sex.SexGirl,
+				})
+			}
 		case "new":
 			_, err = service.Book().CacheRankWithNew(ctx, model.CacheRankInput{})
+			if err == nil {
+				_, err = service.Book().CacheRankWithNew(ctx, model.CacheRankInput{
+					Sex: sex.SexBoy,
+				})
+			}
+			if err == nil {
+				_, err = service.Book().CacheRankWithNew(ctx, model.CacheRankInput{
+					Sex: sex.SexGirl,
+				})
+			}
 		}
 	}
 

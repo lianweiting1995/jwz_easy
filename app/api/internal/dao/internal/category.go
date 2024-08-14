@@ -23,6 +23,7 @@ type CategoryColumns struct {
 	Id        string //
 	Pid       string // 上级ID
 	SourceId  string // 来源ID
+	Sex       string // 频道：1=男频;2=女频
 	Name      string //
 	Icon      string // 分类图标
 	Number    string // 书籍数量
@@ -36,6 +37,7 @@ var categoryColumns = CategoryColumns{
 	Id:        "id",
 	Pid:       "pid",
 	SourceId:  "source_id",
+	Sex:       "sex",
 	Name:      "name",
 	Icon:      "icon",
 	Number:    "number",

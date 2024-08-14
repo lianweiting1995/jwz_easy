@@ -13,6 +13,7 @@ func (c *ControllerV1) RecommendBookList(ctx context.Context, req *v1.RecommendB
 		PageSize:     req.Limit,
 		LastUpdateAt: req.LastUpdateAt,
 		Type:         "recommend",
+		Sex:          req.Sex,
 	})
 
 	var list []v1.BookListDetail

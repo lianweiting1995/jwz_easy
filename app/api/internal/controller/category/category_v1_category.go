@@ -2,6 +2,9 @@ package category
 
 import (
 	"context"
+	"github.com/gogf/gf/v2/errors/gerror"
+	"jwz_easy/app/api/internal/helper"
+	"jwz_easy/app/api/internal/model/entity"
 
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
@@ -10,20 +13,19 @@ import (
 )
 
 func (c *ControllerV1) Category(ctx context.Context, req *v1.CategoryReq) (res *v1.CategoryRes, err error) {
-	result, err := service.Category().List(ctx, model.CategoryListInput{})
+	result, err := service.Category().GetSexCateWithCache(ctx, model.GetCateInput{
+		Sex: req.Sex,
+	})
 	if err != nil {
-		return
+		return nil, gerror.Cause(err)
 	}
-	var items []v1.Item
-	for _, val := range result {
-		for _, child := range val.Children {
-			items = append(items, v1.Item{
-				Id: child.ID,
-				//Icon: child.Icon,
-				Name: child.Name,
-			})
+	items := helper.Iterate[entity.Category, v1.Item](result, func(category entity.Category) v1.Item {
+		return v1.Item{
+			Name: category.Name,
+			Id:   category.Id,
 		}
-	}
+	})
+
 	return &v1.CategoryRes{
 		Items: items,
 	}, nil

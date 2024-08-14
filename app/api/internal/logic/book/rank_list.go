@@ -17,16 +17,14 @@ import (
 	"jwz_easy/app/api/internal/model/entity"
 	"strconv"
 	"strings"
-	"time"
 )
 
 // CacheRankWithNew 缓存新书排行榜
 func (s *sBook) CacheRankWithNew(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
 	m, err := s.listWithBookSource(ctx, func(g *gdb.Model) *gdb.Model {
-		g = g.Where("add_at >= ?", time.Now().Add(-30*24*time.Hour).Format(time.DateTime)).
-			Fields("id")
+		g = g.Fields("id").OrderDesc("add_at")
 		return g
-	})
+	}, withCategory(ctx, input.Sex.Int()))
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
@@ -46,16 +44,16 @@ func (s *sBook) CacheRankWithNew(ctx context.Context, input model.CacheRankInput
 	return s.cacheRank(ctx, model.CacheRankInput{
 		CacheKey: cacheRankNew,
 		BookLogs: bookLogs,
+		Sex:      input.Sex,
 	})
 }
 
 // CacheRankWithUpdate 缓存更新排行榜
 func (s *sBook) CacheRankWithUpdate(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
 	m, err := s.listWithBookSource(ctx, func(g *gdb.Model) *gdb.Model {
-		g = g.Where("last_update_at > ?", time.Now().Add(-24*time.Hour).Format(time.DateTime)).
-			Fields("id")
+		g = g.Fields("id").OrderDesc("last_update_at")
 		return g
-	})
+	}, withCategory(ctx, input.Sex.Int()))
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
@@ -72,13 +70,19 @@ func (s *sBook) CacheRankWithUpdate(ctx context.Context, input model.CacheRankIn
 	return s.cacheRank(ctx, model.CacheRankInput{
 		CacheKey: cacheRankUpdate,
 		BookLogs: bookLogs,
+		Sex:      input.Sex,
 	})
 }
 
 // CacheRankWithRecommend 缓存推荐数据
 func (s *sBook) CacheRankWithRecommend(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
+	key := cacheRankRecommend
+	if input.Sex != "" {
+		key = fmt.Sprintf("%s:%d", cacheRankRecommend, input.Sex.Int())
+	}
+
 	// 清理缓存数据
-	_, err := g.Redis().Del(ctx, cacheRankRecommend)
+	_, err := g.Redis().Del(ctx, key)
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
@@ -99,7 +103,7 @@ func (s *sBook) CacheRankWithRecommend(ctx context.Context, input model.CacheRan
 
 	m, err := s.listWithBookSource(ctx, func(g *gdb.Model) *gdb.Model {
 		return g.WhereIn("id", bookIds).Fields("id")
-	})
+	}, withCategory(ctx, input.Sex.Int()))
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
@@ -123,14 +127,17 @@ func (s *sBook) CacheRankWithRecommend(ctx context.Context, input model.CacheRan
 	return s.cacheRank(ctx, model.CacheRankInput{
 		CacheKey: cacheRankRecommend,
 		BookLogs: bookLogs,
+		Sex:      input.Sex,
 	})
 }
 
 // CacheRankWithFinish 缓存完本数据
 func (s *sBook) CacheRankWithFinish(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
 	m, err := s.listWithBookSource(ctx, func(g *gdb.Model) *gdb.Model {
-		return g.Where("is_finish = ?", book2.FinishEnd).Fields("id")
-	})
+		return g.Where("is_finish = ?", book2.FinishEnd).
+			Fields("id").
+			OrderDesc("last_update_at")
+	}, withCategory(ctx, input.Sex.Int()))
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
@@ -147,12 +154,16 @@ func (s *sBook) CacheRankWithFinish(ctx context.Context, input model.CacheRankIn
 	return s.cacheRank(ctx, model.CacheRankInput{
 		CacheKey: cacheRankFinish,
 		BookLogs: bookLogs,
+		Sex:      input.Sex,
 	})
 }
 
 func (s *sBook) cacheRank(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
 	bookLogs := input.BookLogs
 	key := input.CacheKey
+	if input.Sex.Int() != 0 {
+		key = fmt.Sprintf("%s:%d", input.CacheKey, input.Sex.Int())
+	}
 
 	if len(bookLogs) > 0 {
 
@@ -222,7 +233,12 @@ func (s *sBook) RankList(ctx context.Context, input model.RankInput) (*model.Ran
 }
 
 func (s *sBook) rankFromCache(ctx context.Context, input model.RankInput) ([]int, int, error) {
-	gVar, err := g.Redis().ZRevRange(ctx, input.Type, 0, -1)
+	key := input.Type
+	if input.Sex.Int() != 0 {
+		key = fmt.Sprintf("%s:%d", input.Type, input.Sex.Int())
+	}
+
+	gVar, err := g.Redis().ZRevRange(ctx, key, 0, -1)
 	if err != nil {
 		return nil, 0, gerror.Cause(err)
 	}

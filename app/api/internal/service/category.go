@@ -8,6 +8,7 @@ package service
 import (
 	"context"
 	"jwz_easy/app/api/internal/model"
+	"jwz_easy/app/api/internal/model/entity"
 )
 
 type (
@@ -16,6 +17,8 @@ type (
 		List(ctx context.Context, input model.CategoryListInput) (map[uint]model.CategoryListOutput, error)
 		Save(ctx context.Context, input model.CategoryCreateInput) (*model.CategoryCreateOutput, error)
 		BatchSave(ctx context.Context, inputs []model.CategoryCreateInput) error
+		// GetSexCateWithCache 获取分类且进行缓存
+		GetSexCateWithCache(ctx context.Context, input model.GetCateInput) ([]entity.Category, error)
 	}
 )
 

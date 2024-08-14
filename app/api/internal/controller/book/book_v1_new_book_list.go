@@ -13,6 +13,7 @@ func (c *ControllerV1) NewBookList(ctx context.Context, req *v1.NewBookListReq) 
 		PageSize: req.Limit,
 		AddAt:    req.AddAt,
 		Type:     "new",
+		Sex:      req.Sex,
 	})
 
 	var list []v1.BookListDetail

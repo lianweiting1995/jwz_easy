@@ -4,6 +4,7 @@ import "github.com/gogf/gf/v2/frame/g"
 
 type CategoryReq struct {
 	g.Meta `path:"/category" tags:"Category" method:"get" summary:"get category list"`
+	Sex    int `p:"sex" v:"required|in:1,2"`
 }
 
 type CategoryRes struct {
