@@ -36,12 +36,12 @@ func TestDownloadContentJob_Handle(t *testing.T) {
 
 func TestDownloadContentJob_Handle3(t *testing.T) {
 	data := []byte(`{
-  "BookId": 122,
-  "Index": 7,
-  "Url": "http://www.zwwx8a.com/book/63/63986/241022.html",
-  "BookTitle": "第一兵王",
-  "ChapterName": "第8章 拿命来偿！",
-  "CollectWebId": 6
+  "BookId": 20,
+  "Index": 35,
+  "Url": "http://23shu8.net/txt/163388/192287001/",
+  "BookTitle": "诸天游戏登录器",
+  "ChapterName": "第三十四章 烈阳大成，杀入敌营！",
+  "CollectWebId": 20
 }`)
 	ctx := context.Background()
 	var payload download_content.DownloadContentPayload

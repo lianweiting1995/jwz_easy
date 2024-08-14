@@ -78,7 +78,8 @@ func (a *asynqQueue) Init(ctx context.Context, jobs map[string]any) error {
 
 	mux := asynq.NewServeMux()
 	l := helper.Logger{
-		Ctx: ctx,
+		Ctx:  ctx,
+		Name: "job",
 	}
 
 	for name, handle := range jobs {
