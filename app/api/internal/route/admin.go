@@ -5,6 +5,7 @@ import (
 	"jwz_easy/app/api/internal/controller/admin/book"
 	"jwz_easy/app/api/internal/controller/admin/collect_web"
 	"jwz_easy/app/api/internal/controller/admin/job"
+	"jwz_easy/app/api/internal/controller/admin/system"
 	"jwz_easy/app/api/internal/middleware"
 	"jwz_easy/app/api/resource"
 	"net/http"
@@ -15,7 +16,7 @@ import (
 func AdminGroup(s *ghttp.Server) {
 	s.Group("/admin_api/v1", func(group *ghttp.RouterGroup) {
 		group.Middleware(middleware.MiddlewareHandlerResponse, middleware.MiddlewareCors).
-			Bind(book.NewV1(), collect_web.NewV1(), job.NewV1())
+			Bind(book.NewV1(), collect_web.NewV1(), job.NewV1(), system.NewV1())
 	})
 
 	staticFn := func(r *ghttp.Request) {

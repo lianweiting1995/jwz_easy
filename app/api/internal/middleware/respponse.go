@@ -47,9 +47,13 @@ func MiddlewareHandlerResponse(r *ghttp.Request) {
 		}
 	}
 
-	r.Response.WriteJson(ghttp.DefaultHandlerResponse{
-		Code:    code.Code(),
-		Message: msg,
-		Data:    res,
+	r.Response.WriteJson(struct {
+		Code int         `json:"code"`
+		Msg  string      `json:"msg"`
+		Data interface{} `json:"data"`
+	}{
+		Code: code.Code(),
+		Msg:  msg,
+		Data: res,
 	})
 }
