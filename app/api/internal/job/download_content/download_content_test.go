@@ -36,12 +36,12 @@ func TestDownloadContentJob_Handle(t *testing.T) {
 
 func TestDownloadContentJob_Handle3(t *testing.T) {
 	data := []byte(`{
-  "BookId": 119,
-  "Index": 69,
-  "Url": "http://www.rmtxt.com/html/53/53117/30658399.html",
-  "BookTitle": "蛮荒夫君甜甜哒",
-  "ChapterName": "第70章 宇也会帮她怼人",
-  "CollectWebId": 5
+  "BookId": 122,
+  "Index": 7,
+  "Url": "http://www.zwwx8a.com/book/63/63986/241022.html",
+  "BookTitle": "第一兵王",
+  "ChapterName": "第8章 拿命来偿！",
+  "CollectWebId": 6
 }`)
 	ctx := context.Background()
 	var payload download_content.DownloadContentPayload

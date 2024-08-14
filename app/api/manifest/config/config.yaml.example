@@ -70,6 +70,11 @@ asynq:
       retry_time: 60
       max_retry: 3
       queue: 2
+    - name: "job:push_download_book_job" # 投递下载书籍任务
+      retry_time: 60
+      max_retry: 3
+      queue: 10
+      concurrency: 20 # 运行线程数
   admin:
     port: 9876
     redis_addr: 127.0.0.1:6378
