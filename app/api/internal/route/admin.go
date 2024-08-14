@@ -6,6 +6,10 @@ import (
 	"jwz_easy/app/api/internal/controller/admin/collect_web"
 	"jwz_easy/app/api/internal/controller/admin/job"
 	"jwz_easy/app/api/internal/middleware"
+	"jwz_easy/app/api/resource"
+	"net/http"
+	"net/url"
+	"strings"
 )
 
 func AdminGroup(s *ghttp.Server) {
@@ -13,4 +17,15 @@ func AdminGroup(s *ghttp.Server) {
 		group.Middleware(middleware.MiddlewareHandlerResponse, middleware.MiddlewareCors).
 			Bind(book.NewV1(), collect_web.NewV1(), job.NewV1())
 	})
+
+	staticFn := func(r *ghttp.Request) {
+		staticServer := http.FileServer(http.FS(resource.Admin))
+		path := strings.Replace(r.Request.RequestURI, "/admin", "admin/dist", 1)
+
+		r.Request.URL = &url.URL{
+			Path: path,
+		}
+		staticServer.ServeHTTP(r.Response.Writer, r.Request)
+	}
+	s.BindHandler("GET:/admin/*", staticFn)
 }
