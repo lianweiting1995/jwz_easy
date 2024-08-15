@@ -31,7 +31,7 @@ func Map[T any, I uint | int | string, D any](list []T, handle func(item T, resu
 
 // ObjSort 对象排序
 func ObjSort[T any](list []T, indexFn func(T) int) []T {
-	var listMap map[int]T
+	listMap := make(map[int]T)
 	var sortList []int
 	for _, val := range list {
 		k := indexFn(val)

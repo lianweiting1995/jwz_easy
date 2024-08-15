@@ -214,6 +214,10 @@ type GetBookChapterContentInput struct {
 	Index  int
 }
 
+type GetPathContentInput struct {
+	Path string
+}
+
 type SaveBookChapterContentInput struct {
 	BookId      uint
 	Index       int
@@ -232,4 +236,9 @@ type DelBookChapterContentInput struct {
 
 type CleanBookChapterContentInput struct {
 	BookId uint
+}
+
+type ChapterListWithBookInput struct {
+	BookId uint
+	Book   *entity.Book
 }

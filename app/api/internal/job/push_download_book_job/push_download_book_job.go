@@ -78,7 +78,6 @@ func (p PushDownloadBookJobJob) Exec(ctx context.Context, data []byte) error {
 			CollectWebId: int(bookInfo.CollectWeb.Id),
 			ChapterName:  bVal.Name,
 		}
-		continue
 		err = q.SendJob(ctx, download_content.DownloadContentName, jobParams)
 		if err != nil {
 			return gerror.Cause(err)

@@ -33,8 +33,30 @@ func NewBookChapter() service.IBookChapter {
 	return &sBookChapter{}
 }
 
+func (s *sBookChapter) ChapterListWithBook(ctx context.Context, input model.ChapterListWithBookInput) ([]model.BookChapter, error) {
+	if input.Book == nil {
+		err := dao.Book.Ctx(ctx).Where("id = ?", input.BookId).Scan(&input.Book)
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
+	}
+
+	var chapters []model.BookChapter
+	err := json.Unmarshal([]byte(input.Book.DownloadChapters), &chapters)
+
+	// 章节排序
+	chapters = helper.ObjSort[model.BookChapter](chapters, func(chapter model.BookChapter) int {
+		return chapter.Index
+	})
+
+	return chapters, gerror.Cause(err)
+}
+
 // CreateBookChapterContent 新增章节数据
 func (s *sBookChapter) CreateBookChapterContent(ctx context.Context, input model.CreateBookChapterContentInput) (*model.SaveBookToDiskOutput, error) {
+	// 处理章节特殊名称
+	input.ChapterName = formatChapterName(input.ChapterName)
+
 	// 获取保存书籍的路径
 	path := g.Cfg().MustGet(ctx, "book.download_path").String()
 	path = strings.TrimRight(path, "/")
@@ -62,9 +84,17 @@ func (s *sBookChapter) CreateBookChapterContent(ctx context.Context, input model
 	}, gerror.Cause(err)
 }
 
+// 格式化章节名称
+func formatChapterName(chapterName string) string {
+	chapterName = strings.ReplaceAll(chapterName, "/", "_")
+	chapterName = strings.ReplaceAll(chapterName, `'`, `’`)
+
+	return chapterName
+}
+
 // DownloadBookPath 下载章节的文件路径
 func (s *sBookChapter) DownloadBookPath(ctx context.Context, input model.DownloadBookPath) string {
-	return fmt.Sprintf("%08d-%s/%04d-%s.txt", input.Id, input.Title, input.Index, strings.ReplaceAll(input.ChapterName, "/", "_"))
+	return fmt.Sprintf("%08d-%s/%04d-%s.txt", input.Id, input.Title, input.Index, formatChapterName(input.ChapterName))
 }
 
 // GetBookChapterContent 获取章节内容
@@ -101,6 +131,23 @@ func (s *sBookChapter) GetBookChapterContent(ctx context.Context, input model.Ge
 	return data, gerror.Cause(err)
 }
 
+// GetBookChapterContentWithPath 根据路径获取章节内容
+func (s *sBookChapter) GetBookChapterContentWithPath(ctx context.Context, input model.GetPathContentInput) ([]byte, error) {
+	path := g.Cfg().MustGet(ctx, "book.download_path").String()
+	path = strings.TrimRight(path, "/")
+	fullPath := fmt.Sprintf("%s/%s", path, input.Path)
+	fp, err := os.Stat(fullPath)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	if fp.IsDir() {
+		return nil, gerror.New("current path is dir")
+	}
+	data, err := os.ReadFile(fullPath)
+
+	return data, gerror.Cause(err)
+}
+
 // SaveBookChapters 保存书籍下载章节位置
 func (s *sBookChapter) SaveBookChapters(ctx context.Context, input model.SaveBookChapterInput) error {
 	_, err := g.DB().Update(ctx, "book",
@@ -119,6 +166,7 @@ func (s *sBookChapter) SaveBookChapterContent(ctx context.Context, input model.S
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
+	input.ChapterName = formatChapterName(input.ChapterName)
 	path := g.Cfg().MustGet(ctx, "book.download_path").String()
 	path = strings.TrimRight(path, "/")
 	relatePath := s.DownloadBookPath(ctx, model.DownloadBookPath{

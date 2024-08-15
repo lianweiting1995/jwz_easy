@@ -5,9 +5,12 @@ import (
 	"errors"
 	"fmt"
 	"github.com/gogf/gf/v2/frame/g"
+	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/event"
 	"jwz_easy/app/api/internal/global"
+	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model"
+	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
 	"strings"
 	"time"
@@ -22,6 +25,34 @@ func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res
 	sourceId, err := global.IdConfuse.Decode(sourceEncodeId)
 	if err != nil {
 		return
+	}
+
+	// 解析书籍ID
+	var bookId int64
+	if req.BookId != "" {
+		bookId, _ = global.IdConfuse.Decode(req.BookId)
+	}
+
+	if bookId > 0 {
+		var book entity.Book
+		err = dao.Book.Ctx(ctx).Where("id = ?", bookId).Scan(&book)
+		if err == nil {
+			chapters, err := service.BookChapter().ChapterListWithBook(ctx, model.ChapterListWithBookInput{
+				Book: &book,
+			})
+			if err == nil && len(chapters) > 0 {
+				return &v1.DirectoryRes{
+					Items: helper.Iterate[model.BookChapter, v1.BookChapter](chapters, func(chapter model.BookChapter) v1.BookChapter {
+						return v1.BookChapter{
+							Name:  chapter.Title,
+							Index: chapter.Index + 1,
+							Path:  chapter.Path,
+						}
+					}),
+					LastUpdated: book.LastUpdateAt.String(),
+				}, nil
+			}
+		}
 	}
 
 	// 前置拦截器，判断链接是否异常
@@ -95,7 +126,7 @@ func sourceErrKey(sourceId int) string {
 	return fmt.Sprintf("err:book_source:%d", sourceId)
 }
 
-// getSourceErr 检测错误缓存
+// getSourceErr 检测错误缓存,避免重复请求
 func getSourceErr(ctx context.Context, sourceId int) error {
 	key := sourceErrKey(sourceId)
 	v, err := g.Redis().Get(ctx, key)

@@ -3,9 +3,10 @@ package v1
 import "github.com/gogf/gf/v2/frame/g"
 
 type ContentReq struct {
-	g.Meta       `path:"/book/content/:book_source_id" tags:"Book" method:"get" summary:"get book content"`
+	g.Meta       `path:"/book/content/:book_id/:book_source_id" tags:"Book" method:"get" summary:"get book content"`
 	BookSourceId string `p:"book_source_id" v:"required#source id is required"`
-	Index        uint   `v:"required#index is required"`
+	Index        int    `v:"required#index is required"`
+	BookId       string `p:"book_id"`
 	IsForce      int    `p:"is_force"`
 }
 
@@ -20,8 +21,8 @@ type ContentRes struct {
 }
 
 type Analysis struct {
-	Count uint `json:"count"` // 总计章节
-	Index uint `json:"index"` // 当前的章节
+	Count int `json:"count"` // 总计章节
+	Index int `json:"index"` // 当前的章节
 }
 
 type ContentSaveReq struct {

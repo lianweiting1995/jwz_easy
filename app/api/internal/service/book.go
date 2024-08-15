@@ -41,12 +41,15 @@ type (
 		RankList(ctx context.Context, input model.RankInput) (*model.RankOutput, error)
 	}
 	IBookChapter interface {
+		ChapterListWithBook(ctx context.Context, input model.ChapterListWithBookInput) ([]model.BookChapter, error)
 		// CreateBookChapterContent 新增章节数据
 		CreateBookChapterContent(ctx context.Context, input model.CreateBookChapterContentInput) (*model.SaveBookToDiskOutput, error)
 		// DownloadBookPath 下载章节的文件路径
 		DownloadBookPath(ctx context.Context, input model.DownloadBookPath) string
 		// GetBookChapterContent 获取章节内容
 		GetBookChapterContent(ctx context.Context, input model.GetBookChapterContentInput) ([]byte, error)
+		// GetBookChapterContentWithPath 根据路径获取章节内容
+		GetBookChapterContentWithPath(ctx context.Context, input model.GetPathContentInput) ([]byte, error)
 		// SaveBookChapters 保存书籍下载章节位置
 		SaveBookChapters(ctx context.Context, input model.SaveBookChapterInput) error
 		// SaveBookChapterContent 更新本地章节内容

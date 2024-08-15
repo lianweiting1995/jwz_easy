@@ -19,12 +19,12 @@ func TestDownloadContentJob_Handle(t *testing.T) {
 	ctx := context.Background()
 	job := download_content.NewIDownloadContentJob()
 	data := []byte(`{
-  "BookId": 85,
-  "Index": 813,
-  "Url": "http://www.43kanshu.com/xiaoshuo/94226663/123713207.html",
-  "BookTitle": "重生九零丑小鸭致富记",
-  "ChapterName": "第814章 能挣大钱的办法都写在刑法里面",
-  "CollectWebId": 2
+  "BookId": 89,
+  "Index": 303,
+  "Url": "http://www.mibaogexs.com/39_39058/694741.html",
+  "BookTitle": "没有人比我更快（某综漫的绝对神速）",
+  "ChapterName": "第296章 ——Let's go ahead！",
+  "CollectWebId": 4
 }`)
 	err := job.Exec(ctx, data)
 	if err != nil {
@@ -34,12 +34,12 @@ func TestDownloadContentJob_Handle(t *testing.T) {
 
 func TestDownloadContentJob_Handle3(t *testing.T) {
 	data := []byte(`{
-  "BookId": 266,
-  "Index": 12,
-  "Url": "http://23shu8.net/txt/154528/188688340/",
-  "BookTitle": "带着大明横推诸天",
-  "ChapterName": "第十二章 划分京营与腾骧卫",
-  "CollectWebId": 20
+  "BookId": 89,
+  "Index": 303,
+  "Url": "http://www.mibaogexs.com/39_39058/694741.html",
+  "BookTitle": "没有人比我更快（某综漫的绝对神速）",
+  "ChapterName": "第296章 ——Let's go ahead！",
+  "CollectWebId": 4
 }`)
 	ctx := context.Background()
 	var payload download_content.DownloadContentPayload
