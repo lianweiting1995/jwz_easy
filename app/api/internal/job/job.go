@@ -2,6 +2,8 @@ package job
 
 import (
 	"context"
+	"github.com/gogf/gf/v2/errors/gerror"
+	"github.com/gogf/gf/v2/frame/g"
 	"github.com/hibiken/asynq"
 )
 
@@ -19,7 +21,12 @@ type Job struct {
 }
 
 func (j *Job) Handle(ctx context.Context, task *asynq.Task) error {
-	return j.handle.Exec(ctx, task.Payload())
+	err := j.handle.Exec(ctx, task.Payload())
+	if err != nil {
+		g.Log("job").Errorf(ctx, "【%s】 %s handle failed!\n%+v", task.Type(), string(task.Payload()), err)
+	}
+
+	return gerror.Cause(err)
 }
 
 func (j *Job) SetHandle(handle IHandle) IJob {
