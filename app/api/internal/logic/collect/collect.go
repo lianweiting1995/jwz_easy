@@ -793,8 +793,14 @@ func (s *sCollect) handle(ctx context.Context, source entity.BookSource) (output
 			Url:         source.Url,
 		})
 		if err != nil {
-			err = gerror.Cause(err)
-			return
+			// 若是存在数据，则使用旧数据
+			if source.Content == nil {
+				err = gerror.Cause(err)
+				return
+			} else {
+				data = string(source.Content)
+				isUpdate = false
+			}
 		}
 		data = *c
 	}
