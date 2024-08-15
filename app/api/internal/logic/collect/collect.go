@@ -245,8 +245,28 @@ func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBoo
 		return nil, gerror.Cause(err)
 	}
 
-	urlFn := func(chapterUrl string, url string) string {
-		return fmt.Sprintf("%s/%s", strings.TrimRight(chapterUrl, "/"), strings.TrimLeft(url, "/"))
+	// 处理请求链接
+	handelUrlFn := func(requestUri string) (string, error) {
+		// 路径处理
+		var urlStr string
+		if customRule.IsAllPrefix {
+			urlStr = fmt.Sprintf("%s/%s", strings.TrimRight(input.Url, "/"), strings.TrimLeft(requestUri, "/"))
+		} else {
+			urlStr = requestUri
+		}
+
+		// 域名处理
+		u1, err := url.Parse(urlStr)
+		if err != nil {
+			return "", gerror.Cause(err)
+		}
+		u2, err := url.Parse(input.Url)
+		if err != nil {
+			return "", gerror.Cause(err)
+		}
+		urlStr = fmt.Sprintf("%s://%s/%s", u2.Scheme, u2.Hostname(), strings.TrimLeft(u1.RequestURI(), "/"))
+
+		return urlStr, nil
 	}
 
 	var chapters []model.Chapter
@@ -259,19 +279,9 @@ func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBoo
 				continue
 			}
 
-			var urlStr string
-			if customRule.IsAllPrefix {
-				urlStr = urlFn(input.Url, val[customRule.Index.Url])
-			} else {
-				u1, err := url.Parse(val[customRule.Index.Url])
-				if err != nil {
-					return nil, gerror.Cause(err)
-				}
-				u2, err := url.Parse(input.Url)
-				if err != nil {
-					return nil, gerror.Cause(err)
-				}
-				urlStr = fmt.Sprintf("%s://%s%s", u2.Scheme, u2.Hostname(), u1.RequestURI())
+			urlStr, err := handelUrlFn(val[customRule.Index.Url])
+			if err != nil {
+				return nil, gerror.Cause(err)
 			}
 
 			chapters = append(chapters, model.Chapter{
@@ -283,9 +293,11 @@ func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBoo
 		doc.Find(customRule.Chapter.Element).Each(func(i int, selection *goquery.Selection) {
 			src, ok := selection.Attr("href")
 			if ok {
-				if customRule.IsAllPrefix {
-					src = urlFn(input.Url, src)
+				src, err = handelUrlFn(src)
+				if err != nil {
+					return
 				}
+
 				content := selection.Text()
 				chapters = append(chapters, model.Chapter{
 					Url:   src,

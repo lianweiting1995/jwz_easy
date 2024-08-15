@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/hibiken/asynq"
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/composer/robot"
 	robot2 "jwz_easy/app/api/internal/job/robot"
@@ -25,8 +24,7 @@ func TestRobotJob_Handle(t *testing.T) {
 	}
 	ctx := context.TODO()
 	j := robot2.NewIRobotJob()
-	task := asynq.NewTask(robot2.RobotJobName, data)
-	err = j.Handle(ctx, task)
+	err = j.Exec(ctx, data)
 	if err != nil {
 		panic(err)
 	}

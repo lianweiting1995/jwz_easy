@@ -3,7 +3,6 @@ package collect_web_book
 import (
 	"encoding/json"
 	"github.com/gogf/gf/v2/errors/gerror"
-	"github.com/hibiken/asynq"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/job"
@@ -17,9 +16,9 @@ var CollectWebBookJobName = "job:collect_web_book"
 type CollectWebBookJob struct {
 }
 
-func (c CollectWebBookJob) Handle(ctx context.Context, task *asynq.Task) error {
+func (c CollectWebBookJob) Exec(ctx context.Context, data []byte) error {
 	var payload CollectWebBookPayload
-	err := json.Unmarshal(task.Payload(), &payload)
+	err := json.Unmarshal(data, &payload)
 	if err != nil {
 		return gerror.Cause(err)
 	}
@@ -68,6 +67,6 @@ type CollectWebBookPayload struct {
 	Url          string `json:"url"`
 }
 
-func NewICollectWebBookJob() job.Job {
+func NewICollectWebBookJob() job.IHandle {
 	return CollectWebBookJob{}
 }

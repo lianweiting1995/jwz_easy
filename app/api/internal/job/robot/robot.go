@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"github.com/gogf/gf/v2/frame/g"
-	"github.com/hibiken/asynq"
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/composer/robot"
 	"jwz_easy/app/api/internal/job"
@@ -29,17 +28,17 @@ var maxNotifyNum = 10
 var lastTime = time.Now()
 var interval = 60 * time.Second
 
-func (r RobotJob) Handle(ctx context.Context, t *asynq.Task) error {
+func (r RobotJob) Exec(ctx context.Context, data []byte) error {
 	var err error
 	payload := RobotPayload{}
-	err = json.Unmarshal(t.Payload(), &payload)
+	err = json.Unmarshal(data, &payload)
 	if err != nil {
 		return err
 	}
 	// 自动平衡发送，限制单位时间内的发送数量
 	if time.Now().Sub(lastTime) < interval && notifyNum > maxNotifyNum {
 		q := queue.NewQueue()
-		err = q.SendDelayJob(ctx, RobotJobName, t.Payload(), interval)
+		err = q.SendDelayJob(ctx, RobotJobName, data, interval)
 	} else {
 		if notifyNum > maxNotifyNum {
 			notifyNum = 0
@@ -78,6 +77,6 @@ type RobotPayload struct {
 	Msg robot.Msg
 }
 
-func NewIRobotJob() job.Job {
+func NewIRobotJob() job.IHandle {
 	return RobotJob{}
 }

@@ -11,8 +11,6 @@ import (
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/do"
 	"jwz_easy/app/api/internal/service"
-
-	"github.com/hibiken/asynq"
 )
 
 var DownloadPicJobName = "job:download_pic"
@@ -26,9 +24,9 @@ const (
 type DownloadPicJob struct {
 }
 
-func (d DownloadPicJob) Handle(ctx context.Context, task *asynq.Task) error {
+func (d DownloadPicJob) Exec(ctx context.Context, data []byte) error {
 	var payload DownloadPicPayload
-	err := json.Unmarshal(task.Payload(), &payload)
+	err := json.Unmarshal(data, &payload)
 	if err != nil {
 		return err
 	}
@@ -67,6 +65,6 @@ type DownloadPicPayload struct {
 	IsProxy   bool     `json:"is_proxy"` // 是否使用代理下载
 }
 
-func NewIDownloadPicJob() job.Job {
+func NewIDownloadPicJob() job.IHandle {
 	return DownloadPicJob{}
 }

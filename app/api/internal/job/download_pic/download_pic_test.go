@@ -8,7 +8,6 @@ import (
 
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
 	"github.com/gogf/gf/v2/frame/g"
-	"github.com/hibiken/asynq"
 	"golang.org/x/net/context"
 )
 
@@ -29,8 +28,7 @@ func TestDownloadPicJob_Handle(t *testing.T) {
 		IsProxy:   false,
 	}
 	data, _ := json.Marshal(payload)
-	task := asynq.NewTask(download_pic.DownloadPicJobName, data)
-	err = job.Handle(context.TODO(), task)
+	err = job.Exec(context.TODO(), data)
 	if err != nil {
 		panic(err)
 	}

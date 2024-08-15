@@ -5,7 +5,6 @@ import (
 	"fmt"
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
 	_ "github.com/gogf/gf/contrib/nosql/redis/v2"
-	"github.com/hibiken/asynq"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/job/download_content"
@@ -27,8 +26,7 @@ func TestDownloadContentJob_Handle(t *testing.T) {
   "ChapterName": "第814章 能挣大钱的办法都写在刑法里面",
   "CollectWebId": 2
 }`)
-	ts := asynq.NewTask(download_content.DownloadContentName, data)
-	err := job.Handle(ctx, ts)
+	err := job.Exec(ctx, data)
 	if err != nil {
 		panic(err)
 	}
@@ -36,11 +34,11 @@ func TestDownloadContentJob_Handle(t *testing.T) {
 
 func TestDownloadContentJob_Handle3(t *testing.T) {
 	data := []byte(`{
-  "BookId": 20,
-  "Index": 35,
-  "Url": "http://23shu8.net/txt/163388/192287001/",
-  "BookTitle": "诸天游戏登录器",
-  "ChapterName": "第三十四章 烈阳大成，杀入敌营！",
+  "BookId": 266,
+  "Index": 12,
+  "Url": "http://23shu8.net/txt/154528/188688340/",
+  "BookTitle": "带着大明横推诸天",
+  "ChapterName": "第十二章 划分京营与腾骧卫",
   "CollectWebId": 20
 }`)
 	ctx := context.Background()
@@ -91,8 +89,7 @@ func TestDownloadContentJob_Handle2(t *testing.T) {
 			CollectWebId: int(bookInfo.CollectWeb.Id),
 			ChapterName:  bVal.Name,
 		})
-		ts := asynq.NewTask(download_content.DownloadContentName, data)
-		err := job.Handle(ctx, ts)
+		err := job.Exec(ctx, data)
 		if err != nil {
 			panic(err)
 		}

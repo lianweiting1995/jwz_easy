@@ -3,7 +3,6 @@ package download_content
 import (
 	"encoding/json"
 	"github.com/gogf/gf/v2/errors/gerror"
-	"github.com/hibiken/asynq"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/job"
@@ -27,9 +26,9 @@ type DownloadContentPayload struct {
 type DownloadContentJob struct {
 }
 
-func (d DownloadContentJob) Handle(ctx context.Context, task *asynq.Task) error {
+func (d DownloadContentJob) Exec(ctx context.Context, data []byte) error {
 	var payload DownloadContentPayload
-	err := json.Unmarshal(task.Payload(), &payload)
+	err := json.Unmarshal(data, &payload)
 	if err != nil {
 		return err
 	}
@@ -65,6 +64,6 @@ func (d DownloadContentJob) Handle(ctx context.Context, task *asynq.Task) error 
 	return gerror.Cause(err)
 }
 
-func NewIDownloadContentJob() job.Job {
+func NewIDownloadContentJob() job.IHandle {
 	return DownloadContentJob{}
 }

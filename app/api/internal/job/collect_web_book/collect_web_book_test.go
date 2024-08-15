@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
+	_ "github.com/gogf/gf/contrib/nosql/redis/v2"
 	"github.com/gogf/gf/v2/frame/g"
-	"github.com/hibiken/asynq"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/composer/event"
 	"jwz_easy/app/api/internal/conf"
@@ -16,8 +16,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	_ "github.com/gogf/gf/contrib/nosql/redis/v2"
 )
 
 func TestCollectWebBookJob_Handle(t *testing.T) {
@@ -44,9 +42,8 @@ func TestCollectWebBookJob_Handle(t *testing.T) {
 			}
 			data, _ := json.Marshal(payload)
 
-			task := asynq.NewTask(collect_web_book.CollectWebBookJobName, data)
 			ctx := context.Background()
-			err := collect_web_book.NewICollectWebBookJob().Handle(ctx, task)
+			err := collect_web_book.NewICollectWebBookJob().Exec(ctx, data)
 			if err != nil {
 				g.Log().Infof(ctx, "[error] index.%d collect failed!! %+v", i, err)
 			}

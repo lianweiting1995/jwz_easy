@@ -6,7 +6,6 @@ import (
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gtime"
-	"github.com/hibiken/asynq"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/const/book"
 	"jwz_easy/app/api/internal/dao"
@@ -25,9 +24,9 @@ var UpdateBookJobName = "job:update_book"
 type UpdateBookJob struct {
 }
 
-func (u UpdateBookJob) Handle(ctx context.Context, task *asynq.Task) error {
+func (u UpdateBookJob) Exec(ctx context.Context, data []byte) error {
 	var payload UpdateBookPayload
-	err := json.Unmarshal(task.Payload(), &payload)
+	err := json.Unmarshal(data, &payload)
 	if err != nil {
 		return gerror.Cause(err)
 	}
@@ -68,7 +67,7 @@ func (u UpdateBookJob) Handle(ctx context.Context, task *asynq.Task) error {
 	return gerror.Cause(err)
 }
 
-func NewIUpdateBookJob() job.Job {
+func NewIUpdateBookJob() job.IHandle {
 	return UpdateBookJob{}
 }
 

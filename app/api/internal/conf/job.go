@@ -1,6 +1,7 @@
 package conf
 
 import (
+	"jwz_easy/app/api/internal/job"
 	"jwz_easy/app/api/internal/job/collect_book_source"
 	"jwz_easy/app/api/internal/job/collect_web_book"
 	"jwz_easy/app/api/internal/job/demo"
@@ -13,12 +14,12 @@ import (
 
 // Jobs 初始化加载任务
 var Jobs = map[string]any{
-	demo.DemoJobName:                               demo.NewIDemoJob(),
-	robot.RobotJobName:                             robot.NewIRobotJob(),
-	collect_book_source.CollectBookSourceName:      collect_book_source.NewICollectBookSourceJob(),
-	download_pic.DownloadPicJobName:                download_pic.NewIDownloadPicJob(),
-	update_book.UpdateBookJobName:                  update_book.NewIUpdateBookJob(),
-	collect_web_book.CollectWebBookJobName:         collect_web_book.NewICollectWebBookJob(),
-	download_content.DownloadContentName:           download_content.NewIDownloadContentJob(),
-	push_download_book_job.PushDownloadBookJobName: push_download_book_job.NewIPushDownloadBookJobJob(),
+	demo.DemoJobName:                               job.NewIJob().SetHandle(demo.NewIDemoJob()),
+	robot.RobotJobName:                             job.NewIJob().SetHandle(robot.NewIRobotJob()),
+	collect_book_source.CollectBookSourceName:      job.NewIJob().SetHandle(collect_book_source.NewICollectBookSourceJob()),
+	download_pic.DownloadPicJobName:                job.NewIJob().SetHandle(download_pic.NewIDownloadPicJob()),
+	update_book.UpdateBookJobName:                  job.NewIJob().SetHandle(update_book.NewIUpdateBookJob()),
+	collect_web_book.CollectWebBookJobName:         job.NewIJob().SetHandle(collect_web_book.NewICollectWebBookJob()),
+	download_content.DownloadContentName:           job.NewIJob().SetHandle(download_content.NewIDownloadContentJob()),
+	push_download_book_job.PushDownloadBookJobName: job.NewIJob().SetHandle(push_download_book_job.NewIPushDownloadBookJobJob()),
 }

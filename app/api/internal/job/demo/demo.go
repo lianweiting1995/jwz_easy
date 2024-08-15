@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"github.com/gogf/gf/v2/frame/g"
-	"github.com/hibiken/asynq"
 	"jwz_easy/app/api/internal/job"
 )
 
@@ -18,9 +17,9 @@ type DemoPayload struct {
 type DemoJob struct {
 }
 
-func (job DemoJob) Handle(ctx context.Context, t *asynq.Task) error {
+func (job DemoJob) Exec(ctx context.Context, data []byte) error {
 	var payload DemoPayload
-	err := json.Unmarshal(t.Payload(), &payload)
+	err := json.Unmarshal(data, &payload)
 	g.Log().Errorf(ctx, "handle failed!~!! %+v", err)
 	if err != nil {
 		return err
@@ -31,6 +30,6 @@ func (job DemoJob) Handle(ctx context.Context, t *asynq.Task) error {
 	return nil
 }
 
-func NewIDemoJob() job.Job {
+func NewIDemoJob() job.IHandle {
 	return DemoJob{}
 }

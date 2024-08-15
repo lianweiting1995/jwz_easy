@@ -12,7 +12,6 @@ import (
 
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
 	"github.com/gogf/gf/v2/frame/g"
-	"github.com/hibiken/asynq"
 	global2 "jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/job/collect_book_source"
 	_ "jwz_easy/app/api/internal/logic"
@@ -42,8 +41,7 @@ func TestCollectBookSourceJob_Handle(t *testing.T) {
 				CollectSourceId: uint(i),
 			}
 			taskData, _ := json.Marshal(payload)
-			taskParams := asynq.NewTask(collect_book_source.CollectBookSourceName, taskData)
-			err := job.Handle(context.TODO(), taskParams)
+			err := job.Exec(context.TODO(), taskData)
 			if err != nil {
 				g.Log().Errorf(context.TODO(), "%+v", err)
 			} else {

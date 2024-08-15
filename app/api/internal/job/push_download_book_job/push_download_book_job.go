@@ -3,7 +3,6 @@ package push_download_book_job
 import (
 	"encoding/json"
 	"github.com/gogf/gf/v2/errors/gerror"
-	"github.com/hibiken/asynq"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/dao"
@@ -19,15 +18,16 @@ import (
 var PushDownloadBookJobName = "job:push_download_book_job"
 
 type PushDownloadBookJobPayload struct {
-	BookId uint `json:"book_id"`
+	BookId       uint `json:"book_id"`
+	CollectWebId uint `json:"collect_web_id"`
 }
 
 type PushDownloadBookJobJob struct {
 }
 
-func (p PushDownloadBookJobJob) Handle(ctx context.Context, task *asynq.Task) error {
+func (p PushDownloadBookJobJob) Exec(ctx context.Context, data []byte) error {
 	var payload PushDownloadBookJobPayload
-	err := json.Unmarshal(task.Payload(), &payload)
+	err := json.Unmarshal(data, &payload)
 	if err != nil {
 		return gerror.Cause(err)
 	}
@@ -51,7 +51,8 @@ func (p PushDownloadBookJobJob) Handle(ctx context.Context, task *asynq.Task) er
 		}
 	}
 	bookInfo, err := service.Collect().BookInfoWithId(ctx, model.BookDataInput{
-		BookId: uint32(book.Id),
+		BookId:       uint32(book.Id),
+		CollectWebId: uint64(payload.CollectWebId),
 	})
 	if err != nil {
 		return gerror.Cause(err)
@@ -77,6 +78,7 @@ func (p PushDownloadBookJobJob) Handle(ctx context.Context, task *asynq.Task) er
 			CollectWebId: int(bookInfo.CollectWeb.Id),
 			ChapterName:  bVal.Name,
 		}
+		continue
 		err = q.SendJob(ctx, download_content.DownloadContentName, jobParams)
 		if err != nil {
 			return gerror.Cause(err)
@@ -86,6 +88,6 @@ func (p PushDownloadBookJobJob) Handle(ctx context.Context, task *asynq.Task) er
 	return nil
 }
 
-func NewIPushDownloadBookJobJob() job.Job {
+func NewIPushDownloadBookJobJob() job.IHandle {
 	return PushDownloadBookJobJob{}
 }

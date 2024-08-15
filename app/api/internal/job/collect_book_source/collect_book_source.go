@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"github.com/hibiken/asynq"
 	err2 "jwz_easy/app/api/internal/err"
 	"jwz_easy/app/api/internal/job"
 	"jwz_easy/app/api/internal/model"
@@ -18,9 +17,9 @@ var CollectBookSourceName = "job:collect_book_source"
 type CollectBookSourceJob struct {
 }
 
-func (c CollectBookSourceJob) Handle(ctx context.Context, task *asynq.Task) error {
+func (c CollectBookSourceJob) Exec(ctx context.Context, data []byte) error {
 	var payload CollectBookSourcePayload
-	err := json.Unmarshal(task.Payload(), &payload)
+	err := json.Unmarshal(data, &payload)
 	if err != nil {
 		return err
 	}
@@ -46,7 +45,7 @@ func (c CollectBookSourceJob) Handle(ctx context.Context, task *asynq.Task) erro
 	return err
 }
 
-func NewICollectBookSourceJob() job.Job {
+func NewICollectBookSourceJob() job.IHandle {
 	return CollectBookSourceJob{}
 }
 

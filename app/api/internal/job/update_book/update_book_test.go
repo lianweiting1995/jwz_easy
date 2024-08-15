@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
 	_ "github.com/gogf/gf/contrib/nosql/redis/v2"
-	"github.com/hibiken/asynq"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/composer/event"
 	"jwz_easy/app/api/internal/conf"
@@ -30,8 +29,7 @@ func TestUpdateBookJob_Batch_Handle(t *testing.T) {
 		}
 		data, _ := json.Marshal(payload)
 		job := update_book.NewIUpdateBookJob()
-		task := asynq.NewTask(update_book.UpdateBookJobName, data)
-		err := job.Handle(ctx, task)
+		err := job.Exec(ctx, data)
 		if err != nil {
 			panic(err)
 		}
@@ -53,8 +51,7 @@ func TestUpdateBookJob_Handle(t *testing.T) {
 	}
 	data, _ := json.Marshal(payload)
 	job := update_book.NewIUpdateBookJob()
-	task := asynq.NewTask(update_book.UpdateBookJobName, data)
-	err := job.Handle(ctx, task)
+	err := job.Exec(ctx, data)
 	if err != nil {
 		panic(err)
 	}
