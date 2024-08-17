@@ -12,6 +12,7 @@ import (
 
 type IBookV1 interface {
 	BookList(ctx context.Context, req *v1.BookListReq) (res *v1.BookListRes, err error)
+	BookDetail(ctx context.Context, req *v1.BookDetailReq) (res *v1.BookDetailRes, err error)
 	BookCreate(ctx context.Context, req *v1.BookCreateReq) (res *v1.BookCreateRes, err error)
 	BookSave(ctx context.Context, req *v1.BookSaveReq) (res *v1.BookSaveRes, err error)
 	BookDel(ctx context.Context, req *v1.BookDelReq) (res *v1.BookDelRes, err error)
@@ -19,6 +20,8 @@ type IBookV1 interface {
 	CollectWebs(ctx context.Context, req *v1.CollectWebsReq) (res *v1.CollectWebsRes, err error)
 	Tags(ctx context.Context, req *v1.TagsReq) (res *v1.TagsRes, err error)
 	Categories(ctx context.Context, req *v1.CategoriesReq) (res *v1.CategoriesRes, err error)
+	RecentlyRead(ctx context.Context, req *v1.RecentlyReadReq) (res *v1.RecentlyReadRes, err error)
+	BookPv(ctx context.Context, req *v1.BookPvReq) (res *v1.BookPvRes, err error)
 	BookDownload(ctx context.Context, req *v1.BookDownloadReq) (res *v1.BookDownloadRes, err error)
 	BookDownloadDel(ctx context.Context, req *v1.BookDownloadDelReq) (res *v1.BookDownloadDelRes, err error)
 	BookDownloadChapter(ctx context.Context, req *v1.BookDownloadChapterReq) (res *v1.BookDownloadChapterRes, err error)

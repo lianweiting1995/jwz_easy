@@ -4,6 +4,7 @@ import (
 	"github.com/gogf/gf/v2/errors/gcode"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/net/ghttp"
+	err2 "jwz_easy/app/api/internal/err"
 	"net/http"
 )
 
@@ -16,18 +17,19 @@ func MiddlewareHandlerResponse(r *ghttp.Request) {
 	}
 
 	var (
-		msg  string
 		err  = r.GetError()
 		res  = r.GetHandlerResponse()
 		code = gerror.Code(err)
+		msg  string
 	)
+
 	if err != nil {
-		if code == gcode.CodeNil {
-			code = gcode.CodeInternalError
+		if c, ok := err2.ErrCodes[err]; ok {
+			code = c
+			msg = c.Message()
 		} else {
-			code = gcode.CodeBusinessValidationFailed
+			msg = err.Error()
 		}
-		msg = err.Error()
 	} else {
 		if r.Response.Status > 0 && r.Response.Status != http.StatusOK {
 			msg = http.StatusText(r.Response.Status)

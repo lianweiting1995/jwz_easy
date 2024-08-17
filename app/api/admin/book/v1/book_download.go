@@ -29,8 +29,8 @@ type BookDownloadDelRes struct {
 
 type BookDownloadChapterReq struct {
 	g.Meta `path:"/book/download/:book_id/chapter/:index" tags:"Admin,BookDownload" method:"get" summary:"下载的书籍章节详情"`
-	BookId int `p:"book_id"`
-	Index  int `p:"index"`
+	BookId uint `p:"book_id"`
+	Index  int  `p:"index"`
 }
 
 type BookDownloadChapterRes struct {
@@ -53,7 +53,7 @@ type BookDownloadChapterCreateReq struct {
 	g.Meta      `path:"/book/download/:book_id/chapter" tags:"Admin,BookDownload" method:"put" summary:"新增下载的书籍章节"`
 	BookId      int    `p:"book_id"`
 	Index       int    `p:"index"`
-	Content     string `p:"data"`
+	Content     string `p:"content"`
 	ChapterName string `p:"name"`
 }
 
@@ -65,7 +65,7 @@ type BookDownloadChapterSaveReq struct {
 	g.Meta  `path:"/book/download/:book_id/chapter/:index" tags:"Admin,BookDownload" method:"post" summary:"更新下载的书籍章节"`
 	BookId  int    `p:"book_id"`
 	Index   int    `p:"index"`
-	Content string `p:"data"`
+	Content string `p:"content"`
 }
 
 type BookDownloadChapterSaveRes struct {

@@ -11,7 +11,7 @@ import (
 
 func TestPushDownloadBookJobJob_Handle(t *testing.T) {
 	ctx := context.Background()
-	data := []byte(`{"book_id": 363182, "collect_web_id": 0}`)
+	data := []byte(`{"book_id": 801, "collect_web_id": 7}`)
 	j := push_download_book_job.NewIPushDownloadBookJobJob()
 	err := j.Exec(ctx, data)
 	if err != nil {

@@ -8,6 +8,8 @@ server:
 admin:
   username: admin
   passwd: 123456
+file:
+  path: "/path" # 文件保存路径
 cron:
   switch: false # 是否开启定时任务
 id_encode_key: "*A#@" # ID混淆key

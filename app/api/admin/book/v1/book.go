@@ -52,6 +52,13 @@ type Source struct {
 	WebId      uint   `json:"web_id"`
 }
 
+type BookDetailReq struct {
+	g.Meta `path:"/book/:id" tags:"Admin,Book" method:"get" summary:"书籍详情"`
+	ID     uint `p:"id"`
+}
+
+type BookDetailRes Book
+
 type BookCreateReq struct {
 	g.Meta      `path:"/book" tags:"Admin,Book" method:"put" summary:"创建书籍"`
 	Title       string   `p:"title" v:"required" description:"标题"`
@@ -71,12 +78,14 @@ type BookCreateRes struct {
 
 type BookSaveReq struct {
 	g.Meta      `path:"/book/:id" tags:"Admin,Book" method:"post" summary:"更新书籍数据"`
-	ID          uint   `p:"id" v:"required"`
-	Title       string `p:"title" v:"required" description:"标题"`
-	Description string `p:"description" v:"required" description:"简介"`
-	Cover       string `p:"cover" description:"封面"`
-	Author      string `p:"author" description:"作者"`
-	IsFinish    int    `p:"is_finish" v:"in:1,2" description:"书籍状态：1=已完结,2=连载中"`
+	ID          uint     `p:"id" v:"required"`
+	Title       string   `p:"title" v:"required" description:"标题"`
+	Description string   `p:"description" description:"简介"`
+	Cover       string   `p:"cover" description:"封面"`
+	Author      string   `p:"author" description:"作者"`
+	IsFinish    int      `p:"is_finish" v:"in:1,2" description:"书籍状态：1=已完结,2=连载中"`
+	Tags        []string `p:"tags" description:"书籍标签"`
+	CategoryId  int      `p:"categoryId" description:"书籍分类"`
 }
 
 type BookSaveRes struct {
@@ -123,3 +132,39 @@ type CategoriesReq struct {
 }
 
 type CategoriesRes []Category
+
+type RecentlyReadReq struct {
+	g.Meta    `path:"/book/recently-read" method:"get" tags:"Admin,Book,Recently" summary:"最近阅读"`
+	StartDate string `p:"start_date" v:"required" description:"开始时间"`
+	EndDate   string `p:"end_date" v:"required" description:"结束时间"`
+}
+
+type RecentlyReadRes struct {
+	Total int            `json:"total"`
+	List  []RecentlyRead `json:"list"`
+}
+
+type RecentlyRead struct {
+	BookId       uint   `json:"book_id"`
+	Title        string `json:"title"`
+	Cover        string `json:"cover"`
+	Author       string `json:"author"`
+	LastUpdateAt string `json:"last_update_at" description:"最后更新时间"`
+	PV           uint   `json:"pv" description:"点击数"`
+	Trend        int    `json:"trend" description:"趋势"`
+}
+
+type BookPvReq struct {
+	g.Meta    `path:"/book/recently-read/pv/:book_id" method:"get" tags:"Admin,Book" summary:"指定书籍最近的点击数"`
+	BookId    uint   `p:"book_id" description:"书籍ID"`
+	StartDate string `p:"start_date" v:"required" description:"开始时间"`
+	EndDate   string `p:"end_date" v:"required" description:"结束时间"`
+}
+
+type BookPvRes []Pv
+
+type Pv struct {
+	Pv   uint   `json:"pv"`
+	Hour string `json:"hour"`
+	Date string `json:"date"`
+}

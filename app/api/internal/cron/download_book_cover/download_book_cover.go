@@ -4,8 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/gogf/gf/v2/container/gvar"
 	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/os/gfile"
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/cron"
@@ -42,13 +42,7 @@ func (c *downloadBookCoverCron) Exec(ctx context.Context) (err error) {
 	}
 
 	// 获取存放的路径
-	var pathVar *gvar.Var
-	pathVar, err = g.Cfg().Get(ctx, "book.cover_path")
-	if err != nil {
-		return
-	}
-	savePath := pathVar.String()
-
+	savePath := g.Cfg().MustGet(ctx, "book.cover_path").String()
 	q := queue.NewQueue()
 
 	ch := make(chan int, 100)
@@ -67,14 +61,12 @@ func (c *downloadBookCoverCron) Exec(ctx context.Context) (err error) {
 			if err != nil {
 				return
 			}
-			pathArr := strings.Split(urlParse.Path, ".")
+
 			fileName := "cover"
-			if len(pathArr) > 1 {
-				suffix := pathArr[len(pathArr)-1]
-				allowSuffix := []string{"jpg", "jpeg", "png"}
-				if slices.Contains[[]string, string](allowSuffix, strings.ToLower(suffix)) {
-					fileName = fmt.Sprintf("cover.%s", suffix)
-				}
+			ext := gfile.Ext(book.Cover)
+			allowSuffix := []string{"jpg", "jpeg", "png", "webp"}
+			if slices.Contains[[]string, string](allowSuffix, strings.ToLower(ext)) {
+				fileName = fmt.Sprintf("cover.%s", ext)
 			}
 
 			// 重新格式化，处理域名

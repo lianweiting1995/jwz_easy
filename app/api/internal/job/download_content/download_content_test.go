@@ -34,12 +34,12 @@ func TestDownloadContentJob_Handle(t *testing.T) {
 
 func TestDownloadContentJob_Handle3(t *testing.T) {
 	data := []byte(`{
-  "BookId": 89,
-  "Index": 303,
-  "Url": "http://www.mibaogexs.com/39_39058/694741.html",
-  "BookTitle": "没有人比我更快（某综漫的绝对神速）",
-  "ChapterName": "第296章 ——Let's go ahead！",
-  "CollectWebId": 4
+  "BookId": 801,
+  "Index": 148,
+  "Url": "/shu/107651/169353819.html",
+  "BookTitle": "二十三区",
+  "ChapterName": "第一五四章 互惠互利",
+  "CollectWebId": 7
 }`)
 	ctx := context.Background()
 	var payload download_content.DownloadContentPayload

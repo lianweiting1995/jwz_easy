@@ -584,6 +584,10 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 		return nil, gerror.Cause(err)
 	}
 
+	if chaptersOutput.Chapters == nil {
+		return nil, gerror.Cause(err2.BookChapterNotExists)
+	}
+
 	// 插入采集的数据
 	if data == nil && chaptersOutput.Content != nil {
 		_ = global.Event.Process(event.BookSourceEvent, event.BookSourcePayload{

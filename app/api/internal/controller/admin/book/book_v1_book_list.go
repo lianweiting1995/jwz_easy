@@ -59,17 +59,8 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 	}
 
 	list := helper.Iterate[entity.Book, *v1.Book](books, func(book entity.Book) *v1.Book {
-		return &v1.Book{
-			ID:           book.Id,
-			Title:        book.Title,
-			Desc:         book.Description,
-			AuthorId:     book.AuthorId,
-			Cover:        service.Book().GetCover(ctx, book),
-			IsFinish:     book.IsFinish,
-			LastUpdateAt: book.LastUpdateAt.String(),
-			CreateAt:     book.CreatedAt.String(),
-			UpdateAt:     book.UpdatedAt.String(),
-		}
+		b := formatBook(ctx, book)
+		return &b
 	})
 
 	// 获取作者信息
@@ -102,6 +93,20 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 		}),
 		Total: count,
 	}, nil
+}
+
+func formatBook(ctx context.Context, book entity.Book) v1.Book {
+	return v1.Book{
+		ID:           book.Id,
+		Title:        book.Title,
+		Desc:         book.Description,
+		AuthorId:     book.AuthorId,
+		Cover:        service.Book().GetCover(ctx, book),
+		IsFinish:     book.IsFinish,
+		LastUpdateAt: book.LastUpdateAt.String(),
+		CreateAt:     book.CreatedAt.String(),
+		UpdateAt:     book.UpdatedAt.String(),
+	}
 }
 
 func getAuthors(ctx context.Context, books []entity.Book, returnBook []*v1.Book) error {

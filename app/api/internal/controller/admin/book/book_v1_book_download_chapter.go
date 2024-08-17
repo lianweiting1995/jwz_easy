@@ -9,7 +9,10 @@ import (
 )
 
 func (c *ControllerV1) BookDownloadChapter(ctx context.Context, req *v1.BookDownloadChapterReq) (res *v1.BookDownloadChapterRes, err error) {
-	data, err := service.BookChapter().GetBookChapterContent(ctx, model.GetBookChapterContentInput{})
+	data, err := service.BookChapter().GetBookChapterContent(ctx, model.GetBookChapterContentInput{
+		BookId: req.BookId,
+		Index:  req.Index,
+	})
 
 	return &v1.BookDownloadChapterRes{
 		Content: string(data),

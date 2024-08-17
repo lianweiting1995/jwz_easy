@@ -36,3 +36,7 @@ func NewICode(code int, msg string) gcode.Code {
 		msg:  msg,
 	}
 }
+
+var ErrCodes = map[error]gcode.Code{
+	BookChapterNotExists: NewICode(10000, BookChapterNotExists.Error()),
+}

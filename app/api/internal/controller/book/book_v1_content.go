@@ -5,16 +5,19 @@ import (
 	"errors"
 	"fmt"
 	"github.com/gogf/gf/v2/database/gdb"
-	"github.com/gogf/gf/v2/errors/gcode"
 	"github.com/gogf/gf/v2/errors/gerror"
+	"github.com/gogf/gf/v2/os/gtime"
 	"jwz_easy/app/api/api/book/v1"
+	"jwz_easy/app/api/internal/const/book_log"
 	"jwz_easy/app/api/internal/dao"
 	err2 "jwz_easy/app/api/internal/err"
+	"jwz_easy/app/api/internal/event"
 	"jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -25,14 +28,26 @@ func (c *ControllerV1) Content(ctx context.Context, req *v1.ContentReq) (res *v1
 		return
 	}
 
+	bookId, err := global.IdConfuse.Decode(req.BookId)
+	if err != nil {
+		return
+	}
+
+	go func() {
+		// 添加监听事件
+		_ = global.Event.Process(event.BookLogEvent, event.BookLogPayload{
+			BookId:       uint(bookId),
+			FromAnalysis: book_log.SourceLocal,
+			Date:         time.Now().Format(time.DateOnly),
+			Hour:         strconv.Itoa(gtime.Now().Hour()),
+		}, false)
+	}()
+
 	// 直接从本地获取数据，且非强制刷新
-	if req.BookId != "" && req.IsForce == 0 {
-		bookId, err := global.IdConfuse.Decode(req.BookId)
+	if req.IsForce == 0 {
+		result, err := getResultWithBook(ctx, uint(bookId), req.Index-1)
 		if err == nil {
-			result, err := getResultWithBook(ctx, uint(bookId), req.Index-1)
-			if err == nil {
-				return result, err
-			}
+			return result, err
 		}
 		err = nil
 	}
@@ -45,7 +60,7 @@ func (c *ControllerV1) Content(ctx context.Context, req *v1.ContentReq) (res *v1
 	})
 	if err != nil {
 		if errors.Is(err, err2.ChapterNotExists) {
-			return nil, gerror.NewCode(gcode.CodeNotFound)
+			return nil, err2.BookChapterNotExists
 		}
 		return
 	}
@@ -117,6 +132,7 @@ func getResultWithBook(ctx context.Context, bookId uint, index int) (*v1.Content
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
+
 	chaptersMap := helper.Map[model.BookChapter, int, *model.BookChapter](chapters, func(item model.BookChapter, result map[int]*model.BookChapter) {
 		result[item.Index] = &model.BookChapter{
 			Title: item.Title,
