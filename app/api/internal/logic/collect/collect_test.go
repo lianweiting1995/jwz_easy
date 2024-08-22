@@ -20,35 +20,140 @@ import (
 	"time"
 )
 
-func TestSCollect_Content(t *testing.T) {
+func TestSCollect_GetContent(t *testing.T) {
 	s := collect.New()
 	ctx := context.TODO()
-	result, err := s.Content(ctx, model.CollectContentInput{
-		BookName:     "陈东王楠楠小说",
-		Rules:        `{"encoded": "utf-8", "chapter_url": {"rule": "<dd><a style href=\"(.+?)\">.+?</a></dd>", "replace": ""}, "chapter_vip": {"rule": ""}, "chapter_name": {"rule": "<dd><a style href=\".+?\">(.+?)</a></dd>", "replace": ""}, "chapter_page": {"rule": "", "replace": ""}, "chapter_text": {"rule": "<div id=\"content\" deep=\"3\">(.*)无尽的昏迷过后，时宇猛地从床上起身。想要看最新章节内容", "replace": ""}, "chapter_page_beat": {"rule": "》正文</dt>((.|\\n)+?)</dl>", "replace": ""}}`,
-		CustomRules:  `{"info": {"element": "div#info p", "update_index": 2, "last_chapter_index": 3}, "index": {"url": 1, "title": 2}, "chapter": {"rule": "<dd><a.*?href[\\s\\S]*?=\"(.*?)\"[\\s\\S]*?>(.*?)</a></dd>", "replace": ""}, "content": {"rule": "#content", "replace": [{"rule": " "}, {"rule": "<script>.*?</script>"}, {"rule": "<br/><br/>", "content": "\n"}, {"rule": "无尽的昏迷过后，时宇猛[\\s\\S]*"}]}, "is_flar": false, "timeout": 9, "is_all_prefix": false}`,
+	result, err := s.GetContent(ctx, model.CollectContentInput{
+		BookName: "诡异入侵，我反杀不过分吧？",
+		Rules:    `{"encoded": "utf-8"}`,
+		CustomRules: `{
+  "info": {
+    "cover": {
+      "index": -1,
+      "split": "",
+      "element": "div.imgbox img",
+      "split_index": -1
+    },
+    "update": {
+      "index": 4,
+      "split": "：",
+      "element": "div.fix p",
+      "split_index": 1
+    },
+    "last_chapter": {
+      "index": 1,
+      "split": ":",
+      "element": "",
+      "split_index": 1
+    }
+  },
+  "index": {
+    "url": 1,
+    "title": 2
+  },
+  "chapter": {
+	"parent": {
+		"element": ".section-list",
+		"index": 1
+	},
+	"element": "li a",
+	"index": 1,
+    "replace": "",
+	"page": {
+		"element": "select#indexselect option"
+	}
+  },
+  "content": {
+    "rule": "#content",
+    "replace": [
+      {
+        "rule": "</p>\n",
+        "content": "\n"
+      }
+    ],
+	"page": {
+		"element": "#next_url",
+		"value": "下一页"
+	}
+  },
+  "is_flar": false,
+  "timeout": 7,
+  "is_all_prefix": false
+}`,
 		IsProxy:      true,
-		Index:        21,
-		BookSourceId: 1002096,
-		Url:          "https://www.kanshula.vip/144/144308/9090385.html",
-		ChapterName:  "第21章 美人如玉",
+		Index:        18,
+		BookSourceId: 2762406,
+		Url:          "https://www.qushucheng.com/book_94913565/357346838.html",
+		ChapterName:  "119.第119章 朋友",
 		ForceRefresh: true,
 	})
 	if err != nil {
 		panic(err)
 	}
-	fmt.Println(string(result.Content))
-	time.Sleep(3 * time.Second)
+	fmt.Println(string(result))
 }
 
 func TestSCollect_Chapters(t *testing.T) {
 	s := collect.New()
 	ctx := context.TODO()
 	result, err := s.AnalysisBookData(ctx, model.AnalysisBookInput{
-		Rules:       `{"encoded": "utf-8", "chapter_url": {"rule": "<dd><a style href=\"(.+?)\">.+?</a></dd>", "replace": ""}, "chapter_vip": {"rule": ""}, "chapter_name": {"rule": "<dd><a style href=\".+?\">(.+?)</a></dd>", "replace": ""}, "chapter_page": {"rule": "", "replace": ""}, "chapter_text": {"rule": "<div id=\"content\" deep=\"3\">(.*)无尽的昏迷过后，时宇猛地从床上起身。想要看最新章节内容", "replace": ""}, "chapter_page_beat": {"rule": "》正文</dt>((.|\\n)+?)</dl>", "replace": ""}}`,
-		CustomRules: `{"info": {"element": "div#info p", "update_index": 2, "last_chapter_index": 3}, "index": {"url": 1, "title": 2}, "chapter": {"rule": "<dd><a.*?href[\\s\\S]*?=\"(.*?)\"[\\s\\S]*?>(.*?)</a></dd>", "replace": ""}, "content": {"rule": "#content", "replace": [{"rule": " "}, {"rule": "\\(http.*?\\)"}, {"rule": "<script>.*?</script>"}, {"rule": "1秒记住笔趣阁.*"}, {"rule": "<br/><br/>", "content": "\n"}]}, "is_flar": false, "timeout": 9, "is_all_prefix": false}`,
-		IsProxy:     true,
-		Url:         "https://www.kanshula.vip/144/144308/",
+		Rules: `{"encoded": "utf-8"}`,
+		CustomRules: `{
+  "info": {
+    "cover": {
+      "index": -1,
+      "split": "",
+      "element": "div.imgbox img",
+      "split_index": -1
+    },
+    "update": {
+      "index": 4,
+      "split": "：",
+      "element": "div.fix p",
+      "split_index": 1
+    },
+    "last_chapter": {
+      "index": 1,
+      "split": ":",
+      "element": "",
+      "split_index": 1
+    }
+  },
+  "index": {
+    "url": 1,
+    "title": 2
+  },
+  "chapter": {
+	"parent": {
+		"element": ".section-list",
+		"index": 1
+	},
+	"element": "li a",
+	"index": 1,
+    "replace": "",
+	"page": {
+		"element": "select#indexselect option"
+	}
+  },
+  "content": {
+    "rule": "#content",
+    "replace": [
+      {
+        "rule": " "
+      },
+      {
+        "rule": "<br/>\n",
+        "content": "\n"
+      }
+    ]
+  },
+  "is_flar": false,
+  "timeout": 7,
+  "is_all_prefix": false
+}`,
+		IsProxy:       true,
+		Url:           "https://www.qushucheng.com/book_94913565/",
+		LastPageIndex: 0,
 	})
 	if err != nil {
 		panic(err)
@@ -80,7 +185,7 @@ func TestSCollect_ClientRequest(t *testing.T) {
 func TestSCollect_ClientRequest2(t *testing.T) {
 	s := collect.New()
 	ctx := context.Background()
-	result, code, err := s.ClientRequest(ctx, "https://www.31xs.com/192/192866/", http.MethodGet)
+	result, code, err := s.ClientRequest(ctx, "https://www.qushucheng.com/book_94913565/354510354.html", http.MethodGet)
 	if err != nil {
 		panic(err)
 	}

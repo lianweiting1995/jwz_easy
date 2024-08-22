@@ -21,19 +21,26 @@ func (b BookSourceListener) Handle(ctx context.Context, e event.Event) error {
 	if err != nil {
 		return gerror.Cause(err)
 	}
+	// 最后的章节位置
+	chapterLen := len(payload.Chapter)
+	lastChapter := payload.Chapter[chapterLen-1].Name
 
 	err = service.BookSource().UpdateWithId(ctx, model.BookSourceUpdateWithIdInput{
 		Id:            payload.SourceId,
-		Content:       payload.Content,
 		LastCollectAt: payload.Date,
+		Chapter:       payload.Chapter,
+		LastPageIndex: payload.LastPageIndex,
+		LastUrl:       payload.Uri,
+		LastUpdateAt:  payload.LastUpdateAt,
 	})
 	if err != nil {
 		return gerror.Cause(err)
 	}
 
 	_, err = dao.Book.Ctx(ctx).Where("id = ?", payload.BookId).Update(do.Book{
-		LastChapterName: payload.LastChapter,
-		LastUpdateAt:    gtime.New(payload.Date),
+		LastChapterName: lastChapter,
+		LastUpdateAt:    gtime.New(payload.LastUpdateAt),
+		ChapterNumber:   chapterLen,
 	})
 	if err != nil {
 		return gerror.Cause(err)

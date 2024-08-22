@@ -1,13 +1,19 @@
 package event
 
-import "time"
+import (
+	"jwz_easy/app/api/internal/model"
+	"time"
+)
 
 const BookSourceEvent EventType = "book_source"
 
 type BookSourcePayload struct {
-	SourceId    int
-	Content     []byte
-	Date        time.Time
-	LastChapter string
-	BookId      uint
+	SourceId      int
+	Content       []byte
+	Chapter       []model.Chapter
+	LastPageIndex int    // 最后分页所在的位置
+	Uri           string // 请求链接
+	Date          time.Time
+	BookId        uint
+	LastUpdateAt  time.Time
 }

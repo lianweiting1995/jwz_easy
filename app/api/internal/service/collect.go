@@ -19,7 +19,7 @@ type (
 		// PushGoFund 将数据填充到GoFund
 		PushGoFund(ctx context.Context, input model.PushGofundInput) error
 		// AnalysisBookData 解析网站信息
-		AnalysisBookData(ctx context.Context, input model.AnalysisBookInput) (*model.AnalysisBookOutput, error)
+		AnalysisBookData(ctx context.Context, input model.AnalysisBookInput) (output *model.AnalysisBookOutput, err error)
 		// Content 获取章节内容
 		Content(ctx context.Context, input model.CollectContentInput) (*model.CollectContentOutput, error)
 		GetContent(ctx context.Context, input model.CollectContentInput) ([]byte, error)

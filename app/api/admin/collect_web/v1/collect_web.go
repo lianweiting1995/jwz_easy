@@ -86,7 +86,7 @@ type FormatRequestInput struct {
 }
 
 type CollectWebCreateReq struct {
-	g.Meta      `path:"/collect-web" method:"put" tags:"Admin,CollectWeb" summary:"新增站点"`
+	g.Meta      `path:"/collect-web" method:"post" tags:"Admin,CollectWeb" summary:"新增站点"`
 	Name        string     `p:"name" v:"required" description:"名称"`
 	Domain      string     `p:"domain" v:"required" description:"采集域名"`
 	Rule        Rule       `p:"rule" description:"规则"`
@@ -113,7 +113,7 @@ type CollectWebDetailRes struct {
 }
 
 type CollectWebSaveReq struct {
-	g.Meta      `path:"/collect-web/:id" method:"post" tags:"Admin,CollectWeb" summary:"更新站点信息"`
+	g.Meta      `path:"/collect-web/:id" method:"put" tags:"Admin,CollectWeb" summary:"更新站点信息"`
 	ID          int        `p:"id" v:"required"`
 	Name        string     `p:"name" v:"required" description:"名称"`
 	Domain      string     `p:"domain" v:"required" description:"采集域名"`
@@ -139,7 +139,7 @@ type CollectWebDelRes struct {
 }
 
 type CollectWebSwitchReq struct {
-	g.Meta `path:"/collect-web/switch/:id" method:"post" tags:"Admin,CollectWeb" summary:"开关控制"`
+	g.Meta `path:"/collect-web/switch/:id" method:"put" tags:"Admin,CollectWeb" summary:"开关控制"`
 	ID     int    `p:"id" v:"required"`
 	Field  string `p:"field" v:"required|in:status,is_use_proxy"`
 	Value  int    `p:"value" v:"required|in:1,2"`

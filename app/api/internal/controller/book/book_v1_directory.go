@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/os/gtime"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/event"
 	"jwz_easy/app/api/internal/global"
@@ -74,41 +76,58 @@ func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res
 		return
 	}
 
+	// 最后的更新时间
+	updatedAt := sourceResult.LastUpdate
+
+	// 是否进行请求
+	isRequest := true
+
 	// 格式化章节数据
-	data := sourceResult.Content
-	if data == nil || len(data) == 0 || (!sourceResult.IsFinish && time.Now().Sub(sourceResult.LastCollect) > time.Hour*24) {
-		data = nil
+	chapters := sourceResult.Chapters
+	if len(chapters) > 0 && (sourceResult.IsFinish || time.Now().Sub(sourceResult.LastCollect) < time.Hour*24) {
+		isRequest = false
 	}
 
-	requestUrl, err := service.CollectWeb().FormatRequestUrl(ctx, model.FormatRequestInput{
-		Url:          sourceResult.Url,
-		CollectWebId: int(sourceResult.CollectWebId),
-	})
+	if isRequest {
+		requestUrl, err := service.CollectWeb().FormatRequestUrl(ctx, model.FormatRequestInput{
+			Url:          sourceResult.Url,
+			CollectWebId: int(sourceResult.CollectWebId),
+		})
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
+		contentResult, err := service.Collect().AnalysisBookData(ctx, model.AnalysisBookInput{
+			Url:           requestUrl,
+			Rules:         sourceResult.Rule,
+			CustomRules:   sourceResult.CustomRule,
+			IsProxy:       sourceResult.IsProxy,
+			LastPageIndex: sourceResult.LastPageIndex,
+		})
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
+		chapters = append(chapters, contentResult.Chapters...)
+		updatedAt = gtime.New(contentResult.LastUpdate)
 
-	contentResult, err := service.Collect().AnalysisBookData(ctx, model.AnalysisBookInput{
-		Url:         requestUrl,
-		Data:        data,
-		Rules:       sourceResult.Rule,
-		CustomRules: sourceResult.CustomRule,
-		IsProxy:     sourceResult.IsProxy,
-	})
-	if err != nil {
-		return
-	}
-
-	// 插入信息
-	if contentResult.Content != nil && data == nil {
+		// 插入信息
 		_ = global.Event.Process(event.BookSourceEvent, event.BookSourcePayload{
-			SourceId:    int(sourceId),
-			Content:     contentResult.Content,
-			Date:        time.Now(),
-			BookId:      sourceResult.BookId,
-			LastChapter: contentResult.Chapters[len(contentResult.Chapters)-1].Name,
+			SourceId:      int(sourceId),
+			Chapter:       chapters,
+			LastPageIndex: contentResult.LastPageIndex,
+			Date:          time.Now(),
+			BookId:        sourceResult.BookId,
+			Uri:           contentResult.LastRequestUri,
+			LastUpdateAt:  contentResult.LastUpdate,
 		}, false)
 	}
 
+	// 排重
+	chapters = helper.Unique[model.Chapter, string](chapters, func(item model.Chapter) string {
+		return item.Url
+	})
+
 	var items []v1.BookChapter
-	for index, val := range contentResult.Chapters {
+	for index, val := range chapters {
 		items = append(items, v1.BookChapter{
 			Name:  val.Name,
 			Index: index + 1,
@@ -117,7 +136,7 @@ func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res
 
 	return &v1.DirectoryRes{
 		Items:       items,
-		LastUpdated: contentResult.LastUpdate.Format(time.DateTime),
+		LastUpdated: updatedAt.String(),
 	}, nil
 }
 

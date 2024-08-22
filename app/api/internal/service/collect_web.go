@@ -21,8 +21,8 @@ type (
 		FirstCacheWithDomain(ctx context.Context, domain string, data *entity.CollectWeb) (err error)
 		// CleanCache 清理缓存
 		CleanCache(ctx context.Context, input model.CleanCacheInput) error
-		// GetShowCollectWebIds 获取要展示的站点ID
-		GetShowCollectWebIds(ctx context.Context) ([]uint, error)
+		// GetShowCollectWebs 获取要展示的站点ID
+		GetShowCollectWebs(ctx context.Context) ([]entity.CollectWeb, error)
 		FormatRequestUrl(ctx context.Context, input model.FormatRequestInput) (string, error)
 	}
 )

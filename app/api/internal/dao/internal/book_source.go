@@ -20,38 +20,42 @@ type BookSourceDao struct {
 
 // BookSourceColumns defines and stores column names for table book_source.
 type BookSourceColumns struct {
-	Id              string //
-	BookId          string // book.id
-	CollectWebId    string // book_collect_web.id
-	Url             string // 跳转链接
-	ChapterNumber   string // 章节数
-	LastChapterName string // 最后的章节名称
-	LastUpdateAt    string // 最后的更新时间
-	LastCollectAt   string // 最后的采集时间
-	Content         string // 章节内容
-	Weight          string // 权重，越大则优先选中
-	CreatedAt       string //
-	UpdatedAt       string //
-	DeletedAt       string //
-	LastIndex       string // 最后的章节位置
+	Id               string //
+	BookId           string // book.id
+	CollectWebId     string // book_collect_web.id
+	Url              string // 跳转链接
+	ChapterNumber    string // 章节数
+	LastChapterName  string // 最后的章节名称
+	LastUpdateAt     string // 最后的更新时间
+	LastCollectAt    string // 最后的采集时间
+	Content          string // 章节内容
+	Chapters         string // 章节列表
+	ChapterLastIndex string // 采集章节的最后索引
+	Weight           string // 权重，越大则优先选中
+	CreatedAt        string //
+	UpdatedAt        string //
+	DeletedAt        string //
+	LastIndex        string // 最后的章节位置
 }
 
 // bookSourceColumns holds the columns for table book_source.
 var bookSourceColumns = BookSourceColumns{
-	Id:              "id",
-	BookId:          "book_id",
-	CollectWebId:    "collect_web_id",
-	Url:             "url",
-	ChapterNumber:   "chapter_number",
-	LastChapterName: "last_chapter_name",
-	LastUpdateAt:    "last_update_at",
-	LastCollectAt:   "last_collect_at",
-	Content:         "content",
-	Weight:          "weight",
-	CreatedAt:       "created_at",
-	UpdatedAt:       "updated_at",
-	DeletedAt:       "deleted_at",
-	LastIndex:       "last_index",
+	Id:               "id",
+	BookId:           "book_id",
+	CollectWebId:     "collect_web_id",
+	Url:              "url",
+	ChapterNumber:    "chapter_number",
+	LastChapterName:  "last_chapter_name",
+	LastUpdateAt:     "last_update_at",
+	LastCollectAt:    "last_collect_at",
+	Content:          "content",
+	Chapters:         "chapters",
+	ChapterLastIndex: "chapter_last_index",
+	Weight:           "weight",
+	CreatedAt:        "created_at",
+	UpdatedAt:        "updated_at",
+	DeletedAt:        "deleted_at",
+	LastIndex:        "last_index",
 }
 
 // NewBookSourceDao creates and returns a new DAO object for table data access.

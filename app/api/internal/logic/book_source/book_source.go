@@ -1,12 +1,14 @@
 package book_source
 
 import (
+	"encoding/json"
 	"errors"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/os/gtime"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/dao"
+	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/do"
 	"jwz_easy/app/api/internal/model/entity"
@@ -30,23 +32,39 @@ func (s *sBookSource) UpdateWithId(ctx context.Context, input model.BookSourceUp
 		return gerror.Cause(errors.New("id is empty"))
 	}
 
-	var (
-		bookSource do.BookSource
-		update     bool
-	)
-	if input.Content != nil {
-		bookSource.Content = input.Content
-		update = true
-	}
+	var bookSource do.BookSource
 	if input.LastCollectAt.Unix() != 0 {
 		bookSource.LastCollectAt = gtime.New(input.LastCollectAt)
 	}
-
-	if update {
-		_, err := dao.BookSource.Ctx(ctx).Where("id = ?", input.Id).Update(bookSource)
+	if len(input.Chapter) > 0 {
+		input.Chapter = helper.Unique[model.Chapter, string](input.Chapter, func(item model.Chapter) string {
+			return item.Url
+		})
+		input.Chapter = helper.ObjSort[model.Chapter, string](input.Chapter, func(chapter model.Chapter) string {
+			return chapter.Url
+		})
+		chapterData, err := json.Marshal(input.Chapter)
 		if err != nil {
 			return gerror.Cause(err)
 		}
+		bookSource.Chapters = string(chapterData)
+	}
+	if input.LastPageIndex > 0 {
+		bookSource.ChapterLastIndex = input.LastPageIndex
+	}
+	if input.LastUrl != "" {
+		bookSource.Url = input.LastUrl
+	}
+	chapterLen := len(input.Chapter)
+	bookSource.LastUpdateAt = gtime.New(input.LastUpdateAt)
+	bookSource.ChapterNumber = chapterLen
+	bookSource.LastIndex = chapterLen - 1
+	bookSource.LastChapterName = input.Chapter[chapterLen-1].Name
+	bookSource.Content = []byte{}
+
+	_, err := dao.BookSource.Ctx(ctx).Where("id = ?", input.Id).Update(bookSource)
+	if err != nil {
+		return gerror.Cause(err)
 	}
 
 	return nil

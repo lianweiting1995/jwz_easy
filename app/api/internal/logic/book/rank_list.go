@@ -22,20 +22,29 @@ import (
 // CacheRankWithNew 缓存新书排行榜
 func (s *sBook) CacheRankWithNew(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
 	m, err := s.listWithBookSource(ctx, func(g *gdb.Model) *gdb.Model {
-		g = g.Fields("id").OrderDesc("add_at")
+		g = g.Fields("id")
 		return g
 	}, withCategory(ctx, input.Sex.Int()))
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
+
+	var books []entity.Book
+	err = m.Limit(200).OrderDesc("add_at").Scan(&books)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	bookIds := helper.Iterate[entity.Book, uint](books, func(book entity.Book) uint {
+		return book.Id
+	})
+
 	var bookLogs []entity.BookLog
 	// 获取新书列表
 	err = dao.BookLog.Ctx(ctx).
 		Where("source = ?", book_log.SourceForeign).
-		Where("book_id in ?", m).
+		WhereIn("book_id", bookIds).
 		Fields("book_id", "pv").
 		OrderDesc("pv").
-		Limit(200).
 		Scan(&bookLogs)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, gerror.Cause(err)
@@ -45,22 +54,31 @@ func (s *sBook) CacheRankWithNew(ctx context.Context, input model.CacheRankInput
 		CacheKey: cacheRankNew,
 		BookLogs: bookLogs,
 		Sex:      input.Sex,
+		Books:    books,
 	})
 }
 
 // CacheRankWithUpdate 缓存更新排行榜
 func (s *sBook) CacheRankWithUpdate(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
 	m, err := s.listWithBookSource(ctx, func(g *gdb.Model) *gdb.Model {
-		g = g.Fields("id").OrderDesc("last_update_at")
+		g = g.Fields("id")
 		return g
 	}, withCategory(ctx, input.Sex.Int()))
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
+	var books []entity.Book
+	err = m.Limit(200).OrderDesc("last_update_at").Scan(&books)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	bookIds := helper.Iterate[entity.Book, uint](books, func(book entity.Book) uint {
+		return book.Id
+	})
+
 	var bookLogs []entity.BookLog
 	err = dao.BookLog.Ctx(ctx).
-		Where("book_id in ?", m).
-		Limit(200).
+		WhereIn("book_id", bookIds).
 		OrderDesc("pv").
 		Scan(&bookLogs)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
@@ -71,6 +89,7 @@ func (s *sBook) CacheRankWithUpdate(ctx context.Context, input model.CacheRankIn
 		CacheKey: cacheRankUpdate,
 		BookLogs: bookLogs,
 		Sex:      input.Sex,
+		Books:    books,
 	})
 }
 
@@ -128,23 +147,30 @@ func (s *sBook) CacheRankWithRecommend(ctx context.Context, input model.CacheRan
 		CacheKey: cacheRankRecommend,
 		BookLogs: bookLogs,
 		Sex:      input.Sex,
+		Books:    books,
 	})
 }
 
 // CacheRankWithFinish 缓存完本数据
 func (s *sBook) CacheRankWithFinish(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
 	m, err := s.listWithBookSource(ctx, func(g *gdb.Model) *gdb.Model {
-		return g.Where("is_finish = ?", book2.FinishEnd).
-			Fields("id").
-			OrderDesc("last_update_at")
+		return g.Where("is_finish = ?", book2.FinishEnd).Fields("id")
 	}, withCategory(ctx, input.Sex.Int()))
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
+	var books []entity.Book
+	err = m.Limit(200).OrderDesc("last_update_at").Scan(&books)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	bookIds := helper.Iterate[entity.Book, uint](books, func(book entity.Book) uint {
+		return book.Id
+	})
+
 	var bookLogs []entity.BookLog
 	err = dao.BookLog.Ctx(ctx).
-		Where("book_id in ?", m).
-		Limit(200).
+		WhereIn("book_id", bookIds).
 		OrderDesc("pv").
 		Scan(&bookLogs)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
@@ -155,20 +181,48 @@ func (s *sBook) CacheRankWithFinish(ctx context.Context, input model.CacheRankIn
 		CacheKey: cacheRankFinish,
 		BookLogs: bookLogs,
 		Sex:      input.Sex,
+		Books:    books,
 	})
 }
 
 func (s *sBook) cacheRank(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error) {
-	bookLogs := input.BookLogs
+
 	key := input.CacheKey
 	if input.Sex.Int() != 0 {
 		key = fmt.Sprintf("%s:%d", input.CacheKey, input.Sex.Int())
+	}
+	pvMap := helper.Map[entity.BookLog, uint, uint](input.BookLogs, func(item entity.BookLog, result map[uint]uint) {
+		result[item.BookId] = item.Pv
+	})
+	var index uint = 1
+	listLen := uint(len(input.Books))
+	input.BookLogs = helper.Iterate[entity.Book, entity.BookLog](input.Books, func(book entity.Book) entity.BookLog {
+		var pv = index
+		if p, ok := pvMap[book.Id]; ok {
+			pv = p + listLen + index
+		}
+		index += 1
+
+		return entity.BookLog{
+			BookId: book.Id,
+			Pv:     pv,
+		}
+	})
+	bookLogs := helper.ObjSort[entity.BookLog, int](input.BookLogs, func(log entity.BookLog) int {
+		return int(log.Pv)
+	})
+
+	// 先删除数据
+	_, err := g.Redis().Del(ctx, key)
+	if err != nil {
+		return nil, gerror.Cause(err)
 	}
 
 	if len(bookLogs) > 0 {
 
 		var members []gredis.ZAddMember
 
+		option := gredis.ZAddOption{}
 		for _, val := range bookLogs {
 			members = append(members, gredis.ZAddMember{
 				Score:  float64(val.Pv),
@@ -176,7 +230,6 @@ func (s *sBook) cacheRank(ctx context.Context, input model.CacheRankInput) (*mod
 			})
 		}
 
-		option := gredis.ZAddOption{}
 		if len(members) > 1 {
 			_, err := g.Redis().ZAdd(ctx, key, &option, members[0], members[1:]...)
 			if err != nil {

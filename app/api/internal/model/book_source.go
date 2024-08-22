@@ -4,8 +4,11 @@ import "time"
 
 type BookSourceUpdateWithIdInput struct {
 	Id            int
-	Content       []byte
 	LastCollectAt time.Time
+	Chapter       []Chapter
+	LastPageIndex int       // 检索的最后章节分页位置
+	LastUrl       string    // 最后采集的链接
+	LastUpdateAt  time.Time // 书籍最后的更新时间
 }
 
 type GetCollectSourcesInput struct {

@@ -55,7 +55,7 @@ func (c *ControllerV1) Content(ctx context.Context, req *v1.ContentReq) (res *v1
 	// 从网络获取数据
 	result, err := service.Collect().ContentWithSourceId(ctx, model.CollectContentWithSourceInput{
 		SourceId:       int(bookSourceId),
-		Index:          uint(req.Index),
+		Index:          req.Index,
 		IsForceRefresh: req.IsForce == 1,
 	})
 	if err != nil {
@@ -107,6 +107,7 @@ func handleContent(contentStr string) []string {
 	var contents []string
 	for _, val := range content {
 		str := strings.Trim(val, "　")
+		str = strings.Trim(str, " ")
 		if str == "" {
 			continue
 		}

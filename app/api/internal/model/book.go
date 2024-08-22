@@ -77,17 +77,19 @@ type BookChapterSourceIntput struct {
 }
 
 type BookChapterSourceOutput struct {
-	CustomRule   string
-	Rule         string
-	Url          string
-	Domain       string
-	BookId       uint
-	Content      []byte
-	IsProxy      bool
-	IsFinish     bool
-	CollectWebId uint
-	LastUpdate   *gtime.Time // 最后的更新时间
-	LastCollect  time.Time   // 内容的最后采集时间
+	CustomRule    string
+	Rule          string
+	Url           string
+	Domain        string
+	BookId        uint
+	Content       []byte
+	IsProxy       bool
+	IsFinish      bool
+	CollectWebId  uint
+	LastUpdate    *gtime.Time // 最后的更新时间
+	LastCollect   time.Time   // 内容的最后采集时间
+	Chapters      []Chapter   // 章节列表
+	LastPageIndex int         // 最后采集的章节分页
 }
 
 type BookListTabInput struct {
@@ -115,6 +117,7 @@ type RankOutput struct {
 type CacheRankInput struct {
 	CacheKey string
 	BookLogs []entity.BookLog
+	Books    []entity.Book
 	Sex      sex.Sex
 }
 
@@ -132,17 +135,18 @@ type BookUpdateOutput struct {
 }
 
 type BookSaveInput struct {
-	CollectWebId int
-	CollectUrl   string
-	Name         string
-	Cover        string
-	Author       string
-	LastUpdated  time.Time
-	Category     []string
-	Description  string
-	Tags         []string
-	Body         []byte
-	Chapters     []Chapter
+	CollectWebId  int
+	CollectUrl    string
+	Name          string
+	Cover         string
+	Author        string
+	LastUpdated   time.Time
+	Category      []string
+	Description   string
+	Tags          []string
+	Body          []byte
+	Chapters      []Chapter
+	LastPageIndex int // 最后章节分页的位置
 }
 
 // BookChapter 章节结构体

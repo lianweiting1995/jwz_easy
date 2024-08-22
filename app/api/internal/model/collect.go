@@ -43,6 +43,7 @@ type CollectContentInput struct {
 	Url          string
 	Rules        string
 	CustomRules  string
+	Content      []byte // 已有的数据内容
 	IsProxy      bool
 	Index        uint   // 当前的章节位置
 	ChapterName  string // 章节名称
@@ -56,7 +57,7 @@ type CollectContentOutput struct {
 
 type CollectContentWithSourceInput struct {
 	SourceId       int
-	Index          uint
+	Index          int
 	IsForceRefresh bool
 }
 
@@ -70,22 +71,25 @@ type CollectContentWithSourceOutput struct {
 }
 
 type AnalysisBookInput struct {
-	Url         string
-	Rules       any
-	CustomRules any
-	Data        []byte
-	IsProxy     bool
+	Url           string
+	Rules         any
+	CustomRules   any
+	Data          []byte
+	IsProxy       bool
+	LastPageIndex int // 最后检索的章节的位置
 }
 
 type AnalysisBookOutput struct {
-	Chapters   []Chapter
-	Content    []byte
-	LastUpdate time.Time
-	Cover      string
-	Title      string
-	Category   []Category
-	Author     string
-	Desc       string
+	LastRequestUri string `json:"last_request_uri"` // 最后请求的链接
+	Chapters       []Chapter
+	LastPageIndex  int // 最后检索的章节的位置
+	Content        []byte
+	LastUpdate     time.Time
+	Cover          string
+	Title          string
+	Category       []Category
+	Author         string
+	Desc           string
 }
 
 type Chapter struct {

@@ -44,7 +44,7 @@ type BookSourceDeleteRes struct {
 }
 
 type BookSourceCreateReq struct {
-	g.Meta `path:"/book/source/:book_id" tags:"Admin,BookSource" method:"put" summary:"创建书籍源"`
+	g.Meta `path:"/book/source/:book_id" tags:"Admin,BookSource" method:"post" summary:"创建书籍源"`
 	BookId int `json:"book_id"`
 }
 
@@ -53,7 +53,7 @@ type BookSourceCreateRes struct {
 }
 
 type BookSourceUpdateReq struct {
-	g.Meta   `path:"/book/source/:book_id/:id" tags:"Admin,BookSource" method:"put" summary:"更新书籍源"`
+	g.Meta   `path:"/book/source/:book_id/:id" tags:"Admin,BookSource" method:"post" summary:"更新书籍源"`
 	BookId   int `json:"book_id"`
 	SourceId int `json:"source_id"`
 }

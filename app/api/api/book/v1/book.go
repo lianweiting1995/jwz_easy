@@ -78,6 +78,13 @@ type Source struct {
 	// WebName string `json:"web_name"`
 }
 
+type SourcesReq struct {
+	g.Meta `path:"/book/:book_id/sources" tags:"Book" method:"get" summary:"get book sources"`
+	BookId string `p:"book_id"`
+}
+
+type SourcesRes []Source
+
 type UpdateBookListReq struct {
 	g.Meta       `path:"/book/update" tags:"Book" method:"get" summary:"get update book list"`
 	LastUpdateAt string `p:"last_update_at"`

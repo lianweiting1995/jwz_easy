@@ -602,6 +602,17 @@ func (s *sBook) ChaptersSource(ctx context.Context, input model.BookChapterSourc
 		return nil, gerror.Cause(err)
 	}
 
+	var chapters []model.Chapter
+	if bookSource.Chapters != "" {
+		err = json.Unmarshal([]byte(bookSource.Chapters), &chapters)
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
+	}
+	if len(chapters) == 0 {
+		bookSource.ChapterLastIndex = 0
+	}
+
 	return &model.BookChapterSourceOutput{
 		CollectWebId: bookSource.CollectWebId,
 		CustomRule:   webCollect.CustomRules,
@@ -615,8 +626,10 @@ func (s *sBook) ChaptersSource(ctx context.Context, input model.BookChapterSourc
 			book2.FinishEnd,
 			book2.FinishBreakUpdate,
 		}, book.IsFinish),
-		LastCollect: bookSource.LastCollectAt.Time,
-		LastUpdate:  bookSource.LastUpdateAt,
+		LastCollect:   bookSource.LastCollectAt.Time,
+		LastUpdate:    bookSource.LastUpdateAt,
+		Chapters:      chapters,
+		LastPageIndex: bookSource.ChapterLastIndex,
 	}, nil
 }
 
@@ -759,15 +772,16 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 		if errors.Is(err, sql.ErrNoRows) {
 			var bookSourceId int64
 			bookSourceId, err = dao.BookSource.Ctx(ctx).InsertAndGetId(do.BookSource{
-				BookId:          book.Id,
-				CollectWebId:    input.CollectWebId,
-				Url:             input.CollectUrl,
-				LastUpdateAt:    gtime.New(input.LastUpdated),
-				LastCollectAt:   gtime.Now(),
-				Content:         input.Body,
-				ChapterNumber:   chapterLen,
-				LastChapterName: input.Chapters[chapterLen-1].Name,
-				LastIndex:       chapterLen,
+				BookId:           book.Id,
+				CollectWebId:     input.CollectWebId,
+				Url:              input.CollectUrl,
+				LastUpdateAt:     gtime.New(input.LastUpdated),
+				LastCollectAt:    gtime.Now(),
+				Content:          input.Body,
+				ChapterNumber:    chapterLen,
+				ChapterLastIndex: input.LastPageIndex,
+				LastChapterName:  input.Chapters[chapterLen-1].Name,
+				LastIndex:        chapterLen,
 			})
 			if err != nil {
 				return gerror.Cause(err)

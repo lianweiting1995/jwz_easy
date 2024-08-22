@@ -60,7 +60,7 @@ type BookDetailReq struct {
 type BookDetailRes Book
 
 type BookCreateReq struct {
-	g.Meta      `path:"/book" tags:"Admin,Book" method:"put" summary:"创建书籍"`
+	g.Meta      `path:"/book" tags:"Admin,Book" method:"post" summary:"创建书籍"`
 	Title       string   `p:"title" v:"required" description:"标题"`
 	Description string   `p:"description" description:"简介"`
 	Cover       string   `p:"cover" description:"封面"`
@@ -77,7 +77,7 @@ type BookCreateRes struct {
 }
 
 type BookSaveReq struct {
-	g.Meta      `path:"/book/:id" tags:"Admin,Book" method:"post" summary:"更新书籍数据"`
+	g.Meta      `path:"/book/:id" tags:"Admin,Book" method:"put" summary:"更新书籍数据"`
 	ID          uint     `p:"id" v:"required"`
 	Title       string   `p:"title" v:"required" description:"标题"`
 	Description string   `p:"description" description:"简介"`

@@ -95,23 +95,20 @@ func (s *sCollectWeb) CleanCache(ctx context.Context, input model.CleanCacheInpu
 	return gerror.Cause(err)
 }
 
-// GetShowCollectWebIds 获取要展示的站点ID
-func (s *sCollectWeb) GetShowCollectWebIds(ctx context.Context) ([]uint, error) {
+// GetShowCollectWebs 获取要展示的站点ID
+func (s *sCollectWeb) GetShowCollectWebs(ctx context.Context) ([]entity.CollectWeb, error) {
 	var collectWeb []entity.CollectWeb
 	err := dao.CollectWeb.Ctx(ctx).Cache(gdb.CacheOption{
 		Name:     "collect_web_show_list",
 		Duration: 20 * time.Minute,
 	}).Where("is_show_list = ?", collect_web.IsShowListTrue).
+		Where("status = ?", collect_web.StatusTrue).
 		Scan(&collectWeb)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, gerror.Cause(err)
 	}
-	var ids []uint
-	for _, val := range collectWeb {
-		ids = append(ids, val.Id)
-	}
 
-	return ids, nil
+	return collectWeb, nil
 }
 
 func (s *sCollectWeb) FormatRequestUrl(ctx context.Context, input model.FormatRequestInput) (string, error) {

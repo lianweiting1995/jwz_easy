@@ -87,7 +87,9 @@ func clientRequest(ctx context.Context, method string, requestUrl string, params
 	transports := &http.Transport{
 		Proxy: nil,
 		// 跳过 https 验证
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
+		TLSClientConfig: &tls.Config{
+			InsecureSkipVerify: true,
+		},
 	}
 
 	// 获取代理

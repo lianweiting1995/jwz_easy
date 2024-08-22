@@ -45,8 +45,16 @@ type CollectWebRule struct {
 
 type CollectWebCustomRule struct {
 	Chapter struct {
-		Rule    string `json:"rule"`
-		Element string `json:"element"`
+		Rule string `json:"rule"`
+		Page struct {
+			Element string `json:"element"` // 节点
+		} `json:"page"` // 是否开启章节分页
+		Parent struct {
+			Element string `json:"element"` // 父节点
+			Index   int    `json:"index"`   // 父节点所在的位置
+		} `json:"parent"` // 章节父节点
+		Element string `json:"element"` // 采集的节点
+		Index   int    `json:"index"`   //采集的第几个节点
 		Replace string `json:"replace"`
 	} `json:"chapter"` // 章节的正则规则
 	Index struct {
@@ -63,6 +71,11 @@ type CollectWebCustomRule struct {
 			Rule    string `json:"rule"`    // 替换的正则
 			Content string `json:"content"` // 替换的内容
 		} `json:"replace"` // 替换
+		Page struct {
+			Element string `json:"element"` // 下一页的节点
+			Value   string `json:"value"`   // 匹配的文本
+			Index   int    `json:"index"`   // 所处的位置
+		} `json:"page"` // 是否开启章节分页
 	} `json:"content"` // 正文的章节规则
 	Info struct {
 		Update      CustomRuleInfo `json:"update"`       // 更新日期

@@ -7,6 +7,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/PuerkitoBio/goquery"
+	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/encoding/gcharset"
+	"github.com/gogf/gf/v2/errors/gerror"
+	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/os/gtime"
+	model2 "github.com/sea-team/gofound/searcher/model"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/event"
 	"jwz_easy/app/api/internal/helper"
@@ -18,14 +25,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/PuerkitoBio/goquery"
-	"github.com/gogf/gf/v2/database/gdb"
-	"github.com/gogf/gf/v2/encoding/gcharset"
-	"github.com/gogf/gf/v2/errors/gerror"
-	"github.com/gogf/gf/v2/frame/g"
-	"github.com/gogf/gf/v2/os/gtime"
-	model2 "github.com/sea-team/gofound/searcher/model"
 
 	book2 "jwz_easy/app/api/internal/const/book"
 	"jwz_easy/app/api/internal/dao"
@@ -200,7 +199,7 @@ func (s *sCollect) PushGoFund(ctx context.Context, input model.PushGofundInput) 
 }
 
 // AnalysisBookData 解析网站信息
-func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBookInput) (*model.AnalysisBookOutput, error) {
+func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBookInput) (output *model.AnalysisBookOutput, err error) {
 	// 提取自定义规则
 	if input.CustomRules == "" {
 		return nil, gerror.Cause(errors.New("custom rule is not exists"))
@@ -225,20 +224,28 @@ func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBoo
 		rule = input.Rules.(model.CollectWebRule)
 	}
 
-	var body []byte
-	if input.Data != nil {
-		body = input.Data
-	} else {
+	// 请求数据
+	requestFn := func(url string) ([]byte, error) {
 		content, err := getDetail(ctx, struct {
 			CustomRules model.CollectWebCustomRule
 			Rules       model.CollectWebRule
 			IsProxy     bool
 			Url         string
-		}{CustomRules: customRule, Rules: rule, IsProxy: input.IsProxy, Url: input.Url})
+		}{CustomRules: customRule, Rules: rule, IsProxy: input.IsProxy, Url: url})
 		if err != nil {
 			return nil, gerror.Cause(err)
 		}
-		body = []byte(*content)
+		return []byte(*content), nil
+	}
+
+	var body []byte
+	if input.Data != nil {
+		body = input.Data
+	} else {
+		body, err = requestFn(input.Url)
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
 	}
 	doc, err := goquery.NewDocumentFromReader(bytes.NewReader(body))
 	if err != nil {
@@ -269,45 +276,103 @@ func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBoo
 		return urlStr, nil
 	}
 
-	var chapters []model.Chapter
-	if customRule.Chapter.Rule != "" {
-		regChapters := regexp.MustCompile(customRule.Chapter.Rule)
-		chapterUrls := regChapters.FindAllStringSubmatch(string(body), -1)
-		for _, val := range chapterUrls {
-			l := len(val)
-			if l == 0 || l < customRule.Index.Title || l < customRule.Index.Url {
-				continue
-			}
-
-			urlStr, err := handelUrlFn(val[customRule.Index.Url])
-			if err != nil {
-				return nil, gerror.Cause(err)
-			}
-
-			chapters = append(chapters, model.Chapter{
-				Name: val[customRule.Index.Title],
-				Url:  urlStr,
-			})
+	// 章节解析
+	handleChapters := func(body []byte) ([]model.Chapter, error) {
+		doc, err := goquery.NewDocumentFromReader(bytes.NewReader(body))
+		if err != nil {
+			return nil, gerror.Cause(err)
 		}
-	} else {
-		doc.Find(customRule.Chapter.Element).Each(func(i int, selection *goquery.Selection) {
-			src, ok := selection.Attr("href")
-			if ok {
-				src, err = handelUrlFn(src)
-				if err != nil {
-					return
+		var chapters []model.Chapter
+		if customRule.Chapter.Rule != "" {
+			regChapters := regexp.MustCompile(customRule.Chapter.Rule)
+			chapterUrls := regChapters.FindAllStringSubmatch(string(body), -1)
+			for _, val := range chapterUrls {
+				l := len(val)
+				if l == 0 || l < customRule.Index.Title || l < customRule.Index.Url {
+					continue
 				}
 
-				content := selection.Text()
+				urlStr, err := handelUrlFn(val[customRule.Index.Url])
+				if err != nil {
+					return nil, gerror.Cause(err)
+				}
+
 				chapters = append(chapters, model.Chapter{
-					Url:   src,
-					Name:  content,
-					Index: uint(i),
+					Name: val[customRule.Index.Title],
+					Url:  urlStr,
 				})
 			}
-		})
+		} else {
+			chapterDoc := doc.Find(customRule.Chapter.Element)
+			if customRule.Chapter.Parent.Element != "" {
+				chapterDoc = doc.Find(customRule.Chapter.Parent.Element).Eq(customRule.Chapter.Parent.Index).
+					Find(customRule.Chapter.Element)
+			}
+			chapterDoc.Each(func(i int, selection *goquery.Selection) {
+				src, ok := selection.Attr("href")
+				if ok {
+					src, err = handelUrlFn(src)
+					if err != nil {
+						return
+					}
+					content := selection.Text()
+					chapters = append(chapters, model.Chapter{
+						Url:   src,
+						Name:  content,
+						Index: uint(i),
+					})
+				}
+			})
+		}
+
+		return chapters, nil
 	}
 
+	// 最后章节所在的位置
+	lastChapterIndex := 0
+	lastRequestUrl := input.Url
+	// 获取当前页面的章节
+	chapters, err := handleChapters(body)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	// 是否开启章节分页，开始获取下一页的章节
+	if customRule.Chapter.Parent.Element != "" {
+		var chapterUrls []string
+		// 获取节点
+		doc.Find(customRule.Chapter.Page.Element).Each(func(i int, selection *goquery.Selection) {
+			if val, ok := selection.Attr("value"); ok {
+				chapterUrls = append(chapterUrls, val)
+			}
+		})
+		// 获取下一页的章节数据
+		nextChapterIndex := 1
+		// 判断最后获取的章节是否小于当前的章节
+		if input.LastPageIndex >= nextChapterIndex {
+			nextChapterIndex = input.LastPageIndex + 1
+		}
+		if nextChapterIndex < len(chapterUrls) {
+			for _, val := range chapterUrls[nextChapterIndex:] {
+				requestUri, err := handelUrlFn(val)
+				if err != nil {
+					return nil, gerror.Cause(err)
+				}
+				// 当前的内容
+				curContent, err := requestFn(requestUri)
+				if err != nil {
+					return nil, gerror.Cause(err)
+				}
+				// 解析章节
+				curChapters, err := handleChapters(curContent)
+				if err != nil {
+					return nil, gerror.Cause(err)
+				}
+				chapters = append(chapters, curChapters...)
+				lastRequestUrl = requestUri
+			}
+		}
+		lastChapterIndex = len(chapterUrls)
+	}
 	// 章节去重
 	if len(chapters) > 0 {
 		formChapters := map[string]int{}
@@ -333,9 +398,11 @@ func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBoo
 	}
 
 	m := &model.AnalysisBookOutput{
-		Content:    body,
-		Chapters:   chapters,
-		LastUpdate: update,
+		Content:        body,
+		Chapters:       chapters,
+		LastUpdate:     update,
+		LastPageIndex:  lastChapterIndex,
+		LastRequestUri: lastRequestUrl,
 	}
 
 	doc.Find("head meta").Each(func(i int, selection *goquery.Selection) {
@@ -524,6 +591,38 @@ func (s *sCollect) GetContent(ctx context.Context, input model.CollectContentInp
 	}
 	result = docResult.Text()
 
+	// 获取下一页内容数据
+	if customRule.Content.Page.Element != "" {
+		if input.Content != nil {
+			input.Content = append(input.Content, []byte(result)...)
+			result = string(input.Content)
+		} else {
+			input.Content = []byte(result)
+		}
+		// 获取下一页的链接，并且替换
+		nextSelector := doc.Find(customRule.Content.Page.Element).Eq(customRule.Content.Page.Index)
+		nextVal := strings.Trim(nextSelector.Text(), " ")
+		// 没有下一页，返回数据
+		if nextVal != customRule.Content.Page.Value {
+			return input.Content, nil
+		}
+		nextUrl, ok := nextSelector.Attr("href")
+		if !ok {
+			return nil, gerror.New("next content url is empty")
+		}
+		sourceParseUrl, err := url.Parse(input.Url)
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
+		nextParseUrl, err := url.Parse(nextUrl)
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
+		input.Url = fmt.Sprintf("%s://%s/%s", sourceParseUrl.Scheme, sourceParseUrl.Host, strings.TrimLeft(nextParseUrl.RequestURI(), "/"))
+
+		return s.GetContent(ctx, input)
+	}
+
 	return []byte(result), nil
 }
 
@@ -552,58 +651,55 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 		return nil, gerror.Cause(err)
 	}
 
-	// 获取章节信息
-	data := bookSource.Content
+	// 获取章节列表
+	var chapters []model.Chapter
+	err = json.Unmarshal([]byte(bookSource.Chapters), &chapters)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
 
-	if data == nil ||
-		len(data) == 0 ||
+	if len(chapters) == 0 ||
 		(book.IsFinish == book2.FinishLoading && bookSource.LastCollectAt.Sub(gtime.Now()) > time.Hour*24) ||
 		input.IsForceRefresh {
-		data = nil
+		// 处理请求链接
+		bookSourceUrl, err := s.handleRequestUrl(ctx, model.FormatRequestInput{
+			Url:          bookSource.Url,
+			CollectWebId: int(bookSource.CollectWebId),
+		})
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
+
+		// 解析章节数据
+		chaptersOutput, err := s.AnalysisBookData(ctx, model.AnalysisBookInput{
+			Url:         bookSourceUrl,
+			Rules:       collectWeb.Rule,
+			CustomRules: collectWeb.CustomRules,
+			IsProxy:     collectWeb.IsUseProxy == collect_web.IsUseProxyTrue,
+		})
+
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
+		// 更新采集的数据
+		_ = global.Event.Process(event.BookSourceEvent, event.BookSourcePayload{
+			SourceId:      input.SourceId,
+			Chapter:       chaptersOutput.Chapters,
+			LastPageIndex: chaptersOutput.LastPageIndex,
+			Date:          time.Now(),
+			BookId:        book.Id,
+			LastUpdateAt:  chaptersOutput.LastUpdate,
+		}, false)
+
+		chapters = chaptersOutput.Chapters
 	}
 
-	// 处理请求链接
-	bookSourceUrl, err := s.handleRequestUrl(ctx, model.FormatRequestInput{
-		Url:          bookSource.Url,
-		CollectWebId: int(bookSource.CollectWebId),
-	})
-	if err != nil {
-		return nil, gerror.Cause(err)
-	}
-
-	// 解析章节数据
-	chaptersOutput, err := s.AnalysisBookData(ctx, model.AnalysisBookInput{
-		Url:         bookSourceUrl,
-		Rules:       collectWeb.Rule,
-		CustomRules: collectWeb.CustomRules,
-		Data:        data,
-		IsProxy:     collectWeb.IsUseProxy == collect_web.IsUseProxyTrue,
-	})
-
-	if err != nil {
-		return nil, gerror.Cause(err)
-	}
-
-	if chaptersOutput.Chapters == nil {
+	chapterLen := len(chapters)
+	if chapterLen == 0 || input.Index > chapterLen || input.Index <= 0 {
 		return nil, gerror.Cause(err2.BookChapterNotExists)
 	}
 
-	// 插入采集的数据
-	if data == nil && chaptersOutput.Content != nil {
-		_ = global.Event.Process(event.BookSourceEvent, event.BookSourcePayload{
-			SourceId:    input.SourceId,
-			Content:     chaptersOutput.Content,
-			Date:        time.Now(),
-			BookId:      book.Id,
-			LastChapter: chaptersOutput.Chapters[len(chaptersOutput.Chapters)-1].Name,
-		}, false)
-	}
-
-	chapterLen := len(chaptersOutput.Chapters)
-	if chapterLen < int(input.Index) || input.Index <= 0 {
-		return nil, err2.ChapterNotExists
-	}
-	chapter := chaptersOutput.Chapters[input.Index-1]
+	chapter := chapters[input.Index-1]
 	// 处理章节请求链接
 	chapterUrl, err := s.handleRequestUrl(ctx, model.FormatRequestInput{
 		Url:          chapter.Url,
@@ -618,7 +714,7 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 		Rules:        collectWeb.Rule,
 		CustomRules:  collectWeb.CustomRules,
 		IsProxy:      collectWeb.IsUseProxy == collect_web.IsUseProxyTrue,
-		Index:        input.Index,
+		Index:        uint(input.Index),
 		BookSourceId: bookSource.Id,
 		Url:          chapterUrl,
 		ChapterName:  chapter.Name,
@@ -637,18 +733,18 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 	lastIndex := input.Index - 1
 	if chapterLen >= int(lastIndex) && int(lastIndex)-1 >= 0 {
 		lastChapter = &model.Chapter{
-			Index: lastIndex,
-			Name:  chaptersOutput.Chapters[lastIndex-1].Name,
-			Url:   chaptersOutput.Chapters[lastIndex-1].Url,
+			Index: uint(lastIndex),
+			Name:  chapters[lastIndex-1].Name,
+			Url:   chapters[lastIndex-1].Url,
 		}
 	}
 	// 获取下一个章节
 	nextIndex := input.Index + 1
 	if chapterLen >= int(nextIndex) {
 		NextChapter = &model.Chapter{
-			Index: nextIndex,
-			Name:  chaptersOutput.Chapters[nextIndex-1].Name,
-			Url:   chaptersOutput.Chapters[nextIndex-1].Url,
+			Index: uint(nextIndex),
+			Name:  chapters[nextIndex-1].Name,
+			Url:   chapters[nextIndex-1].Url,
 		}
 	}
 
@@ -840,7 +936,6 @@ func (s *sCollect) handle(ctx context.Context, source entity.BookSource) (output
 		Url:         source.Url,
 		Rules:       rule,
 		CustomRules: customRule,
-		Data:        []byte(data),
 	})
 	if err != nil {
 		return nil, gerror.Cause(err)
@@ -855,11 +950,13 @@ func (s *sCollect) handle(ctx context.Context, source entity.BookSource) (output
 	// 更新源数据
 	if isUpdate {
 		_, err = dao.BookSource.Ctx(ctx).Where("id = ?", sourceId).Update(do.BookSource{
-			Content:         []byte(data),
-			LastChapterName: lastChapter,
-			LastUpdateAt:    gtime.New(updateDateTime),
-			LastCollectAt:   gtime.Now(),
-			ChapterNumber:   chapterCount,
+			Content:          []byte(data),
+			LastChapterName:  lastChapter,
+			LastUpdateAt:     gtime.New(chaptersOutput.LastUpdate),
+			LastCollectAt:    gtime.Now(),
+			ChapterNumber:    chapterCount,
+			Chapters:         chaptersOutput.Chapters,
+			ChapterLastIndex: chaptersOutput.LastPageIndex,
 		})
 	}
 

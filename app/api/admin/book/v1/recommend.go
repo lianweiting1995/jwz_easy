@@ -21,7 +21,7 @@ type Recommend struct {
 }
 
 type RecommendCreateReq struct {
-	g.Meta `path:"/recommend" method:"put" tags:"Admin,Recommend" summary:"新增推荐数据"`
+	g.Meta `path:"/recommend" method:"post" tags:"Admin,Recommend" summary:"新增推荐数据"`
 	BookId uint `json:"book_id"`
 	Weight uint `json:"weight"`
 }
@@ -31,7 +31,7 @@ type RecommendCreateRes struct {
 }
 
 type RecommendUpdateReq struct {
-	g.Meta `path:"/recommend/:id" method:"post" tags:"Admin,Recommend" summary:"更新推荐数据"`
+	g.Meta `path:"/recommend/:id" method:"put" tags:"Admin,Recommend" summary:"更新推荐数据"`
 	ID     uint `json:"id"`
 	BookId uint `json:"book_id"`
 	Weight uint `json:"weight"`

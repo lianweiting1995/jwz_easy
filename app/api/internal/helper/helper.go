@@ -1,6 +1,9 @@
 package helper
 
-import "slices"
+import (
+	"cmp"
+	"slices"
+)
 
 // Iterate 迭代器，用户返回列表中的数据
 func Iterate[T any, R any](list []T, handle func(T) R) []R {
@@ -30,15 +33,15 @@ func Map[T any, I uint | int | string, D any](list []T, handle func(item T, resu
 }
 
 // ObjSort 对象排序
-func ObjSort[T any](list []T, indexFn func(T) int) []T {
-	listMap := make(map[int]T)
-	var sortList []int
+func ObjSort[T any, I cmp.Ordered](list []T, indexFn func(T) I) []T {
+	listMap := make(map[I]T)
+	var sortList []I
 	for _, val := range list {
 		k := indexFn(val)
 		listMap[k] = val
 		sortList = append(sortList, k)
 	}
-	slices.Sort(sortList)
+	slices.Sort[[]I, I](sortList)
 	var result []T
 	for _, val := range sortList {
 		result = append(result, listMap[val])
@@ -56,4 +59,20 @@ func Search[T any](list []T, checkFn func(T) bool) *T {
 	}
 
 	return nil
+}
+
+// Unique 切片排重
+func Unique[T any, I uint | int | string](list []T, fn func(item T) I) []T {
+	seen := make(map[I]bool)
+	var uniqueList []T
+
+	for _, val := range list {
+		index := fn(val)
+		if _, exists := seen[index]; !exists {
+			seen[index] = true
+			uniqueList = append(uniqueList, val)
+		}
+	}
+
+	return uniqueList
 }

@@ -72,7 +72,7 @@ type JobDetailRes struct {
 }
 
 type JobCreateReq struct {
-	g.Meta  `path:"/job" tags:"Admin,Job" method:"put" summary:"任务创建"`
+	g.Meta  `path:"/job" tags:"Admin,Job" method:"post" summary:"任务创建"`
 	Name    string `p:"name" v:"required"`
 	Desc    string `p:"desc"`
 	Params  string `p:"params" v:"required"`
@@ -86,7 +86,7 @@ type JobCreateRes struct {
 }
 
 type JobSaveReq struct {
-	g.Meta  `path:"/job/:id" tags:"Admin,Job" method:"post" summary:"任务更新"`
+	g.Meta  `path:"/job/:id" tags:"Admin,Job" method:"put" summary:"任务更新"`
 	ID      uint   `p:"id"`
 	Type    int    `p:"type" v:"required|in:1,2,3,4,5,6,7"`
 	Desc    string `p:"desc"`

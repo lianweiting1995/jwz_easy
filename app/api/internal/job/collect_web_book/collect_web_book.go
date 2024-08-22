@@ -33,38 +33,41 @@ func (c CollectWebBookJob) Exec(ctx context.Context, data []byte) error {
 		CollectWeb:   &collectWeb,
 	})
 	output, err := service.Collect().AnalysisBookData(ctx, model.AnalysisBookInput{
-		CustomRules: collectWeb.CustomRules,
-		Rules:       collectWeb.Rule,
-		Url:         requestUrl,
-		IsProxy:     collectWeb.IsUseProxy == collect_web.IsUseProxyTrue,
+		CustomRules:   collectWeb.CustomRules,
+		Rules:         collectWeb.Rule,
+		Url:           requestUrl,
+		IsProxy:       collectWeb.IsUseProxy == collect_web.IsUseProxyTrue,
+		LastPageIndex: payload.LastPageIndex,
 	})
 	if err != nil {
 		return gerror.Cause(err)
 	}
-	var cates []string
+	var categories []string
 	for _, val := range output.Category {
-		cates = append(cates, val.Name)
+		categories = append(categories, val.Name)
 	}
 	// 保存信息
 	err = service.Book().Save(ctx, model.BookSaveInput{
-		CollectWebId: payload.CollectWebId,
-		CollectUrl:   payload.Url,
-		Name:         output.Title,
-		Cover:        output.Cover,
-		Body:         output.Content,
-		Category:     cates,
-		Author:       output.Author,
-		LastUpdated:  output.LastUpdate,
-		Description:  output.Desc,
-		Chapters:     output.Chapters,
+		CollectWebId:  payload.CollectWebId,
+		CollectUrl:    payload.Url,
+		Name:          output.Title,
+		Cover:         output.Cover,
+		Body:          output.Content,
+		Category:      categories,
+		Author:        output.Author,
+		LastUpdated:   output.LastUpdate,
+		LastPageIndex: output.LastPageIndex,
+		Description:   output.Desc,
+		Chapters:      output.Chapters,
 	})
 
 	return gerror.Cause(err)
 }
 
 type CollectWebBookPayload struct {
-	CollectWebId int    `json:"collect_web_id"`
-	Url          string `json:"url"`
+	CollectWebId  int    `json:"collect_web_id"`
+	Url           string `json:"url"`
+	LastPageIndex int    `json:"last_page_index"`
 }
 
 func NewICollectWebBookJob() job.IHandle {

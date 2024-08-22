@@ -13,6 +13,7 @@ import (
 type IBookV1 interface {
 	BookList(ctx context.Context, req *v1.BookListReq) (res *v1.BookListRes, err error)
 	BookDetail(ctx context.Context, req *v1.BookDetailReq) (res *v1.BookDetailRes, err error)
+	Sources(ctx context.Context, req *v1.SourcesReq) (res *v1.SourcesRes, err error)
 	UpdateBookList(ctx context.Context, req *v1.UpdateBookListReq) (res *v1.UpdateBookListRes, err error)
 	RecommendBookList(ctx context.Context, req *v1.RecommendBookListReq) (res *v1.RecommendBookListRes, err error)
 	NewBookList(ctx context.Context, req *v1.NewBookListReq) (res *v1.NewBookListRes, err error)

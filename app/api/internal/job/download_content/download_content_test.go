@@ -36,7 +36,7 @@ func TestDownloadContentJob_Handle3(t *testing.T) {
 	data := []byte(`{
   "BookId": 801,
   "Index": 148,
-  "Url": "/shu/107651/169353819.html",
+  "Url": "https://www.tushumi.org/shu/107651/169353819.html",
   "BookTitle": "二十三区",
   "ChapterName": "第一五四章 互惠互利",
   "CollectWebId": 7
