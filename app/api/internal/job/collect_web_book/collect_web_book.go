@@ -49,7 +49,7 @@ func (c CollectWebBookJob) Exec(ctx context.Context, data []byte) error {
 	// 保存信息
 	err = service.Book().Save(ctx, model.BookSaveInput{
 		CollectWebId:  payload.CollectWebId,
-		CollectUrl:    payload.Url,
+		CollectUrl:    output.LastRequestUri,
 		Name:          output.Title,
 		Cover:         output.Cover,
 		Body:          output.Content,

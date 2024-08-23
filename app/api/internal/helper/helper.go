@@ -23,7 +23,7 @@ func Each[T any](list []*T, handle func(*T)) {
 }
 
 // Map 提取列表其中的字段，建立字典
-func Map[T any, I uint | int | string, D any](list []T, handle func(item T, result map[I]D)) map[I]D {
+func Map[T any, I cmp.Ordered, D any](list []T, handle func(item T, result map[I]D)) map[I]D {
 	result := map[I]D{}
 	for _, val := range list {
 		handle(val, result)
@@ -62,7 +62,7 @@ func Search[T any](list []T, checkFn func(T) bool) *T {
 }
 
 // Unique 切片排重
-func Unique[T any, I uint | int | string](list []T, fn func(item T) I) []T {
+func Unique[T any, I cmp.Ordered](list []T, fn func(item T) I) []T {
 	seen := make(map[I]bool)
 	var uniqueList []T
 

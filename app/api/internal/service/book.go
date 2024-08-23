@@ -8,6 +8,7 @@ package service
 import (
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/entity"
+	"time"
 
 	"golang.org/x/net/context"
 )
@@ -29,6 +30,8 @@ type (
 		Save(ctx context.Context, input model.BookSaveInput) error
 		// SaveBook 保存书籍信息
 		SaveBook(ctx context.Context, input model.SaveBookInput) (*model.SaveBookOutput, error)
+		// IsFinish 判断是否完结
+		IsFinish(ctx context.Context, t time.Time) (int, bool)
 		// CacheRankWithNew 缓存新书排行榜
 		CacheRankWithNew(ctx context.Context, input model.CacheRankInput) (*model.CacheRankOutput, error)
 		// CacheRankWithUpdate 缓存更新排行榜

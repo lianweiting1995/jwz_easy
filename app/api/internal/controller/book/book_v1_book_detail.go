@@ -120,7 +120,7 @@ func (c *ControllerV1) BookDetail(ctx context.Context, req *v1.BookDetailReq) (r
 		Status:           result.Status,
 		LastReadSourceId: lastReadSourceId,
 		LastIndex:        lastReadChapterIndex,
-		LastReadTime:     lastReadTime.Format(time.DateTime),
-		LastUpdate:       result.LastUpdate.Format(time.DateTime),
+		LastReadTime:     lastReadTime.String(),
+		LastUpdate:       result.LastUpdate.String(),
 	}, nil
 }

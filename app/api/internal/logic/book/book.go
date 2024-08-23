@@ -650,7 +650,14 @@ func (s *sBook) Delete(ctx context.Context, input model.BookDelInput) error {
 // Save 保存
 func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 	var saveBookId int
-	err := g.DB().Transaction(ctx, func(ctx context.Context, tx gdb.TX) error {
+	chapterLen := len(input.Chapters)
+	chaptersData, err := json.Marshal(input.Chapters)
+	if err != nil {
+		return gerror.Cause(err)
+	}
+	lastChapterName := input.Chapters[chapterLen-1].Name
+	lastChapterIndex := chapterLen - 1
+	err = g.DB().Transaction(ctx, func(ctx context.Context, tx gdb.TX) error {
 		// 保存作者
 		var author entity.Author
 		err := dao.Author.Ctx(ctx).Where("name = ?", input.Author).Scan(&author)
@@ -673,6 +680,7 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 		// 保存书籍
 		var book entity.Book
 		err = dao.Book.Ctx(ctx).Where("title = ? and author_id = ?", input.Name, author.Id).Scan(&book)
+		_, isFinish := s.IsFinish(ctx, input.LastUpdated)
 		if errors.Is(err, sql.ErrNoRows) {
 			var bookId int64
 			bookId, err = dao.Book.Ctx(ctx).InsertAndGetId(do.Book{
@@ -680,9 +688,11 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 				Title:            input.Name,
 				Description:      input.Description,
 				Cover:            input.Cover,
-				IsFinish:         time.Now().Sub(input.LastUpdated) > time.Hour*24*30,
+				IsFinish:         isFinish,
 				LastUpdateAt:     gtime.New(input.LastUpdated),
 				AddAt:            gtime.Now(),
+				ChapterNumber:    chapterLen,
+				LastChapterName:  lastChapterName,
 				DownloadChapters: "[]",
 			})
 			if err != nil {
@@ -693,10 +703,11 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 			}
 		} else if !reflect.ValueOf(book).IsZero() {
 			_, err = dao.Book.Ctx(ctx).Where("title = ? and author_id = ?", input.Name, author.Id).Update(do.Book{
-				Description:  input.Description,
-				Cover:        input.Cover,
-				IsFinish:     time.Now().Sub(input.LastUpdated) > time.Hour*24*30,
-				LastUpdateAt: gtime.New(input.LastUpdated),
+				Description:     input.Description,
+				Cover:           input.Cover,
+				IsFinish:        isFinish,
+				LastChapterName: lastChapterName,
+				ChapterNumber:   chapterLen,
 			})
 		}
 		if err != nil {
@@ -768,7 +779,7 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 		// 保存源
 		var bookSource entity.BookSource
 		err = dao.BookSource.Ctx(ctx).Where("book_id = ? and collect_web_id = ?", book.Id, input.CollectWebId).Scan(&bookSource)
-		chapterLen := len(input.Chapters)
+
 		if errors.Is(err, sql.ErrNoRows) {
 			var bookSourceId int64
 			bookSourceId, err = dao.BookSource.Ctx(ctx).InsertAndGetId(do.BookSource{
@@ -777,11 +788,11 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 				Url:              input.CollectUrl,
 				LastUpdateAt:     gtime.New(input.LastUpdated),
 				LastCollectAt:    gtime.Now(),
-				Content:          input.Body,
+				Chapters:         string(chaptersData),
 				ChapterNumber:    chapterLen,
 				ChapterLastIndex: input.LastPageIndex,
-				LastChapterName:  input.Chapters[chapterLen-1].Name,
-				LastIndex:        chapterLen,
+				LastChapterName:  lastChapterName,
+				LastIndex:        chapterLen - 1,
 			})
 			if err != nil {
 				return gerror.Cause(err)
@@ -790,12 +801,32 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 				Id: uint(bookSourceId),
 			}
 		} else if !reflect.ValueOf(bookSource).IsZero() {
+			if bookSource.Chapters != "" {
+				var existsChapters []model.Chapter
+				err = json.Unmarshal([]byte(bookSource.Chapters), &existsChapters)
+				if err != nil {
+					return gerror.Cause(err)
+				}
+				input.Chapters = append(existsChapters, input.Chapters...)
+				// 去重
+				input.Chapters = helper.Unique[model.Chapter, string](input.Chapters, func(item model.Chapter) string {
+					return item.Url
+				})
+				chaptersData, err = json.Marshal(input.Chapters)
+				if err != nil {
+					return gerror.Cause(err)
+				}
+			}
+
 			_, err = dao.BookSource.Ctx(ctx).Where("book_id = ? and collect_web_id = ?", book.Id, input.CollectWebId).Update(do.BookSource{
-				Url:           input.CollectUrl,
-				LastUpdateAt:  gtime.New(input.LastUpdated),
-				LastCollectAt: gtime.Now(),
-				Content:       input.Body,
-				LastIndex:     chapterLen,
+				Url:              input.CollectUrl,
+				LastUpdateAt:     gtime.New(input.LastUpdated),
+				LastCollectAt:    gtime.Now(),
+				Chapters:         string(chaptersData),
+				ChapterNumber:    chapterLen,
+				ChapterLastIndex: input.LastPageIndex,
+				LastChapterName:  lastChapterName,
+				LastIndex:        lastChapterIndex,
 			})
 		}
 
@@ -1119,4 +1150,15 @@ func (s *sBook) SaveBook(ctx context.Context, input model.SaveBookInput) (*model
 	}, false)
 
 	return nil, gerror.Cause(err)
+}
+
+// IsFinish 判断是否完结
+func (s *sBook) IsFinish(ctx context.Context, t time.Time) (int, bool) {
+	status := time.Now().Sub(t) > time.Hour*24*30
+	code := book2.FinishLoading
+	if status {
+		code = book2.FinishEnd
+	}
+
+	return code, status
 }

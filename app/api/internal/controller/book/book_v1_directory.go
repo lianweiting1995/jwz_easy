@@ -109,7 +109,7 @@ func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res
 		chapters = append(chapters, contentResult.Chapters...)
 		updatedAt = gtime.New(contentResult.LastUpdate)
 
-		// 插入信息
+		// 触发书籍数据更新
 		_ = global.Event.Process(event.BookSourceEvent, event.BookSourcePayload{
 			SourceId:      int(sourceId),
 			Chapter:       chapters,

@@ -6,6 +6,7 @@ import (
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/controller/demo"
 	"jwz_easy/app/api/internal/controller/login"
+	"jwz_easy/app/api/internal/controller/tag"
 	"jwz_easy/app/api/internal/controller/template"
 	"jwz_easy/app/api/resource"
 	"net/http"
@@ -28,7 +29,7 @@ func ApiGroup(s *ghttp.Server) {
 		group.Middleware(middleware.MiddlewareCors,
 			middleware.MiddlewareIdentity,
 			middleware.MiddlewareHandlerResponse,
-		).Bind(book.NewV1(), ad.NewV1(), category.NewV1(), verify.NewV1(), system.NewV1(), login.NewV1())
+		).Bind(book.NewV1(), ad.NewV1(), category.NewV1(), verify.NewV1(), system.NewV1(), login.NewV1(), tag.NewV1())
 	})
 
 	// 接口

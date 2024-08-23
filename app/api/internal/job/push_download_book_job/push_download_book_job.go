@@ -65,11 +65,11 @@ func (p PushDownloadBookJobJob) Exec(ctx context.Context, data []byte) error {
 			Index:       index,
 			Title:       book.Title,
 		})
+		// 判断是否已经下载数据
 		if slices.Contains(dcList, chapterRelatePath) {
 			continue
 		}
 
-		// 判断是否已经下载数据
 		jobParams := download_content.DownloadContentPayload{
 			BookId:       int(book.Id),
 			Index:        uint(index),

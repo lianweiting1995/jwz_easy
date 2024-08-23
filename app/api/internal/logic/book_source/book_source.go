@@ -8,7 +8,6 @@ import (
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/dao"
-	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/do"
 	"jwz_easy/app/api/internal/model/entity"
@@ -37,12 +36,6 @@ func (s *sBookSource) UpdateWithId(ctx context.Context, input model.BookSourceUp
 		bookSource.LastCollectAt = gtime.New(input.LastCollectAt)
 	}
 	if len(input.Chapter) > 0 {
-		input.Chapter = helper.Unique[model.Chapter, string](input.Chapter, func(item model.Chapter) string {
-			return item.Url
-		})
-		input.Chapter = helper.ObjSort[model.Chapter, string](input.Chapter, func(chapter model.Chapter) string {
-			return chapter.Url
-		})
 		chapterData, err := json.Marshal(input.Chapter)
 		if err != nil {
 			return gerror.Cause(err)

@@ -87,8 +87,8 @@ asynq:
 logger:
   level: "all"
   stdout: true
-  collect_detail:
-    path: "/path/collect_detail"
+  collect_url:
+    path: "/path/collect_url"
     level: "all"
     stdout: true
   cron:

@@ -5,6 +5,7 @@ import (
 	_ "jwz_easy/app/api/internal/logic/black_ip"
 	_ "jwz_easy/app/api/internal/logic/book"
 	_ "jwz_easy/app/api/internal/logic/book_source"
+	_ "jwz_easy/app/api/internal/logic/book_tag"
 	_ "jwz_easy/app/api/internal/logic/category"
 	_ "jwz_easy/app/api/internal/logic/collect"
 	_ "jwz_easy/app/api/internal/logic/collect_web"

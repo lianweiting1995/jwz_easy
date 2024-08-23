@@ -54,3 +54,24 @@ func TestCollectWebBookJob_Handle(t *testing.T) {
 	fmt.Printf("wait gofund insert\n")
 	time.Sleep(7 * time.Second)
 }
+
+func TestCollectWebBookJob_Exec(t *testing.T) {
+	requestUri := "https://www.qushucheng.com/book_94996432/"
+	collectWebId := 83
+	ctx := context.TODO()
+
+	global.Event = &event.Event{}
+	global.Event.Init(conf.Listeners)
+	register.GofundInit(ctx)
+	payload := collect_web_book.CollectWebBookPayload{
+		CollectWebId: collectWebId,
+		Url:          requestUri,
+	}
+	data, _ := json.Marshal(payload)
+
+	err := collect_web_book.NewICollectWebBookJob().Exec(ctx, data)
+
+	if err != nil {
+		panic(err)
+	}
+}

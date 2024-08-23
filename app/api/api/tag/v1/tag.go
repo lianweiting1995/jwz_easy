@@ -9,6 +9,7 @@ type TagsReq struct {
 type TagsRes []Tag
 
 type Tag struct {
-	Name string `json:"name"`
-	ID   uint   `json:"id"`
+	Name      string `json:"name"`
+	ID        uint   `json:"id"`
+	BookCount int    `json:"book_count"`
 }

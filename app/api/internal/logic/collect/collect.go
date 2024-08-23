@@ -31,7 +31,6 @@ import (
 	err2 "jwz_easy/app/api/internal/err"
 	"jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/model"
-	"jwz_easy/app/api/internal/model/do"
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
 )
@@ -225,13 +224,14 @@ func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBoo
 	}
 
 	// 请求数据
-	requestFn := func(url string) ([]byte, error) {
+	requestFn := func(uri string) ([]byte, error) {
+		g.Log("collect_url").Infof(ctx, `[collect_chapters] {"uri": %s}`, uri)
 		content, err := getDetail(ctx, struct {
 			CustomRules model.CollectWebCustomRule
 			Rules       model.CollectWebRule
 			IsProxy     bool
 			Url         string
-		}{CustomRules: customRule, Rules: rule, IsProxy: input.IsProxy, Url: url})
+		}{CustomRules: customRule, Rules: rule, IsProxy: input.IsProxy, Url: uri})
 		if err != nil {
 			return nil, gerror.Cause(err)
 		}
@@ -451,9 +451,8 @@ func getDetail(ctx context.Context, input struct {
 	Url         string
 }) (*string, error) {
 
-	body, code, err := toRequestWeb(ctx, input.CustomRules, input.IsProxy, input.Url)
+	body, _, err := toRequestWeb(ctx, input.CustomRules, input.IsProxy, input.Url)
 	if err != nil {
-		g.Log("collect_detail").Errorf(ctx, "Request url [%s], code is [%d], err is [%+v]", input.Url, code, err)
 		return nil, gerror.Cause(err)
 	}
 
@@ -502,11 +501,6 @@ func (s *sCollect) Content(ctx context.Context, input model.CollectContentInput)
 	// 异步保存章节数据
 	go func() {
 		var err error
-		defer func() {
-			if err != nil {
-				g.Log("collect_detail").Errorf(context.TODO(), "collect book detail failed!! 【%+v】", err)
-			}
-		}()
 
 		mutex := sync.Mutex{}
 		mutex.Lock()
@@ -529,6 +523,7 @@ func (s *sCollect) Content(ctx context.Context, input model.CollectContentInput)
 }
 
 func (s *sCollect) GetContent(ctx context.Context, input model.CollectContentInput) ([]byte, error) {
+	g.Log("collect_url").Infof(ctx, `[collect_content] {"uri": %s}`, input.Url)
 	// 提取自定义规则
 	if input.CustomRules == "" {
 		return nil, gerror.Cause(errors.New("custom rule is not exists"))
@@ -577,7 +572,6 @@ func (s *sCollect) GetContent(ctx context.Context, input model.CollectContentInp
 	for _, replaceVal := range customRule.Content.Replace {
 		reg, err := regexp.Compile(replaceVal.Rule)
 		if err != nil {
-			g.Log("collect_detail").Errorf(context.TODO(), "replace data is failed!! [%+v]", err)
 			continue
 		}
 		result = reg.ReplaceAllString(result, replaceVal.Content)
@@ -653,9 +647,11 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 
 	// 获取章节列表
 	var chapters []model.Chapter
-	err = json.Unmarshal([]byte(bookSource.Chapters), &chapters)
-	if err != nil {
-		return nil, gerror.Cause(err)
+	if bookSource.Chapters != "" {
+		err = json.Unmarshal([]byte(bookSource.Chapters), &chapters)
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
 	}
 
 	if len(chapters) == 0 ||
@@ -681,6 +677,10 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 		if err != nil {
 			return nil, gerror.Cause(err)
 		}
+		chapters = append(chapters, chaptersOutput.Chapters...)
+		chapters = helper.Unique[model.Chapter, string](chapters, func(item model.Chapter) string {
+			return item.Url
+		})
 		// 更新采集的数据
 		_ = global.Event.Process(event.BookSourceEvent, event.BookSourcePayload{
 			SourceId:      input.SourceId,
@@ -688,10 +688,9 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 			LastPageIndex: chaptersOutput.LastPageIndex,
 			Date:          time.Now(),
 			BookId:        book.Id,
+			Uri:           chaptersOutput.LastRequestUri,
 			LastUpdateAt:  chaptersOutput.LastUpdate,
 		}, false)
-
-		chapters = chaptersOutput.Chapters
 	}
 
 	chapterLen := len(chapters)
@@ -848,87 +847,31 @@ func (s *sCollect) handle(ctx context.Context, source entity.BookSource) (output
 		}
 	}()
 
-	collectUrl := source.Url
-	sourceId := source.Id
-
 	var cw entity.CollectWeb
 	err = collect_web2.New().FirstCache(ctx, int(source.CollectWebId), &cw)
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
 
-	var (
-		customRule model.CollectWebCustomRule
-		rule       model.CollectWebRule
-		data       string
-		isUpdate   bool
-	)
-
 	// 提取自定义规则
+	var customRule model.CollectWebCustomRule
 	err = json.Unmarshal([]byte(cw.CustomRules), &customRule)
-	if err == nil {
-		err = json.Unmarshal([]byte(cw.Rule), &rule)
+	if err != nil {
+		return nil, gerror.Cause(err)
 	}
+	var rule model.CollectWebRule
+	err = json.Unmarshal([]byte(cw.Rule), &rule)
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
 
-	// 距离上次更新小于一天，不用更新处理
-	if (source.Content != nil || len(source.Content) != 0) && gtime.Now().Sub(source.UpdatedAt) < 24*time.Hour {
-		data = string(source.Content)
-	} else {
-		isUpdate = true
-		// 修正采集的链接
-		var c *string
-		// 获取数据
-		c, err = getDetail(ctx, struct {
-			CustomRules model.CollectWebCustomRule
-			Rules       model.CollectWebRule
-			IsProxy     bool
-			Url         string
-		}{
-			CustomRules: customRule,
-			Rules:       rule,
-			IsProxy:     cw.IsUseProxy == collect_web.IsUseProxyTrue,
-			Url:         source.Url,
-		})
-		if err != nil {
-			// 若是存在数据，则使用旧数据
-			if source.Content == nil {
-				err = gerror.Cause(err)
-				return
-			} else {
-				data = string(source.Content)
-				isUpdate = false
-			}
-		}
-		data = *c
-	}
-
-	docResult, err := goquery.NewDocumentFromReader(bytes.NewBufferString(data))
-	if err != nil {
-		return nil, gerror.Cause(err)
-	}
-
-	// 更新时间
-	var updateDateTime time.Time
-	updateDateTime, err = getUpdate(customRule, docResult)
-	if err != nil {
-		return nil, gerror.Cause(err)
-	}
-
-	// 封面
-	cover, ok := docResult.Find(customRule.Info.Cover.Element).Attr("src")
-	if ok {
-		coverUriParse, err := url.Parse(cover)
+	// 获取已有的章节
+	var chapters []model.Chapter
+	if source.Chapters != "" {
+		err = json.Unmarshal([]byte(source.Chapters), &chapters)
 		if err != nil {
 			return nil, gerror.Cause(err)
 		}
-		uriParse, err := url.Parse(collectUrl)
-		if err != nil {
-			return nil, gerror.Cause(err)
-		}
-		cover = fmt.Sprintf("%s://%s%s", uriParse.Scheme, uriParse.Host, coverUriParse.Path)
 	}
 
 	// 解析章节数据
@@ -941,33 +884,32 @@ func (s *sCollect) handle(ctx context.Context, source entity.BookSource) (output
 		return nil, gerror.Cause(err)
 	}
 
-	chapterCount := len(chaptersOutput.Chapters)
-	lastChapter := ""
-	if chapterCount > 0 {
-		lastChapter = chaptersOutput.Chapters[chapterCount-1].Name
-	}
+	chapters = append(chapters, chaptersOutput.Chapters...)
+	// 排重
+	chapters = helper.Unique[model.Chapter, string](chapters, func(item model.Chapter) string {
+		return item.Url
+	})
 
-	// 更新源数据
-	if isUpdate {
-		_, err = dao.BookSource.Ctx(ctx).Where("id = ?", sourceId).Update(do.BookSource{
-			Content:          []byte(data),
-			LastChapterName:  lastChapter,
-			LastUpdateAt:     gtime.New(chaptersOutput.LastUpdate),
-			LastCollectAt:    gtime.Now(),
-			ChapterNumber:    chapterCount,
-			Chapters:         chaptersOutput.Chapters,
-			ChapterLastIndex: chaptersOutput.LastPageIndex,
-		})
-	}
+	_ = global.Event.Process(event.BookSourceEvent, event.BookSourcePayload{
+		SourceId:      int(source.Id),
+		Chapter:       chapters,
+		LastPageIndex: chaptersOutput.LastPageIndex,
+		Date:          time.Now(),
+		BookId:        source.BookId,
+		Uri:           chaptersOutput.LastRequestUri,
+		LastUpdateAt:  chaptersOutput.LastUpdate,
+	}, false)
+
+	chapterLen := len(chapters)
+	lastChapter := chapters[chapterLen-1].Name
 
 	output = &model.BookDataOutput{
-		Body:          []byte(data),
 		LastChapter:   lastChapter,
-		ChapterNumber: chapterCount,
-		UpdateAt:      updateDateTime,
-		SourceId:      int(sourceId),
-		Cover:         cover,
-		Chapters:      chaptersOutput.Chapters,
+		ChapterNumber: chapterLen,
+		UpdateAt:      chaptersOutput.LastUpdate,
+		SourceId:      int(source.Id),
+		Cover:         chaptersOutput.Cover,
+		Chapters:      chapters,
 		CollectWeb: model.CollectWeb{
 			Id:         cw.Id,
 			Name:       cw.Name,

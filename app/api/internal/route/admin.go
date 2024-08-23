@@ -21,12 +21,12 @@ func AdminGroup(s *ghttp.Server) {
 
 	staticFn := func(r *ghttp.Request) {
 		staticServer := http.FileServer(http.FS(resource.Admin))
-		path := strings.Replace(r.Request.RequestURI, "/admin", "admin/dist", 1)
+		path := strings.Replace(r.Request.RequestURI, "/dashboard", "admin/dist", 1)
 
 		r.Request.URL = &url.URL{
 			Path: path,
 		}
 		staticServer.ServeHTTP(r.Response.Writer, r.Request)
 	}
-	s.BindHandler("GET:/admin/*", staticFn)
+	s.BindHandler("GET:/dashboard/*", staticFn)
 }
