@@ -47,6 +47,10 @@ var typeItems = []TypeItem{
 		Name:   "下载书籍内容",
 		Params: model.DownloadBookCron{},
 	},
+	{
+		Type: job.JobTypeUpdateCategoryNum,
+		Name: "更新分类书籍数",
+	},
 }
 
 func (c *ControllerV1) JobTypes(ctx context.Context, req *v1.JobTypesReq) (res *v1.JobTypesRes, err error) {

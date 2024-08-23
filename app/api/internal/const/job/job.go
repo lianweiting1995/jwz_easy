@@ -8,6 +8,7 @@ const (
 	JobTypeBookCoverDownload            // 下载图片
 	JobTypeUpdateRankList               // 更新推荐列表
 	JobTypeDownloadBook                 // 下载书籍内容
+	JobTypeUpdateCategoryNum            // 更新分类书籍数
 )
 
 const (

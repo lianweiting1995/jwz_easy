@@ -3,6 +3,7 @@ package conf
 import (
 	"jwz_easy/app/api/internal/const/job"
 	"jwz_easy/app/api/internal/cron"
+	"jwz_easy/app/api/internal/cron/analysis_category_count"
 	"jwz_easy/app/api/internal/cron/collect_book"
 	"jwz_easy/app/api/internal/cron/collect_web_book"
 	"jwz_easy/app/api/internal/cron/demo"
@@ -29,6 +30,8 @@ func Cron(t int) cron.ICron {
 		handle = update_rank_list.NewIUpdateRankListCron()
 	case job.JobTypeDownloadBook:
 		handle = download_book.NewIDownloadBookCron()
+	case job.JobTypeUpdateCategoryNum:
+		handle = analysis_category_count.NewIAnalysisCategoryCountCron()
 	default:
 		handle = demo.NewIDemoCron()
 	}
