@@ -21,9 +21,13 @@ func (c *ControllerV1) Category(ctx context.Context, req *v1.CategoryReq) (res *
 	}
 	items := helper.Iterate[entity.Category, v1.Item](result, func(category entity.Category) v1.Item {
 		return v1.Item{
-			Name: category.Name,
-			Id:   category.Id,
+			Name:      category.Name,
+			Id:        category.Id,
+			BookCount: int(category.Number),
 		}
+	})
+	items = helper.ObjSortDesc[v1.Item, int](items, func(item v1.Item) int {
+		return item.BookCount
 	})
 
 	return &v1.CategoryRes{

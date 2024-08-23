@@ -50,6 +50,14 @@ func ObjSort[T any, I cmp.Ordered](list []T, indexFn func(T) I) []T {
 	return result
 }
 
+// ObjSortDesc 逆序
+func ObjSortDesc[T any, I cmp.Ordered](list []T, indexFn func(T) I) []T {
+	result := ObjSort[T, I](list, indexFn)
+	slices.Reverse[[]T, T](result)
+
+	return result
+}
+
 // Search 查找数据
 func Search[T any](list []T, checkFn func(T) bool) *T {
 	for _, val := range list {
