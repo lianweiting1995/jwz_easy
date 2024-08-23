@@ -13,6 +13,7 @@ import (
 func (c *ControllerV1) Tags(ctx context.Context, req *v1.TagsReq) (res *v1.TagsRes, err error) {
 	tagOutput, err := service.BookTag().GetTagWithCache(ctx, model.GetCacheTagInput{
 		CacheDuration: time.Hour,
+		Sex:           req.Sex,
 	})
 	if err != nil {
 		return nil, gerror.Cause(err)

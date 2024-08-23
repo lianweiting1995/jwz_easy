@@ -14,7 +14,7 @@ import (
 type (
 	IBookTag interface {
 		GetTagWithCache(ctx context.Context, input model.GetCacheTagInput) (*model.GetCacheTagOutput, error)
-		CleanCache(ctx context.Context) error
+		CleanCache(ctx context.Context, input model.TagCleanCacheInput) error
 	}
 )
 

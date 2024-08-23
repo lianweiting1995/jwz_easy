@@ -4,6 +4,7 @@ import "time"
 
 type GetCacheTagInput struct {
 	CacheDuration time.Duration
+	Sex           int
 }
 
 type GetCacheTagOutput struct {
@@ -14,4 +15,8 @@ type Tag struct {
 	ID        uint
 	Name      string
 	BookCount int
+}
+
+type TagCleanCacheInput struct {
+	Sex int
 }
