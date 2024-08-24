@@ -2,6 +2,7 @@ package listener
 
 import (
 	"encoding/json"
+	"fmt"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/dao"
@@ -14,14 +15,27 @@ import (
 type GoFundCacheListener struct{}
 
 func (g GoFundCacheListener) Handle(ctx context.Context, e event.Event) error {
-	var payload event.BookSavePayload
-	err := json.Unmarshal(e.Payload, &payload)
-	if err != nil {
-		return gerror.Cause(err)
+	var bookId uint
+
+	switch e.Name {
+	case event.BookSaveEvent:
+		var payload event.BookSavePayload
+		err := json.Unmarshal(e.Payload, &payload)
+		if err != nil {
+			return gerror.Cause(err)
+		}
+		bookId = uint(payload.BookId)
+	case event.BookSourceEvent:
+		var payload event.BookSourcePayload
+		err := json.Unmarshal(e.Payload, &payload)
+		if err != nil {
+			return gerror.Cause(err)
+		}
+		bookId = payload.BookId
 	}
 
 	var book entity.Book
-	err = dao.Book.Ctx(ctx).Where("id = ?", payload.BookId).Scan(&book)
+	err := dao.Book.Ctx(ctx).Where("id = ?", bookId).Scan(&book)
 	if err != nil {
 		return gerror.Cause(err)
 	}
@@ -47,12 +61,15 @@ func (g GoFundCacheListener) Handle(ctx context.Context, e event.Event) error {
 		}
 	}
 
+	fmt.Println("")
+
 	return gerror.Cause(err)
 }
 
 func (g GoFundCacheListener) Listener() []event.EventType {
 	return []event.EventType{
 		event.BookSaveEvent,
+		//event.BookSourceEvent,
 	}
 }
 

@@ -3,7 +3,9 @@ package middleware
 import (
 	"github.com/gogf/gf/v2/errors/gcode"
 	"github.com/gogf/gf/v2/errors/gerror"
+	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/net/ghttp"
+	"golang.org/x/net/context"
 	err2 "jwz_easy/app/api/internal/err"
 	"net/http"
 )
@@ -24,6 +26,9 @@ func MiddlewareHandlerResponse(r *ghttp.Request) {
 	)
 
 	if err != nil {
+		if g.Cfg().MustGet(context.TODO(), "env").String() == "dev" {
+			g.Log().Errorf(context.TODO(), "%+v", err)
+		}
 		if c, ok := err2.ErrCodes[err]; ok {
 			code = c
 			msg = c.Message()

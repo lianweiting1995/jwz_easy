@@ -199,6 +199,11 @@ func (s *sCollect) PushGoFund(ctx context.Context, input model.PushGofundInput) 
 
 // AnalysisBookData 解析网站信息
 func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBookInput) (output *model.AnalysisBookOutput, err error) {
+	uriParse, err := url.Parse(input.Url)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
 	// 提取自定义规则
 	if input.CustomRules == "" {
 		return nil, gerror.Cause(errors.New("custom rule is not exists"))
@@ -238,15 +243,11 @@ func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBoo
 		return []byte(*content), nil
 	}
 
-	var body []byte
-	if input.Data != nil {
-		body = input.Data
-	} else {
-		body, err = requestFn(input.Url)
-		if err != nil {
-			return nil, gerror.Cause(err)
-		}
+	body, err := requestFn(input.Url)
+	if err != nil {
+		return nil, gerror.Cause(err)
 	}
+
 	doc, err := goquery.NewDocumentFromReader(bytes.NewReader(body))
 	if err != nil {
 		return nil, gerror.Cause(err)
@@ -267,11 +268,7 @@ func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBoo
 		if err != nil {
 			return "", gerror.Cause(err)
 		}
-		u2, err := url.Parse(input.Url)
-		if err != nil {
-			return "", gerror.Cause(err)
-		}
-		urlStr = fmt.Sprintf("%s://%s/%s", u2.Scheme, u2.Hostname(), strings.TrimLeft(u1.RequestURI(), "/"))
+		urlStr = fmt.Sprintf("%s://%s/%s", uriParse.Scheme, uriParse.Hostname(), strings.TrimLeft(u1.RequestURI(), "/"))
 
 		return urlStr, nil
 	}
@@ -434,6 +431,16 @@ func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBoo
 			m.Desc = content
 		}
 	})
+
+	// 封面
+	cover, ok := doc.Find(customRule.Info.Cover.Element).Attr("src")
+	if ok {
+		coverUriParse, err := url.Parse(cover)
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
+		m.Cover = fmt.Sprintf("%s://%s/%s", uriParse.Scheme, uriParse.Hostname(), strings.TrimLeft(coverUriParse.RequestURI(), "/"))
+	}
 
 	updateTime, err := getUpdate(customRule, doc)
 	if err == nil {
@@ -677,10 +684,8 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 		if err != nil {
 			return nil, gerror.Cause(err)
 		}
-		chapters = append(chapters, chaptersOutput.Chapters...)
-		chapters = helper.Unique[model.Chapter, string](chapters, func(item model.Chapter) string {
-			return item.Url
-		})
+
+		chapters = service.BookSource().UniqueChapter(ctx, chapters, chaptersOutput.Chapters...)
 		// 更新采集的数据
 		_ = global.Event.Process(event.BookSourceEvent, event.BookSourcePayload{
 			SourceId:      input.SourceId,
@@ -876,19 +881,18 @@ func (s *sCollect) handle(ctx context.Context, source entity.BookSource) (output
 
 	// 解析章节数据
 	chaptersOutput, err := s.AnalysisBookData(ctx, model.AnalysisBookInput{
-		Url:         source.Url,
-		Rules:       rule,
-		CustomRules: customRule,
+		Url:           source.Url,
+		Rules:         rule,
+		CustomRules:   customRule,
+		IsProxy:       cw.IsUseProxy == collect_web.IsUseProxyTrue,
+		LastPageIndex: source.ChapterLastIndex,
 	})
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
 
-	chapters = append(chapters, chaptersOutput.Chapters...)
 	// 排重
-	chapters = helper.Unique[model.Chapter, string](chapters, func(item model.Chapter) string {
-		return item.Url
-	})
+	chapters = service.BookSource().UniqueChapter(ctx, chapters, chaptersOutput.Chapters...)
 
 	_ = global.Event.Process(event.BookSourceEvent, event.BookSourcePayload{
 		SourceId:      int(source.Id),
@@ -898,6 +902,7 @@ func (s *sCollect) handle(ctx context.Context, source entity.BookSource) (output
 		BookId:        source.BookId,
 		Uri:           chaptersOutput.LastRequestUri,
 		LastUpdateAt:  chaptersOutput.LastUpdate,
+		Cover:         chaptersOutput.Cover,
 	}, false)
 
 	chapterLen := len(chapters)

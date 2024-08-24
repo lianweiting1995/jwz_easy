@@ -74,7 +74,6 @@ type AnalysisBookInput struct {
 	Url           string
 	Rules         any
 	CustomRules   any
-	Data          []byte
 	IsProxy       bool
 	LastPageIndex int // 最后检索的章节的位置
 }

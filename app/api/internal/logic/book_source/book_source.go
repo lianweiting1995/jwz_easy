@@ -8,10 +8,12 @@ import (
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/dao"
+	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/do"
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
+	"slices"
 )
 
 type sBookSource struct {
@@ -139,4 +141,24 @@ func (s *sBookSource) GetCollectSources(ctx context.Context, input model.GetColl
 	return &model.GetCollectSourcesOutput{
 		Sources: reSources,
 	}, nil
+}
+
+// UniqueChapter 章节排重
+func (s *sBookSource) UniqueChapter(ctx context.Context, chapters []model.Chapter, appendChapter ...model.Chapter) []model.Chapter {
+	allChapters := append(chapters, appendChapter...)
+	for index, val := range allChapters {
+		val.Index = uint(index)
+		allChapters[index] = val
+	}
+	slices.Reverse(allChapters)
+	allChapters = helper.Unique[model.Chapter, string](allChapters, func(item model.Chapter) string {
+		return item.Url
+	})
+	slices.Reverse(allChapters)
+	for index, val := range allChapters {
+		val.Index = uint(index)
+		allChapters[index] = val
+	}
+
+	return allChapters
 }

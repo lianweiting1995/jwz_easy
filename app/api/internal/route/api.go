@@ -1,9 +1,6 @@
 package route
 
 import (
-	"github.com/gogf/gf/v2/frame/g"
-	"github.com/gogf/gf/v2/net/ghttp"
-	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/controller/demo"
 	"jwz_easy/app/api/internal/controller/login"
 	"jwz_easy/app/api/internal/controller/tag"
@@ -12,6 +9,10 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+
+	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/net/ghttp"
+	"golang.org/x/net/context"
 
 	"jwz_easy/app/api/internal/controller/system"
 
@@ -48,7 +49,8 @@ func ApiGroup(s *ghttp.Server) {
 	// 绑定模板文件
 	s.Group("", func(group *ghttp.RouterGroup) {
 		group.Middleware(middleware.MiddlewareIdentity).
-			GET("/book/detail/:id", templateHandle(template.NewTBook().BookDetail))
+			GET("/book/detail/:id", templateHandle(template.NewTBook().BookDetail)).
+			GET("/demo", templateHandle(template.NewDemo().Index))
 	})
 
 	// 添加静态文件访问

@@ -19,7 +19,7 @@ func TestNewIUpdateBookCron(t *testing.T) {
 	cron := update_book.NewIUpdateBookCron()
 	cron.SetParams(cron2.CronParams{
 		Name:    update_book2.UpdateBookJobName,
-		Params:  `{"start_id": 1000000, "end_id": 1089651}`,
+		Params:  `{"start_id": 1098422, "end_id": 1098423}`,
 		JobType: job.JobTypeBookUpdate,
 	})
 	err := cron.Exec(ctx)

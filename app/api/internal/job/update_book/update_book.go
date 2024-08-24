@@ -5,18 +5,11 @@ import (
 	"errors"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
-	"github.com/gogf/gf/v2/os/gtime"
 	"golang.org/x/net/context"
-	"jwz_easy/app/api/internal/const/book"
-	"jwz_easy/app/api/internal/dao"
 	err2 "jwz_easy/app/api/internal/err"
-	"jwz_easy/app/api/internal/event"
-	"jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/job"
 	"jwz_easy/app/api/internal/model"
-	"jwz_easy/app/api/internal/model/do"
 	"jwz_easy/app/api/internal/service"
-	"time"
 )
 
 var UpdateBookJobName = "job:update_book"
@@ -32,8 +25,9 @@ func (u UpdateBookJob) Exec(ctx context.Context, data []byte) error {
 	}
 
 	g.Log("job").Infof(ctx, "start [update book] id is  [%d]", payload.BookId)
-	result, err := service.Collect().BookInfoWithId(ctx, model.BookDataInput{
-		BookId: uint32(payload.BookId),
+	_, err = service.Collect().BookInfoWithId(ctx, model.BookDataInput{
+		BookId:       uint32(payload.BookId),
+		CollectWebId: uint64(payload.CollectWebId),
 	})
 	if err != nil {
 		if errors.Is(err, err2.SourceEmptyErr) {
@@ -41,28 +35,6 @@ func (u UpdateBookJob) Exec(ctx context.Context, data []byte) error {
 		}
 		return gerror.Cause(err)
 	}
-	isStop := book.FinishLoading
-	// 判断是否停更，不再检索
-	if time.Now().Sub(result.UpdateAt) > 15*24*time.Hour {
-		isStop = book.FinishEnd
-	}
-	// 更新书籍数据
-	_, err = dao.Book.Ctx(ctx).Where("id = ?", payload.BookId).Update(do.Book{
-		IsFinish:         isStop,
-		LastBookSourceId: result.SourceId,
-		LastUpdateAt:     gtime.New(result.UpdateAt),
-		Cover:            result.Cover,
-		LastChapterName:  result.LastChapter,
-	})
-
-	if err != nil {
-		return gerror.Cause(err)
-	}
-
-	// 更新goFund缓存信息
-	err = global.Event.Process(event.BookSaveEvent, event.BookSavePayload{
-		BookId: int(payload.BookId),
-	}, true)
 
 	return gerror.Cause(err)
 }
@@ -72,5 +44,6 @@ func NewIUpdateBookJob() job.IHandle {
 }
 
 type UpdateBookPayload struct {
-	BookId uint `json:"book_id"`
+	BookId       uint `json:"book_id"`
+	CollectWebId uint `json:"collect_web_id"`
 }

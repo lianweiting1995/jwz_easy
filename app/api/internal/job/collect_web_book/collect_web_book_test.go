@@ -56,8 +56,8 @@ func TestCollectWebBookJob_Handle(t *testing.T) {
 }
 
 func TestCollectWebBookJob_Exec(t *testing.T) {
-	requestUri := "https://www.qushucheng.com/book_94996432/"
-	collectWebId := 83
+	requestUri := "http://www.xtangsanshu.com/zhongshenglu/"
+	collectWebId := 67
 	ctx := context.TODO()
 
 	global.Event = &event.Event{}

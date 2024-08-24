@@ -17,6 +17,8 @@ type (
 		UpdateWithId(ctx context.Context, input model.BookSourceUpdateWithIdInput) error
 		// GetCollectSources 获取采集资源的数据
 		GetCollectSources(ctx context.Context, input model.GetCollectSourcesInput) (*model.GetCollectSourcesOutput, error)
+		// UniqueChapter 章节排重
+		UniqueChapter(ctx context.Context, chapters []model.Chapter, appendChapter ...model.Chapter) []model.Chapter
 	}
 )
 

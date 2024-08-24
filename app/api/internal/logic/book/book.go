@@ -708,6 +708,7 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 				IsFinish:        isFinish,
 				LastChapterName: lastChapterName,
 				ChapterNumber:   chapterLen,
+				LastUpdateAt:    gtime.New(input.LastUpdated),
 			})
 		}
 		if err != nil {

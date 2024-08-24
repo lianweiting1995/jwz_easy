@@ -16,8 +16,8 @@ func TestDownloadBookCron_Exec(t *testing.T) {
 	ctx := context.Background()
 
 	data := model.DownloadBookCron{
-		StartId: 1000,
-		EndId:   10000,
+		StartId: 218303,
+		EndId:   218304,
 	}
 	bData, _ := data.String()
 

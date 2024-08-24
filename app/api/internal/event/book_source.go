@@ -16,4 +16,5 @@ type BookSourcePayload struct {
 	Date          time.Time
 	BookId        uint
 	LastUpdateAt  time.Time
+	Cover         string // 封面图
 }

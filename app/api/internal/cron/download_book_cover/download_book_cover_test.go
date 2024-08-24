@@ -25,7 +25,7 @@ func TestNewIDownloadBookCover(t *testing.T) {
 	c.SetParams(cron.CronParams{
 		Name:    "download_book_cover",
 		JobType: job.JobTypeBookCoverDownload,
-		Params:  `{"start_id": 1000000, "end_id": 1089651}`,
+		Params:  `{"start_id": 1098422, "end_id": 1098422}`,
 	})
 	err := c.Exec(ctx)
 	if err != nil {

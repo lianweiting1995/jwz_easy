@@ -1,3 +1,4 @@
+env: release
 server:
   name: "" # 当前站点名称
   domain: "" # 当前站点域名

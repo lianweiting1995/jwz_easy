@@ -26,7 +26,7 @@ func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res
 	// 解析ID，判断ID是否异常
 	sourceId, err := global.IdConfuse.Decode(sourceEncodeId)
 	if err != nil {
-		return
+		return nil, gerror.Cause(err)
 	}
 
 	// 解析书籍ID
@@ -106,9 +106,9 @@ func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res
 		if err != nil {
 			return nil, gerror.Cause(err)
 		}
-		chapters = append(chapters, contentResult.Chapters...)
-		updatedAt = gtime.New(contentResult.LastUpdate)
 
+		updatedAt = gtime.New(contentResult.LastUpdate)
+		chapters = service.BookSource().UniqueChapter(ctx, chapters, contentResult.Chapters...)
 		// 触发书籍数据更新
 		_ = global.Event.Process(event.BookSourceEvent, event.BookSourcePayload{
 			SourceId:      int(sourceId),
@@ -122,8 +122,10 @@ func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res
 	}
 
 	// 排重
-	chapters = helper.Unique[model.Chapter, string](chapters, func(item model.Chapter) string {
+	chapters = helper.ObjSort[model.Chapter, string](helper.Unique[model.Chapter, string](chapters, func(item model.Chapter) string {
 		return item.Url
+	}), func(t model.Chapter) string {
+		return t.Url
 	})
 
 	var items []v1.BookChapter

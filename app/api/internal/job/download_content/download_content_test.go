@@ -19,12 +19,12 @@ func TestDownloadContentJob_Handle(t *testing.T) {
 	ctx := context.Background()
 	job := download_content.NewIDownloadContentJob()
 	data := []byte(`{
-  "BookId": 89,
-  "Index": 303,
-  "Url": "http://www.mibaogexs.com/39_39058/694741.html",
-  "BookTitle": "没有人比我更快（某综漫的绝对神速）",
-  "ChapterName": "第296章 ——Let's go ahead！",
-  "CollectWebId": 4
+  "BookId": 218304,
+  "Index": 1,
+  "Url": "https://www.qishuta.org/du/1/11802/8590507.html",
+  "BookTitle": "万年小老婆",
+  "ChapterName": "第2章",
+  "CollectWebId": 72
 }`)
 	err := job.Exec(ctx, data)
 	if err != nil {
