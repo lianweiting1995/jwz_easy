@@ -3,9 +3,6 @@ package book_source
 import (
 	"encoding/json"
 	"errors"
-	"github.com/gogf/gf/v2/errors/gerror"
-	"github.com/gogf/gf/v2/os/gtime"
-	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/helper"
@@ -14,6 +11,10 @@ import (
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
 	"slices"
+
+	"github.com/gogf/gf/v2/errors/gerror"
+	"github.com/gogf/gf/v2/os/gtime"
+	"golang.org/x/net/context"
 )
 
 type sBookSource struct {
@@ -51,10 +52,17 @@ func (s *sBookSource) UpdateWithId(ctx context.Context, input model.BookSourceUp
 		bookSource.Url = input.LastUrl
 	}
 	chapterLen := len(input.Chapter)
+	lastChapterName := ""
+	lastIndex := 0
+	if chapterLen > 0 {
+		lastChapterName = input.Chapter[chapterLen-1].Name
+		lastIndex = chapterLen - 1
+	}
+
 	bookSource.LastUpdateAt = gtime.New(input.LastUpdateAt)
 	bookSource.ChapterNumber = chapterLen
-	bookSource.LastIndex = chapterLen - 1
-	bookSource.LastChapterName = input.Chapter[chapterLen-1].Name
+	bookSource.LastIndex = lastIndex
+	bookSource.LastChapterName = lastChapterName
 	bookSource.Content = []byte{}
 
 	_, err := dao.BookSource.Ctx(ctx).Where("id = ?", input.Id).Update(bookSource)

@@ -1,4 +1,4 @@
-package update_book
+package update_data
 
 import (
 	"encoding/json"
@@ -17,6 +17,7 @@ import (
 	"jwz_easy/app/api/internal/model/entity"
 )
 
+// 更新书籍信息
 type updateBookCron struct {
 	cron.CronParams
 }

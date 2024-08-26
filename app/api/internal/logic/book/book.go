@@ -651,13 +651,14 @@ func (s *sBook) Delete(ctx context.Context, input model.BookDelInput) error {
 func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 	var saveBookId int
 	chapterLen := len(input.Chapters)
-	chaptersData, err := json.Marshal(input.Chapters)
-	if err != nil {
-		return gerror.Cause(err)
+	lastChapterIndex := 0
+	lastChapterName := ""
+	if chapterLen == 0 {
+		lastChapterIndex = chapterLen - 1
+		lastChapterName = input.Chapters[chapterLen-1].Name
 	}
-	lastChapterName := input.Chapters[chapterLen-1].Name
-	lastChapterIndex := chapterLen - 1
-	err = g.DB().Transaction(ctx, func(ctx context.Context, tx gdb.TX) error {
+
+	err := g.DB().Transaction(ctx, func(ctx context.Context, tx gdb.TX) error {
 		// 保存作者
 		var author entity.Author
 		err := dao.Author.Ctx(ctx).Where("name = ?", input.Author).Scan(&author)
@@ -783,6 +784,11 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 
 		if errors.Is(err, sql.ErrNoRows) {
 			var bookSourceId int64
+			chaptersData, err := json.Marshal(input.Chapters)
+			if err != nil {
+				return gerror.Cause(err)
+			}
+			input.Chapters = service.BookSource().UniqueChapter(ctx, input.Chapters)
 			bookSourceId, err = dao.BookSource.Ctx(ctx).InsertAndGetId(do.BookSource{
 				BookId:           book.Id,
 				CollectWebId:     input.CollectWebId,
@@ -802,17 +808,14 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 				Id: uint(bookSourceId),
 			}
 		} else if !reflect.ValueOf(bookSource).IsZero() {
+			var chaptersData []byte
 			if bookSource.Chapters != "" {
 				var existsChapters []model.Chapter
 				err = json.Unmarshal([]byte(bookSource.Chapters), &existsChapters)
 				if err != nil {
 					return gerror.Cause(err)
 				}
-				input.Chapters = append(existsChapters, input.Chapters...)
-				// 去重
-				input.Chapters = helper.Unique[model.Chapter, string](input.Chapters, func(item model.Chapter) string {
-					return item.Url
-				})
+				input.Chapters = service.BookSource().UniqueChapter(ctx, existsChapters, input.Chapters...)
 				chaptersData, err = json.Marshal(input.Chapters)
 				if err != nil {
 					return gerror.Cause(err)

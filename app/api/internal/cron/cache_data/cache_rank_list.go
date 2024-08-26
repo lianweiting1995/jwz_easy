@@ -1,4 +1,4 @@
-package update_rank_list
+package cache_data
 
 import (
 	"context"
@@ -9,11 +9,12 @@ import (
 	"jwz_easy/app/api/internal/service"
 )
 
-type updateRankListCron struct {
+// 缓存排行版数据
+type cacheRankListCron struct {
 	cron.CronParams
 }
 
-func (c *updateRankListCron) Exec(ctx context.Context) (err error) {
+func (c *cacheRankListCron) Exec(ctx context.Context) (err error) {
 	var data model.UpdateRankListCron
 	err = json.Unmarshal([]byte(c.Params), &data)
 	if err != nil {
@@ -77,5 +78,5 @@ func (c *updateRankListCron) Exec(ctx context.Context) (err error) {
 }
 
 func NewIUpdateRankListCron() cron.IHandle {
-	return &updateRankListCron{}
+	return &cacheRankListCron{}
 }

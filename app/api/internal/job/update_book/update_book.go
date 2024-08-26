@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/gogf/gf/v2/errors/gerror"
-	"github.com/gogf/gf/v2/frame/g"
 	"golang.org/x/net/context"
 	err2 "jwz_easy/app/api/internal/err"
 	"jwz_easy/app/api/internal/job"
@@ -24,7 +23,6 @@ func (u UpdateBookJob) Exec(ctx context.Context, data []byte) error {
 		return gerror.Cause(err)
 	}
 
-	g.Log("job").Infof(ctx, "start [update book] id is  [%d]", payload.BookId)
 	_, err = service.Collect().BookInfoWithId(ctx, model.BookDataInput{
 		BookId:       uint32(payload.BookId),
 		CollectWebId: uint64(payload.CollectWebId),

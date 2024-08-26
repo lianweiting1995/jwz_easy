@@ -1,22 +1,20 @@
-package collect_category
+package collect
 
 import (
 	"context"
 	"crypto/tls"
 	"encoding/json"
+	"github.com/gogf/gf/v2/frame/g"
 	"io"
+	"jwz_easy/app/api/internal/cron"
+	"jwz_easy/app/api/internal/dao"
+	"jwz_easy/app/api/internal/model/entity"
 	"net/http"
 	"net/url"
 	"time"
-
-	"jwz_easy/app/api/internal/cron"
-
-	"github.com/gogf/gf/v2/frame/g"
-
-	"jwz_easy/app/api/internal/dao"
-	"jwz_easy/app/api/internal/model/entity"
 )
 
+// 采集分类
 type collectCategoryCron struct {
 	cron.CronParams
 }

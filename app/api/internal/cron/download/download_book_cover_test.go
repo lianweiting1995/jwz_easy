@@ -1,4 +1,4 @@
-package download_book_cover_test
+package download_book_test
 
 import (
 	"context"
@@ -8,7 +8,7 @@ import (
 	"jwz_easy/app/api/internal/conf"
 	"jwz_easy/app/api/internal/const/job"
 	"jwz_easy/app/api/internal/cron"
-	"jwz_easy/app/api/internal/cron/download_book_cover"
+	"jwz_easy/app/api/internal/cron/download"
 	"jwz_easy/app/api/internal/global"
 	_ "jwz_easy/app/api/internal/logic/collect_web"
 	"testing"
@@ -21,7 +21,7 @@ func init() {
 
 func TestNewIDownloadBookCover(t *testing.T) {
 	ctx := context.Background()
-	c := download_book_cover.NewIDownloadBookCoverCron()
+	c := download_book.NewIDownloadBookCoverCron()
 	c.SetParams(cron.CronParams{
 		Name:    "download_book_cover",
 		JobType: job.JobTypeBookCoverDownload,

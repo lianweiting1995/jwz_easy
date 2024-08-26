@@ -13,6 +13,10 @@ import (
 type Event struct {
 }
 
+func NewEvent() *Event {
+	return &Event{}
+}
+
 var listenerMap = map[e1.EventType][]listener.IListener{}
 
 func (e *Event) Init(listeners []listener.IListener) {

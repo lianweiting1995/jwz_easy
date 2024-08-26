@@ -1,4 +1,4 @@
-package update_book_test
+package update_data_test
 
 import (
 	"jwz_easy/app/api/internal/const/job"
@@ -11,12 +11,12 @@ import (
 
 	cron2 "jwz_easy/app/api/internal/cron"
 
-	"jwz_easy/app/api/internal/cron/update_book"
+	"jwz_easy/app/api/internal/cron/update_data"
 )
 
 func TestNewIUpdateBookCron(t *testing.T) {
 	ctx := context.Background()
-	cron := update_book.NewIUpdateBookCron()
+	cron := update_data.NewIUpdateBookCron()
 	cron.SetParams(cron2.CronParams{
 		Name:    update_book2.UpdateBookJobName,
 		Params:  `{"start_id": 1098422, "end_id": 1098423}`,

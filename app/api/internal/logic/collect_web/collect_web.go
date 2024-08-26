@@ -48,20 +48,14 @@ func (s *sCollectWeb) DetailWithDomain(ctx context.Context, input model.CollectW
 }
 
 func (s *sCollectWeb) FirstCache(ctx context.Context, id int, data *entity.CollectWeb) (err error) {
-	var cwRecord gdb.Record
 	// 获取资源数据
-	cwRecord, err = dao.CollectWeb.Ctx(ctx).Cache(gdb.CacheOption{
+	err = dao.CollectWeb.Ctx(ctx).Cache(gdb.CacheOption{
 		Name:     fmt.Sprintf("collect_web:%d", id),
 		Duration: 10 * time.Minute,
 		Force:    false,
 	}).Where("status = ?", collect_web.StatusTrue).
 		Where("id = ?", id).
-		One()
-	if err != nil {
-		err = gerror.Cause(err)
-		return
-	}
-	err = cwRecord.Struct(&data)
+		Scan(&data)
 
 	return gerror.Cause(err)
 }

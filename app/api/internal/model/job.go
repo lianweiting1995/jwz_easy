@@ -98,8 +98,25 @@ func (c DownloadBookCron) String() (string, error) {
 	return getString[DownloadBookCron](c)
 }
 
+type CacheTagBookCron struct {
+	Sex int `json:"sex"` // 缓存的性别
+}
+
+func (c CacheTagBookCron) String() (string, error) {
+	return getString[CacheTagBookCron](c)
+}
+
+type CacheCategoryTagCron struct {
+	Sex int `json:"sex"` // 性别
+}
+
+func (c CacheCategoryTagCron) String() (string, error) {
+	return getString[CacheCategoryTagCron](c)
+}
+
 type StringInterface interface {
-	CollectSourceBookCron | CollectWebBookCron | UpdateBookCron | DownloadBookCoverCron | UpdateRankListCron | DownloadBookCron
+	CollectSourceBookCron | CollectWebBookCron | UpdateBookCron | DownloadBookCoverCron | UpdateRankListCron |
+		DownloadBookCron | CacheTagBookCron | CacheCategoryTagCron
 }
 
 func getString[T StringInterface](obj T) (string, error) {

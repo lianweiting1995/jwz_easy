@@ -7,13 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/PuerkitoBio/goquery"
-	"github.com/gogf/gf/v2/database/gdb"
-	"github.com/gogf/gf/v2/encoding/gcharset"
-	"github.com/gogf/gf/v2/errors/gerror"
-	"github.com/gogf/gf/v2/frame/g"
-	"github.com/gogf/gf/v2/os/gtime"
-	model2 "github.com/sea-team/gofound/searcher/model"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/event"
 	"jwz_easy/app/api/internal/helper"
@@ -25,6 +18,14 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/PuerkitoBio/goquery"
+	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/encoding/gcharset"
+	"github.com/gogf/gf/v2/errors/gerror"
+	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/os/gtime"
+	model2 "github.com/sea-team/gofound/searcher/model"
 
 	book2 "jwz_easy/app/api/internal/const/book"
 	"jwz_easy/app/api/internal/dao"
@@ -243,9 +244,14 @@ func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBoo
 		return []byte(*content), nil
 	}
 
-	body, err := requestFn(input.Url)
-	if err != nil {
-		return nil, gerror.Cause(err)
+	var body []byte
+	if input.Body == nil {
+		body, err = requestFn(input.Url)
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
+	} else {
+		body = input.Body
 	}
 
 	doc, err := goquery.NewDocumentFromReader(bytes.NewReader(body))
@@ -369,23 +375,6 @@ func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBoo
 			}
 		}
 		lastChapterIndex = len(chapterUrls)
-	}
-	// 章节去重
-	if len(chapters) > 0 {
-		formChapters := map[string]int{}
-		var rmIndex []int
-		for index, val := range chapters {
-			if rmi, ok := formChapters[val.Url]; ok {
-				rmIndex = append(rmIndex, rmi)
-			} else {
-				formChapters[val.Url] = index
-			}
-		}
-		if len(rmIndex) > 0 {
-			for _, iVal := range rmIndex {
-				chapters = append(chapters[0:iVal], chapters[iVal+1:]...)
-			}
-		}
 	}
 
 	update, err := getUpdate(customRule, doc)

@@ -101,3 +101,7 @@ func (s *sBookTag) CleanCache(ctx context.Context, input model.TagCleanCacheInpu
 
 	return gerror.Cause(err)
 }
+
+func (s *sBookTag) TagBookKey(tagId uint, sex int) string {
+	return fmt.Sprintf("tag_book:%d:%d", sex, tagId)
+}

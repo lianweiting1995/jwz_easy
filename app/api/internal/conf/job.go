@@ -4,6 +4,7 @@ import (
 	"jwz_easy/app/api/internal/job"
 	"jwz_easy/app/api/internal/job/collect_book_source"
 	"jwz_easy/app/api/internal/job/collect_web_book"
+	"jwz_easy/app/api/internal/job/cover_source_chapter"
 	"jwz_easy/app/api/internal/job/demo"
 	"jwz_easy/app/api/internal/job/download_content"
 	"jwz_easy/app/api/internal/job/download_pic"
@@ -22,4 +23,5 @@ var Jobs = map[string]any{
 	collect_web_book.CollectWebBookJobName:         job.NewIJob().SetHandle(collect_web_book.NewICollectWebBookJob()),
 	download_content.DownloadContentName:           job.NewIJob().SetHandle(download_content.NewIDownloadContentJob()),
 	push_download_book_job.PushDownloadBookJobName: job.NewIJob().SetHandle(push_download_book_job.NewIPushDownloadBookJobJob()),
+	cover_source_chapter.CoverSourceChapterJobName: job.NewIJob().SetHandle(cover_source_chapter.NewICoverSourceChapterJob()),
 }

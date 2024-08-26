@@ -1,4 +1,4 @@
-package collect_book
+package collect
 
 import (
 	"context"
@@ -14,6 +14,7 @@ import (
 	"time"
 )
 
+// 采集书籍
 type collectBookCron struct {
 	cron.CronParams
 }

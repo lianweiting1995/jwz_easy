@@ -75,7 +75,8 @@ type AnalysisBookInput struct {
 	Rules         any
 	CustomRules   any
 	IsProxy       bool
-	LastPageIndex int // 最后检索的章节的位置
+	LastPageIndex int    // 最后检索的章节的位置
+	Body          []byte // 内容
 }
 
 type AnalysisBookOutput struct {

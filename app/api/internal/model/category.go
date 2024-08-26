@@ -31,3 +31,28 @@ type CategoryCreateOutput struct {
 type GetCateInput struct {
 	Sex int
 }
+
+type CacheCategoryTagsInput struct {
+	Sex int
+}
+
+type GetCategoryTagsInput struct {
+	CategoryId uint
+}
+
+type GetCategoryTagsWithCacheInput struct {
+	Sex        int
+	CategoryId uint
+}
+
+type GetCategoryTagsWithCacheOutput struct {
+	Tags      []CategoryTag
+	BookCount int
+	TagCount  int
+}
+
+type CategoryTag struct {
+	Id        uint
+	Name      string
+	BookCount int
+}

@@ -1,4 +1,4 @@
-package download_book_cover
+package download_book
 
 import (
 	"context"

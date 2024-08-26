@@ -1,4 +1,4 @@
-package analysis_category_count
+package update_data
 
 import (
 	"fmt"
@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-// 统计分类数据
+// 统计分类下的书籍数据
 type analysisCategoryCountCron struct {
 	cron.CronParams
 }

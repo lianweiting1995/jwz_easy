@@ -2,7 +2,10 @@ package helper
 
 import (
 	"cmp"
-	"slices"
+	"github.com/gogf/gf/v2/errors/gerror"
+	"github.com/gogf/gf/v2/frame/g"
+	"golang.org/x/net/context"
+	"sync"
 )
 
 // Iterate 迭代器，用户返回列表中的数据
@@ -32,32 +35,6 @@ func Map[T any, I cmp.Ordered, D any](list []T, handle func(item T, result map[I
 	return result
 }
 
-// ObjSort 对象排序
-func ObjSort[T any, I cmp.Ordered](list []T, indexFn func(T) I) []T {
-	listMap := make(map[I]T)
-	var sortList []I
-	for _, val := range list {
-		k := indexFn(val)
-		listMap[k] = val
-		sortList = append(sortList, k)
-	}
-	slices.Sort[[]I, I](sortList)
-	var result []T
-	for _, val := range sortList {
-		result = append(result, listMap[val])
-	}
-
-	return result
-}
-
-// ObjSortDesc 逆序
-func ObjSortDesc[T any, I cmp.Ordered](list []T, indexFn func(T) I) []T {
-	result := ObjSort[T, I](list, indexFn)
-	slices.Reverse[[]T, T](result)
-
-	return result
-}
-
 // Search 查找数据
 func Search[T any](list []T, checkFn func(T) bool) *T {
 	for _, val := range list {
@@ -83,4 +60,48 @@ func Unique[T any, I cmp.Ordered](list []T, fn func(item T) I) []T {
 	}
 
 	return uniqueList
+}
+
+// Cache 缓存数据
+// expire 几秒后过期
+func Cache[T any](ctx context.Context, key string, fn func() (T, error), expire int64) (T, error) {
+	var t T
+	v, err := g.Redis().Get(ctx, key)
+	if err != nil {
+		return t, gerror.Cause(err)
+	}
+	if v.IsEmpty() {
+		t, err = fn()
+		if err == nil {
+			err = g.Redis().SetEX(ctx, key, t, expire)
+		}
+	} else {
+		err = v.Scan(&t)
+	}
+
+	return t, gerror.Cause(err)
+}
+
+// MultiRun 并发执行函数
+func MultiRun[T any](list []T, count int, fn func(index int, t T) error) error {
+	wg := sync.WaitGroup{}
+	ch := make(chan int, count)
+	var err error
+	for index, val := range list {
+		ch <- 1
+		wg.Add(1)
+		go func(index int, t T) {
+			defer func() {
+				wg.Done()
+				<-ch
+			}()
+			e := fn(index, t)
+			if err == nil && e != nil {
+				err = e
+			}
+		}(index, val)
+	}
+	wg.Wait()
+
+	return gerror.Cause(err)
 }

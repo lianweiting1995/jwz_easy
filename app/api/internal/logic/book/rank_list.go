@@ -15,6 +15,7 @@ import (
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/entity"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -208,9 +209,10 @@ func (s *sBook) cacheRank(ctx context.Context, input model.CacheRankInput) (*mod
 			Pv:     pv,
 		}
 	})
-	bookLogs := helper.ObjSort[entity.BookLog, int](input.BookLogs, func(log entity.BookLog) int {
-		return int(log.Pv)
+	slices.SortFunc(input.BookLogs, func(a, b entity.BookLog) int {
+		return int(a.Pv) - int(b.Pv)
 	})
+	bookLogs := input.BookLogs
 
 	// 先删除数据
 	_, err := g.Redis().Del(ctx, key)

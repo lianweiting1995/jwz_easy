@@ -9,6 +9,8 @@ const (
 	JobTypeUpdateRankList               // 更新推荐列表
 	JobTypeDownloadBook                 // 下载书籍内容
 	JobTypeUpdateCategoryNum            // 更新分类书籍数
+	JobTypeCacheTagBook                 // 缓存标签下的书籍
+	JobTypeCacheCategoryTag             // 缓存分类下的标签
 )
 
 const (

@@ -13,6 +13,13 @@ type CategoryRes struct {
 }
 
 type Item struct {
+	Id        uint   `json:"id"`
+	Name      string `json:"name"`
+	BookCount int    `json:"book_count"`
+	Tags      []Tag  `json:"tags"`
+}
+
+type Tag struct {
 	Id uint `json:"id"`
 	//Icon string `json:"icon"`
 	Name      string `json:"name"`

@@ -121,13 +121,6 @@ func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res
 		}, false)
 	}
 
-	// 排重
-	chapters = helper.ObjSort[model.Chapter, string](helper.Unique[model.Chapter, string](chapters, func(item model.Chapter) string {
-		return item.Url
-	}), func(t model.Chapter) string {
-		return t.Url
-	})
-
 	var items []v1.BookChapter
 	for index, val := range chapters {
 		items = append(items, v1.BookChapter{

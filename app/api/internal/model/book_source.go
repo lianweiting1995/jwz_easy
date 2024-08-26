@@ -1,6 +1,8 @@
 package model
 
-import "time"
+import (
+	"time"
+)
 
 type BookSourceUpdateWithIdInput struct {
 	Id            int

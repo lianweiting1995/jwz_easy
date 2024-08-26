@@ -19,6 +19,10 @@ type (
 		BatchSave(ctx context.Context, inputs []model.CategoryCreateInput) error
 		// GetSexCateWithCache 获取分类且进行缓存
 		GetSexCateWithCache(ctx context.Context, input model.GetCateInput) ([]entity.Category, error)
+		// CacheCategoryTags 缓存分类标签
+		CacheCategoryTags(ctx context.Context, input model.CacheCategoryTagsInput) error
+		// GetCategoryTagsWithCache 从缓存里捞出分类下的标签
+		GetCategoryTagsWithCache(ctx context.Context, input model.GetCategoryTagsWithCacheInput) (*model.GetCategoryTagsWithCacheOutput, error)
 	}
 )
 

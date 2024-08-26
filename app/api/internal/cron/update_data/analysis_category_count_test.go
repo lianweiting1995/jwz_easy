@@ -1,8 +1,8 @@
-package analysis_category_count_test
+package update_data_test
 
 import (
 	"golang.org/x/net/context"
-	"jwz_easy/app/api/internal/cron/analysis_category_count"
+	"jwz_easy/app/api/internal/cron/update_data"
 	"testing"
 
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
@@ -13,7 +13,7 @@ import (
 func TestAnalysisCategoryCountCron_Exec(t *testing.T) {
 	ctx := context.Background()
 
-	cron := analysis_category_count.NewIAnalysisCategoryCountCron()
+	cron := update_data.NewIAnalysisCategoryCountCron()
 	err := cron.Exec(ctx)
 	if err != nil {
 		panic(err)

@@ -3,35 +3,36 @@ package conf
 import (
 	"jwz_easy/app/api/internal/const/job"
 	"jwz_easy/app/api/internal/cron"
-	"jwz_easy/app/api/internal/cron/analysis_category_count"
-	"jwz_easy/app/api/internal/cron/collect_book"
-	"jwz_easy/app/api/internal/cron/collect_web_book"
+	"jwz_easy/app/api/internal/cron/cache_data"
+	"jwz_easy/app/api/internal/cron/collect"
 	"jwz_easy/app/api/internal/cron/demo"
-	"jwz_easy/app/api/internal/cron/download_book"
-	"jwz_easy/app/api/internal/cron/download_book_cover"
-	"jwz_easy/app/api/internal/cron/update_book"
-	"jwz_easy/app/api/internal/cron/update_rank_list"
+	"jwz_easy/app/api/internal/cron/download"
+	"jwz_easy/app/api/internal/cron/update_data"
 )
 
 func Cron(t int) cron.ICron {
 	var handle cron.IHandle
 	switch t {
 	case job.JobTypeCollectWebBook:
-		handle = collect_web_book.NewICollectWebBookCron()
+		handle = collect.NewICollectWebBookCron()
 	case job.JobTypeCollectSource:
-		handle = collect_book.NewICollectBookCron()
+		handle = collect.NewICollectBookCron()
 	case job.JobTypeBookUpdate:
-		handle = update_book.NewIUpdateBookCron()
+		handle = update_data.NewIUpdateBookCron()
 	case job.JobTypeCollectCover:
-		handle = collect_book.NewICollectBookCron()
+		handle = collect.NewICollectBookCron()
 	case job.JobTypeBookCoverDownload:
-		handle = download_book_cover.NewIDownloadBookCoverCron()
+		handle = download_book.NewIDownloadBookCoverCron()
 	case job.JobTypeUpdateRankList:
-		handle = update_rank_list.NewIUpdateRankListCron()
+		handle = cache_data.NewIUpdateRankListCron()
 	case job.JobTypeDownloadBook:
 		handle = download_book.NewIDownloadBookCron()
 	case job.JobTypeUpdateCategoryNum:
-		handle = analysis_category_count.NewIAnalysisCategoryCountCron()
+		handle = update_data.NewIAnalysisCategoryCountCron()
+	case job.JobTypeCacheTagBook:
+		handle = cache_data.NewICacheTagBookCron()
+	case job.JobTypeCacheCategoryTag:
+		handle = cache_data.NewICacheCategoryTagCron()
 	default:
 		handle = demo.NewIDemoCron()
 	}

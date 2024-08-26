@@ -6,7 +6,7 @@ import (
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/const/job"
 	"jwz_easy/app/api/internal/cron"
-	"jwz_easy/app/api/internal/cron/download_book"
+	"jwz_easy/app/api/internal/cron/download"
 	_ "jwz_easy/app/api/internal/logic"
 	"jwz_easy/app/api/internal/model"
 	"testing"

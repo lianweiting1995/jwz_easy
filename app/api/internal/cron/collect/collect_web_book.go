@@ -1,23 +1,23 @@
-package collect_web_book
+package collect
 
 import (
 	"encoding/json"
 	"fmt"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"golang.org/x/net/context"
+	"jwz_easy/app/api/internal/composer/queue"
+	"jwz_easy/app/api/internal/cron"
 	"jwz_easy/app/api/internal/job/collect_web_book"
+	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
 	"reflect"
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"jwz_easy/app/api/internal/composer/queue"
-	"jwz_easy/app/api/internal/cron"
-	"jwz_easy/app/api/internal/model"
 )
 
+// 采集指定站点数据
 type collectWebBookCron struct {
 	cron.CronParams
 }

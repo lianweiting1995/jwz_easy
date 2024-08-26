@@ -45,8 +45,8 @@ func (s *sBookChapter) ChapterListWithBook(ctx context.Context, input model.Chap
 	err := json.Unmarshal([]byte(input.Book.DownloadChapters), &chapters)
 
 	// 章节排序
-	chapters = helper.ObjSort[model.BookChapter, int](chapters, func(chapter model.BookChapter) int {
-		return chapter.Index
+	slices.SortFunc(chapters, func(a, b model.BookChapter) int {
+		return a.Index - b.Index
 	})
 
 	return chapters, gerror.Cause(err)
