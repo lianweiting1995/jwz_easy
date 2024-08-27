@@ -17,7 +17,7 @@ func TestPushDownloadBookJobJob_Handle(t *testing.T) {
 	ctx := context.Background()
 	global.Event = &event.Event{}
 	global.Event.Init(conf.Listeners)
-	data := []byte(`{"book_id": 1098425}`)
+	data := []byte(`{"book_id": 137493}`)
 	j := push_download_book_job.NewIPushDownloadBookJobJob()
 	err := j.Exec(ctx, data)
 	if err != nil {

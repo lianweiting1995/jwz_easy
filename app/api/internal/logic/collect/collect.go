@@ -678,7 +678,7 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 		// 更新采集的数据
 		_ = global.Event.Process(event.BookSourceEvent, event.BookSourcePayload{
 			SourceId:      input.SourceId,
-			Chapter:       chaptersOutput.Chapters,
+			Chapter:       chapters,
 			LastPageIndex: chaptersOutput.LastPageIndex,
 			Date:          time.Now(),
 			BookId:        book.Id,

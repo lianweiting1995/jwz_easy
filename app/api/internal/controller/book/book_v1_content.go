@@ -43,14 +43,14 @@ func (c *ControllerV1) Content(ctx context.Context, req *v1.ContentReq) (res *v1
 		}, false)
 	}()
 
-	// 直接从本地获取数据，且非强制刷新
-	if req.IsForce == 0 {
-		result, err := getResultWithBook(ctx, uint(bookId), req.Index-1)
-		if err == nil {
-			return result, err
-		}
-		err = nil
-	}
+	//// 直接从本地获取数据，且非强制刷新
+	//if req.IsForce == 0 {
+	//	result, err := getResultWithBook(ctx, uint(bookId), req.Index-1)
+	//	if err == nil {
+	//		return result, err
+	//	}
+	//	err = nil
+	//}
 
 	// 从网络获取数据
 	result, err := service.Collect().ContentWithSourceId(ctx, model.CollectContentWithSourceInput{
@@ -169,9 +169,13 @@ func getResultWithBook(ctx context.Context, bookId uint, index int) (*v1.Content
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
+	contentLine := handleContent(string(content))
+	if len(contentLine) < 10 {
+		return nil, gerror.New("line is less 10")
+	}
 
 	return &v1.ContentRes{
-		Content:     handleContent(string(content)),
+		Content:     contentLine,
 		NextChapter: nextChapter,
 		LastChapter: lastChapter,
 		Name:        chapter.Title,

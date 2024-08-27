@@ -154,10 +154,6 @@ func (s *sBookSource) GetCollectSources(ctx context.Context, input model.GetColl
 // UniqueChapter 章节排重
 func (s *sBookSource) UniqueChapter(ctx context.Context, chapters []model.Chapter, appendChapter ...model.Chapter) []model.Chapter {
 	allChapters := append(chapters, appendChapter...)
-	for index, val := range allChapters {
-		val.Index = uint(index)
-		allChapters[index] = val
-	}
 	slices.Reverse(allChapters)
 	allChapters = helper.Unique[model.Chapter, string](allChapters, func(item model.Chapter) string {
 		return item.Url

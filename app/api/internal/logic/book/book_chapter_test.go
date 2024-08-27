@@ -2,13 +2,14 @@ package book_test
 
 import (
 	"fmt"
-	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
-	_ "github.com/gogf/gf/contrib/nosql/redis/v2"
 	"golang.org/x/net/context"
-	_ "jwz_easy/app/api/internal/logic"
 	"jwz_easy/app/api/internal/logic/book"
 	"jwz_easy/app/api/internal/model"
 	"testing"
+
+	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
+	_ "github.com/gogf/gf/contrib/nosql/redis/v2"
+	_ "jwz_easy/app/api/internal/logic"
 )
 
 func TestSBookChapter_CreateBookChapterContent(t *testing.T) {

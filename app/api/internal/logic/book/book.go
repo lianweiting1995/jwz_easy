@@ -303,7 +303,17 @@ func (s *sBook) search(ctx context.Context, input model.BookListInput) (*model.B
 		}
 
 		return g.Limit(input.PageSize).OrderDesc("last_update_at")
-	}, withCategory(ctx, input.Sex), withFields())
+	}, func(g *gdb.Model) *gdb.Model {
+
+		if input.Keyword == "" {
+			handle := withCategory(ctx, input.Sex)
+			if handle != nil {
+				g = handle(g)
+			}
+		}
+
+		return g
+	}, withFields())
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}

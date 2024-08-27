@@ -18,7 +18,7 @@ func TestCacheCategoryTagCron_Exec(t *testing.T) {
 	c.SetParams(cron.CronParams{
 		Name:    "cache_category_tag",
 		JobType: job.JobTypeCacheCategoryTag,
-		Params:  `{"sex": 1}`,
+		Params:  `{"sex": 2}`,
 	})
 	err := c.Exec(ctx)
 	if err != nil {
