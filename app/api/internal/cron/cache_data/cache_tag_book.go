@@ -46,7 +46,7 @@ func (c cacheTagBookCron) Exec(ctx context.Context) (err error) {
 				if err != nil {
 					g.Log().Errorf(ctx, "collect tag [%d] sex [%d] failed ! %+v", tag.Id, params.Sex, err)
 				} else {
-					g.Log().Info(ctx, "collect tag [%d] sex [%d] success", tag.Id, params.Sex)
+					g.Log().Infof(ctx, "collect tag [%d] sex [%d] success", tag.Id, params.Sex)
 				}
 				<-ch
 				wg.Done()

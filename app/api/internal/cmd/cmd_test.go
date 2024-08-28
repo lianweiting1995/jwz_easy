@@ -1,13 +1,14 @@
 package cmd_test
 
 import (
-	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
-	_ "github.com/gogf/gf/contrib/nosql/redis/v2"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/conf"
-	_ "jwz_easy/app/api/internal/logic"
 	"testing"
+
+	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
+	_ "github.com/gogf/gf/contrib/nosql/redis/v2"
+	_ "jwz_easy/app/api/internal/logic"
 )
 
 func TestAsynq(t *testing.T) {
@@ -18,4 +19,20 @@ func TestAsynq(t *testing.T) {
 	if err := q.Init(ctx, conf.Jobs); err != nil {
 		panic(err)
 	}
+}
+
+func TestCron(t *testing.T) {
+	job := struct {
+		Type   int
+		Name   string
+		Params string
+	}{
+		Type:   9,
+		Name:   "cache_tag_book_boy",
+		Params: `{"sex": 1}`,
+	}
+
+	c := conf.Cron(job.Type).SetName(job.Name).SetParams(job.Params)
+
+	c.Handle(context.Background())
 }
