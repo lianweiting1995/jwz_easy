@@ -8,6 +8,7 @@ import (
 	"jwz_easy/app/api/internal/job/demo"
 	"jwz_easy/app/api/internal/job/download_content"
 	"jwz_easy/app/api/internal/job/download_pic"
+	"jwz_easy/app/api/internal/job/migrate"
 	"jwz_easy/app/api/internal/job/push_download_book_job"
 	"jwz_easy/app/api/internal/job/robot"
 	"jwz_easy/app/api/internal/job/update_book"
@@ -24,4 +25,5 @@ var Jobs = map[string]any{
 	download_content.DownloadContentName:           job.NewIJob().SetHandle(download_content.NewIDownloadContentJob()),
 	push_download_book_job.PushDownloadBookJobName: job.NewIJob().SetHandle(push_download_book_job.NewIPushDownloadBookJobJob()),
 	cover_source_chapter.CoverSourceChapterJobName: job.NewIJob().SetHandle(cover_source_chapter.NewICoverSourceChapterJob()),
+	migrate.DataMigrateJobName:                     job.NewIJob().SetHandle(migrate.NewIMigrateJob()),
 }

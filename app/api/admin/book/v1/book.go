@@ -5,8 +5,8 @@ import "github.com/gogf/gf/v2/frame/g"
 type BookListReq struct {
 	g.Meta       `path:"/book" tags:"Admin,Book" method:"get" summary:"书籍列表"`
 	Title        string `p:"title"`
-	Page         int    `p:"pageNum" v:"required"`
-	PageSize     int    `p:"pageSize" v:"required|max:100"`
+	Page         int    `p:"page" v:"required"`
+	PageSize     int    `p:"page_size" v:"required|max:100"`
 	Match        int    `p:"match" description:"匹配模式：0=前缀匹配,1=全局匹配"`
 	CollectWebId int    `p:"collect_web_id" description:"站点ID"`
 	CategoryId   int    `p:"category_id" description:"分类ID"`

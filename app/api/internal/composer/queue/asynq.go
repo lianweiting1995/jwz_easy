@@ -28,12 +28,16 @@ type AsynqJobConfig struct {
 	RetryTime   time.Duration `json:"retry_time"`
 	Queue       int           `json:"queue"`
 	Concurrency int           `json:"concurrency"`
+	Timeout     time.Duration `json:"timeout"`
 }
 
 var cfg AsynqCfg
 
 // retryTimes 重试间隔
 var retryTimes = map[string]time.Duration{}
+
+// timeout 超时时间
+var timeout sync.Map
 
 // maxRetries 最大重试次数
 var maxRetries sync.Map
@@ -74,6 +78,12 @@ func (a *asynqQueue) Init(ctx context.Context, jobs map[string]any) error {
 		maxRetries.Store(val.Name, val.MaxRetry)
 		queues[val.Name] = val.Queue
 		concurrencies[val.Name] = val.Concurrency
+
+		curTimeout := cfg.Timeout
+		if val.Timeout > 0 {
+			curTimeout = val.Timeout
+		}
+		timeout.Store(val.Name, curTimeout)
 	}
 
 	mux := asynq.NewServeMux()
@@ -148,6 +158,7 @@ func (a *asynqQueue) client(ctx context.Context) (*asynq.Client, error) {
 
 	for _, val := range cfg.Jobs {
 		maxRetries.Store(val.Name, val.MaxRetry)
+		timeout.Store(val.Name, val.Timeout)
 	}
 
 	a.c = asynq.NewClient(opt)
@@ -178,7 +189,7 @@ func (a *asynqQueue) SendJob(ctx context.Context, queueName string, data any) er
 
 	_, err = c.Enqueue(task,
 		asynq.MaxRetry(a.getMaxRetry(queueName)),
-		asynq.Timeout(time.Second*cfg.Timeout),
+		asynq.Timeout(a.getTimeout(queueName)),
 		asynq.Queue(queueName),
 	)
 
@@ -192,6 +203,15 @@ func (a *asynqQueue) getMaxRetry(queueName string) int {
 	}
 
 	return maxRetry.(int)
+}
+
+func (a *asynqQueue) getTimeout(queueName string) time.Duration {
+	to, ok := timeout.Load(queueName)
+	if !ok {
+		to = cfg.Timeout
+	}
+
+	return time.Second * to.(time.Duration)
 }
 
 // SendDelayJob 延迟处理
@@ -215,7 +235,7 @@ func (a *asynqQueue) SendDelayJob(ctx context.Context, queueName string, data an
 
 	_, err = c.Enqueue(task,
 		asynq.ProcessIn(delay),
-		asynq.Timeout(time.Second*cfg.Timeout),
+		asynq.Timeout(a.getTimeout(queueName)),
 		asynq.Queue(queueName),
 		asynq.MaxRetry(a.getMaxRetry(queueName)),
 	)

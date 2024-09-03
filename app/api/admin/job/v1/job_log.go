@@ -3,7 +3,7 @@ package v1
 import "github.com/gogf/gf/v2/frame/g"
 
 type JobLogReq struct {
-	g.Meta   `path:"/job-log" method:"get" tags:"Admin,Job" summary:"任务执行日志列表"`
+	g.Meta   `path:"/job/log" method:"get" tags:"Admin,Job" summary:"任务执行日志列表"`
 	Name     string `p:"name"` // 检索任务类型
 	Page     int    `p:"pageNum" v:"required"`
 	PageSize int    `p:"pageSize" v:"required|max:100"`

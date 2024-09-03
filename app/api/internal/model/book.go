@@ -239,7 +239,8 @@ type DelBookChapterContentInput struct {
 }
 
 type CleanBookChapterContentInput struct {
-	BookId uint
+	BookId               uint
+	NextDownloadSourceId int // 下次下载的资源ID
 }
 
 type ChapterListWithBookInput struct {

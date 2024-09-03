@@ -94,10 +94,6 @@ type CustomRuleInfo struct {
 	SplitIndex int    `json:"split_index"`
 }
 
-type MetaStruct struct {
-	Index int
-}
-
 type FormatRequestInput struct {
 	Url          string
 	CollectWebId int

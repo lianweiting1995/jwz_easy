@@ -20,48 +20,50 @@ type BookDao struct {
 
 // BookColumns defines and stores column names for table book.
 type BookColumns struct {
-	Id                string //
-	AuthorId          string // author.id
-	CollectBookId     string // 采集目标在源站ID
-	LastBookSourceId  string // 最后使用的资源id:book_source.id
-	Title             string // 标题
-	UserCollectNumber string // 收藏数
-	Description       string // 简介
-	Cover             string // 封面
-	CoverPath         string // 下载的封面路径
-	IsFinish          string // 是否完结：1=完结,2=连载中,3=已断更
-	IsDownload        string // 下载状态：1=等待下载,2=下载完成
-	DownloadChapters  string // 下载的章节数据：[{index: 索引值, title: 标题, path: 下载相对路径}]
-	AddAt             string // 加入时间
-	LastUpdateAt      string // 书籍的最近更新时间
-	ChapterNumber     string // 章节数
-	LastChapterName   string // 最后章节
-	CreatedAt         string //
-	UpdatedAt         string //
-	DeletedAt         string //
+	Id                   string //
+	AuthorId             string // author.id
+	CollectBookId        string // 采集目标在源站ID
+	LastBookSourceId     string // 最后使用的资源id:book_source.id
+	Title                string // 标题
+	UserCollectNumber    string // 收藏数
+	Description          string // 简介
+	Cover                string // 封面
+	CoverPath            string // 下载的封面路径
+	IsFinish             string // 是否完结：1=完结,2=连载中,3=已断更
+	IsDownload           string // 下载状态：1=等待下载,2=下载完成
+	DownloadChapters     string // 下载的章节数据：[{index: 索引值, title: 标题, path: 下载相对路径}]
+	DownloadBookSourceId string // 下载的源ID
+	AddAt                string // 加入时间
+	LastUpdateAt         string // 书籍的最近更新时间
+	ChapterNumber        string // 章节数
+	LastChapterName      string // 最后章节
+	CreatedAt            string //
+	UpdatedAt            string //
+	DeletedAt            string //
 }
 
 // bookColumns holds the columns for table book.
 var bookColumns = BookColumns{
-	Id:                "id",
-	AuthorId:          "author_id",
-	CollectBookId:     "collect_book_id",
-	LastBookSourceId:  "last_book_source_id",
-	Title:             "title",
-	UserCollectNumber: "user_collect_number",
-	Description:       "description",
-	Cover:             "cover",
-	CoverPath:         "cover_path",
-	IsFinish:          "is_finish",
-	IsDownload:        "is_download",
-	DownloadChapters:  "download_chapters",
-	AddAt:             "add_at",
-	LastUpdateAt:      "last_update_at",
-	ChapterNumber:     "chapter_number",
-	LastChapterName:   "last_chapter_name",
-	CreatedAt:         "created_at",
-	UpdatedAt:         "updated_at",
-	DeletedAt:         "deleted_at",
+	Id:                   "id",
+	AuthorId:             "author_id",
+	CollectBookId:        "collect_book_id",
+	LastBookSourceId:     "last_book_source_id",
+	Title:                "title",
+	UserCollectNumber:    "user_collect_number",
+	Description:          "description",
+	Cover:                "cover",
+	CoverPath:            "cover_path",
+	IsFinish:             "is_finish",
+	IsDownload:           "is_download",
+	DownloadChapters:     "download_chapters",
+	DownloadBookSourceId: "download_book_source_id",
+	AddAt:                "add_at",
+	LastUpdateAt:         "last_update_at",
+	ChapterNumber:        "chapter_number",
+	LastChapterName:      "last_chapter_name",
+	CreatedAt:            "created_at",
+	UpdatedAt:            "updated_at",
+	DeletedAt:            "deleted_at",
 }
 
 // NewBookDao creates and returns a new DAO object for table data access.

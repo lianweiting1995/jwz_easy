@@ -15,7 +15,15 @@ type response struct {
 }
 
 func MiddlewareAuth(r *ghttp.Request) {
+	if r.GetHeader("token") == "" {
+		r.Response.WriteJson(response{
+			Code:    code.UserLogout,
+			Message: "用户未登录",
+		})
+		return
+	}
 	errVar := r.GetCtxVar(ctx.JwtErr)
+
 	if errVar.Interface() != nil {
 		if errors.Is(errVar.Interface().(error), err2.JwtBlackErr) {
 			r.Response.WriteJson(response{

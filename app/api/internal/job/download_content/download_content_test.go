@@ -34,12 +34,12 @@ func TestDownloadContentJob_Handle(t *testing.T) {
 
 func TestDownloadContentJob_Handle3(t *testing.T) {
 	data := []byte(`{
-  "BookId": 801,
-  "Index": 148,
-  "Url": "https://www.tushumi.org/shu/107651/169353819.html",
-  "BookTitle": "二十三区",
-  "ChapterName": "第一五四章 互惠互利",
-  "CollectWebId": 7
+  "BookId": 3381,
+  "Index": 13631,
+  "Url": "https://www.qishuta.org/du/1/25896/46733624.html",
+  "BookTitle": "带着农场混异界",
+  "ChapterName": "第三百二十九章 名单",
+  "CollectWebId": 72
 }`)
 	ctx := context.Background()
 	var payload download_content.DownloadContentPayload

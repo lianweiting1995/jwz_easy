@@ -26,6 +26,9 @@ database:
   default:
     link: "mysql:user:password@tcp(127.0.0.1:3306)/e_jwz_dev"
     debug: true
+  migrate:
+    link: "mysql:user:password@tcp(127.0.0.1:3306)/jwz"
+    debug: false
 redis:
   # 单实例配置示例1
   default:
@@ -56,28 +59,45 @@ asynq:
     - name: "job:collect_book_source"
       retry_time: 3
       max_retry: 3
-      queue: 2 # 运行队列
+      queue: 2 #
+      concurrency: 4 # 运行线程数
+      timeout: 60
     - name: "job:collect_web_book"
-      retry_time: 15
-      max_retry: 3
-      queue: 2 # 运行队列
+      retry_time: 60
+      max_retry: 5
+      queue: 2 #
+      concurrency: 4 # 运行线程数
+      timeout: 60
     - name: "job:download_pic"
-      retry_time: 2
+      retry_time: 10
       max_retry: 3
-      queue: 1 # 运行的队列
+      queue: 1 #
+      concurrency: 12 # 运行线程数
+      timeout: 60
     - name: "job:update_book"
       retry_time: 60
       max_retry: 3
       queue: 3
+      concurrency: 10 # 运行线程数
+      timeout: 60
     - name: "job:download_content"
       retry_time: 60
       max_retry: 3
-      queue: 2
-    - name: "job:push_download_book_job" # 投递下载书籍任务
+      queue: 10
+      concurrency: 4 # 运行线程数
+      timeout: 60
+    - name: "job:push_download_book_job"
       retry_time: 60
       max_retry: 3
       queue: 10
       concurrency: 20 # 运行线程数
+      timeout: 60
+    - name: "job:migrate"
+      retry_time: 60
+      max_retry: 3
+      queue: 30
+      concurrency: 30 # 运行线程数
+      timeout: 60
   admin:
     port: 9876
     redis_addr: 127.0.0.1:6378

@@ -6,6 +6,7 @@ import (
 	"github.com/gogf/gf/v2/errors/gerror"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/helper"
+	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/entity"
 
 	"jwz_easy/app/api/admin/collect_web/v1"
@@ -30,8 +31,8 @@ func (c *ControllerV1) CollectWeb(ctx context.Context, req *v1.CollectWebReq) (r
 	return &v1.CollectWebRes{
 		List: helper.Iterate[entity.CollectWeb, v1.CollectWeb](collectWebs, func(web entity.CollectWeb) v1.CollectWeb {
 			var (
-				rule       v1.Rule
-				customRule v1.CustomRule
+				rule       model.CollectWebRule
+				customRule model.CollectWebCustomRule
 			)
 			_ = json.Unmarshal([]byte(web.Rule), &rule)
 			_ = json.Unmarshal([]byte(web.CustomRules), &customRule)

@@ -11,7 +11,7 @@ import (
 //go:embed front/build/*
 var Front embed.FS
 
-//go:embed admin/dist/*
+// //go:embed admin/dist/*
 var Admin embed.FS
 
 // IP查询数据库

@@ -258,8 +258,9 @@ func (s *sBookChapter) CleanBookChapterContent(ctx context.Context, input model.
 		return gerror.New("save path is not dir")
 	}
 	_, err = dao.Book.Ctx(ctx).Where("id = ?", input.BookId).Update(do.Book{
-		DownloadChapters: "[]",
-		IsDownload:       book2.IsDownloadWait,
+		DownloadChapters:     "[]",
+		IsDownload:           book2.IsDownloadWait,
+		DownloadBookSourceId: input.NextDownloadSourceId,
 	})
 
 	return gerror.Cause(err)

@@ -10,23 +10,24 @@ import (
 
 // Book is the golang structure for table book.
 type Book struct {
-	Id                uint        `json:"id"                  ` //
-	AuthorId          uint        `json:"author_id"           ` // author.id
-	CollectBookId     int         `json:"collect_book_id"     ` // 采集目标在源站ID
-	LastBookSourceId  uint64      `json:"last_book_source_id" ` // 最后使用的资源id:book_source.id
-	Title             string      `json:"title"               ` // 标题
-	UserCollectNumber int         `json:"user_collect_number" ` // 收藏数
-	Description       string      `json:"description"         ` // 简介
-	Cover             string      `json:"cover"               ` // 封面
-	CoverPath         string      `json:"cover_path"          ` // 下载的封面路径
-	IsFinish          int         `json:"is_finish"           ` // 是否完结：1=完结,2=连载中,3=已断更
-	IsDownload        uint        `json:"is_download"         ` // 下载状态：1=等待下载,2=下载完成
-	DownloadChapters  string      `json:"download_chapters"   ` // 下载的章节数据：[{index: 索引值, title: 标题, path: 下载相对路径}]
-	AddAt             *gtime.Time `json:"add_at"              ` // 加入时间
-	LastUpdateAt      *gtime.Time `json:"last_update_at"      ` // 书籍的最近更新时间
-	ChapterNumber     int         `json:"chapter_number"      ` // 章节数
-	LastChapterName   string      `json:"last_chapter_name"   ` // 最后章节
-	CreatedAt         *gtime.Time `json:"created_at"          ` //
-	UpdatedAt         *gtime.Time `json:"updated_at"          ` //
-	DeletedAt         *gtime.Time `json:"deleted_at"          ` //
+	Id                   uint        `json:"id"                      ` //
+	AuthorId             uint        `json:"author_id"               ` // author.id
+	CollectBookId        int         `json:"collect_book_id"         ` // 采集目标在源站ID
+	LastBookSourceId     uint64      `json:"last_book_source_id"     ` // 最后使用的资源id:book_source.id
+	Title                string      `json:"title"                   ` // 标题
+	UserCollectNumber    int         `json:"user_collect_number"     ` // 收藏数
+	Description          string      `json:"description"             ` // 简介
+	Cover                string      `json:"cover"                   ` // 封面
+	CoverPath            string      `json:"cover_path"              ` // 下载的封面路径
+	IsFinish             int         `json:"is_finish"               ` // 是否完结：1=完结,2=连载中,3=已断更
+	IsDownload           uint        `json:"is_download"             ` // 下载状态：1=等待下载,2=下载完成
+	DownloadChapters     string      `json:"download_chapters"       ` // 下载的章节数据：[{index: 索引值, title: 标题, path: 下载相对路径}]
+	DownloadBookSourceId int         `json:"download_book_source_id" ` // 下载的源ID
+	AddAt                *gtime.Time `json:"add_at"                  ` // 加入时间
+	LastUpdateAt         *gtime.Time `json:"last_update_at"          ` // 书籍的最近更新时间
+	ChapterNumber        int         `json:"chapter_number"          ` // 章节数
+	LastChapterName      string      `json:"last_chapter_name"       ` // 最后章节
+	CreatedAt            *gtime.Time `json:"created_at"              ` //
+	UpdatedAt            *gtime.Time `json:"updated_at"              ` //
+	DeletedAt            *gtime.Time `json:"deleted_at"              ` //
 }

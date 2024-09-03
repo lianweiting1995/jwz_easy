@@ -4,8 +4,8 @@ import "github.com/gogf/gf/v2/frame/g"
 
 type RecommendReq struct {
 	g.Meta   `path:"/recommend" method:"get" tags:"Admin,Recommend" summary:"推荐列表"`
-	Page     int `p:"pageNum" v:"required"`
-	PageSize int `p:"pageSize" v:"required|max:100"`
+	Page     int `p:"page" v:"required"`
+	PageSize int `p:"page_size" v:"required|max:100"`
 }
 
 type RecommendRes struct {

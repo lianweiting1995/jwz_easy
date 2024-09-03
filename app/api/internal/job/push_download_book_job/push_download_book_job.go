@@ -20,6 +20,7 @@ var PushDownloadBookJobName = "job:push_download_book_job"
 type PushDownloadBookJobPayload struct {
 	BookId       uint `json:"book_id"`
 	CollectWebId uint `json:"collect_web_id"`
+	BookSourceId int  `json:"book_source_id"` // 下载指定的源
 }
 
 type PushDownloadBookJobJob struct {
@@ -50,13 +51,32 @@ func (p PushDownloadBookJobJob) Exec(ctx context.Context, data []byte) error {
 			dcList = append(dcList, val.Path)
 		}
 	}
+
+	sourceId := book.DownloadBookSourceId
+	if payload.BookSourceId != 0 {
+		sourceId = payload.BookSourceId
+	}
+
 	bookInfo, err := service.Collect().BookInfoWithId(ctx, model.BookDataInput{
 		BookId:       uint32(book.Id),
 		CollectWebId: uint64(payload.CollectWebId),
+		BookSourceId: sourceId,
 	})
 	if err != nil {
 		return gerror.Cause(err)
 	}
+
+	// 更新当前的下载源
+	if sourceId != bookInfo.SourceId {
+		err = service.BookChapter().CleanBookChapterContent(ctx, model.CleanBookChapterContentInput{
+			BookId:               payload.BookId,
+			NextDownloadSourceId: bookInfo.SourceId,
+		})
+		if err != nil {
+			return gerror.Cause(err)
+		}
+	}
+
 	q := queue.NewQueue()
 	for index, bVal := range bookInfo.Chapters {
 		chapterRelatePath := service.BookChapter().DownloadBookPath(ctx, model.DownloadBookPath{

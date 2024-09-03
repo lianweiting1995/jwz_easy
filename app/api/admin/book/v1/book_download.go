@@ -35,7 +35,7 @@ type BookDownloadChapterReq struct {
 
 type BookDownloadChapterRes struct {
 	g.Meta  `mime:"application/json"`
-	Content string
+	Content string `json:"content"`
 }
 
 type BookDownloadChapterDelReq struct {
@@ -46,7 +46,6 @@ type BookDownloadChapterDelReq struct {
 
 type BookDownloadChapterDelRes struct {
 	g.Meta `mime:"application/json"`
-	Data   string
 }
 
 type BookDownloadChapterCreateReq struct {

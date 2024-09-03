@@ -28,7 +28,7 @@ type Job struct {
 }
 
 type JobRunTimeReq struct {
-	g.Meta `path:"/job/run-time" tags:"Admin,Job" method:"get" summary:"运行方式"`
+	g.Meta `path:"/job/runtime" tags:"Admin,Job" method:"get" summary:"运行方式"`
 }
 
 type JobRunTimeRes struct {
@@ -101,7 +101,7 @@ type JobSaveRes struct {
 
 type JobPushReq struct {
 	g.Meta `path:"/job/push" tags:"Admin,Job" method:"post" summary:"临时任务投递"`
-	Type   int    `p:"index" v:"required|in:1,2,3,4,5,6,7" description:"任务类型标识"`
+	Type   int    `p:"type" v:"required|in:1,2,3,4,5,6,7" description:"任务类型标识"`
 	Params string `p:"params" v:"required" description:"参数"`
 }
 

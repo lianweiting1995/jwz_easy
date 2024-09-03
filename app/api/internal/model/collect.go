@@ -114,6 +114,7 @@ type PushGofundInput struct {
 type BookDataInput struct {
 	BookId       uint32
 	CollectWebId uint64
+	BookSourceId int
 }
 
 type BookDataOutput struct {

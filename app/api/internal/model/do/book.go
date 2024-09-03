@@ -11,24 +11,25 @@ import (
 
 // Book is the golang structure of table book for DAO operations like Where/Data.
 type Book struct {
-	g.Meta            `orm:"table:book, do:true"`
-	Id                interface{} //
-	AuthorId          interface{} // author.id
-	CollectBookId     interface{} // 采集目标在源站ID
-	LastBookSourceId  interface{} // 最后使用的资源id:book_source.id
-	Title             interface{} // 标题
-	UserCollectNumber interface{} // 收藏数
-	Description       interface{} // 简介
-	Cover             interface{} // 封面
-	CoverPath         interface{} // 下载的封面路径
-	IsFinish          interface{} // 是否完结：1=完结,2=连载中,3=已断更
-	IsDownload        interface{} // 下载状态：1=等待下载,2=下载完成
-	DownloadChapters  interface{} // 下载的章节数据：[{index: 索引值, title: 标题, path: 下载相对路径}]
-	AddAt             *gtime.Time // 加入时间
-	LastUpdateAt      *gtime.Time // 书籍的最近更新时间
-	ChapterNumber     interface{} // 章节数
-	LastChapterName   interface{} // 最后章节
-	CreatedAt         *gtime.Time //
-	UpdatedAt         *gtime.Time //
-	DeletedAt         *gtime.Time //
+	g.Meta               `orm:"table:book, do:true"`
+	Id                   interface{} //
+	AuthorId             interface{} // author.id
+	CollectBookId        interface{} // 采集目标在源站ID
+	LastBookSourceId     interface{} // 最后使用的资源id:book_source.id
+	Title                interface{} // 标题
+	UserCollectNumber    interface{} // 收藏数
+	Description          interface{} // 简介
+	Cover                interface{} // 封面
+	CoverPath            interface{} // 下载的封面路径
+	IsFinish             interface{} // 是否完结：1=完结,2=连载中,3=已断更
+	IsDownload           interface{} // 下载状态：1=等待下载,2=下载完成
+	DownloadChapters     interface{} // 下载的章节数据：[{index: 索引值, title: 标题, path: 下载相对路径}]
+	DownloadBookSourceId interface{} // 下载的源ID
+	AddAt                *gtime.Time // 加入时间
+	LastUpdateAt         *gtime.Time // 书籍的最近更新时间
+	ChapterNumber        interface{} // 章节数
+	LastChapterName      interface{} // 最后章节
+	CreatedAt            *gtime.Time //
+	UpdatedAt            *gtime.Time //
+	DeletedAt            *gtime.Time //
 }

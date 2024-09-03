@@ -797,7 +797,13 @@ func (s *sCollect) BookInfoWithId(ctx context.Context, input model.BookDataInput
 	if input.CollectWebId != 0 {
 		bookSourceSql = fmt.Sprintf("%s and collect_web_id=%d", bookSourceSql, input.CollectWebId)
 	}
-	bookSourceSql = fmt.Sprintf("%s order by %s", bookSourceSql, collectWebSort)
+	if input.BookSourceId != 0 {
+		// 指定某个源
+		bookSourceSql = fmt.Sprintf(`%s and id=%d`, bookSourceSql, input.BookSourceId)
+	} else {
+		// 按照指定的源进行排序
+		bookSourceSql = fmt.Sprintf("%s order by %s", bookSourceSql, collectWebSort)
+	}
 
 	// 获取资源数据
 	var sources []entity.BookSource
