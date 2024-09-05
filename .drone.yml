@@ -1,18 +1,34 @@
 # .drone.yml
-pipeline:
-  deploy-master:
-    when:
-      branch:
-        - master
-      event:
-        - push
-      command:
-        - ls -al
-  deploy-dev:
+kind: pipeline
+name: default
+
+steps:
+  - name: clone repository
+    image: alpine
+    commands:
+      - apk add --no-cache git
+      - git submodule update --init --recursive
     when:
       branch:
         - dev
       event:
         - push
-      command:
-        - echo "dev push, not event to exec"
+  - name: run docker-compose
+    image: docker:20.10
+    privileged: true
+    commands:
+      - apk add --no-cache docker-compose
+      - docker-compose -f ./docker/docker-compose.yaml up -d
+#      - docker system prune -a
+    when:
+      branch:
+        - dev
+      event:
+        - push
+
+trigger:
+  branch:
+    - dev
+    - master
+  event:
+    - push
