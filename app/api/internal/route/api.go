@@ -84,6 +84,27 @@ func ApiGroup(s *ghttp.Server) {
 		staticServer.ServeHTTP(r.Response.Writer, r.Request)
 	}
 	s.BindHandler("GET:/cover/*", CoverFn)
+
+	// 封面文件路由
+	FileFn := func(r *ghttp.Request) {
+		// 获取静态封面文件路径
+		coverPathVar, err := g.Cfg().Get(context.Background(), "file.path")
+		if err != nil {
+			panic(err)
+		}
+		coverPath := coverPathVar.String()
+		path := strings.TrimLeft(r.Request.RequestURI, "/upload-file/")
+		r.Request.URL = &url.URL{
+			Path: path,
+		}
+		// 为响应设置适当的 Content-Type 和缓存头
+		r.Response.Writer.Header().Set("Cache-Control", "public, max-age=3600") // 设置缓存时间为1小时
+		r.Response.Writer.Header().Set("Content-Type", "png")                   // 根据文件扩展名设置 Content-Type
+
+		staticServer := http.FileServer(http.Dir(coverPath))
+		staticServer.ServeHTTP(r.Response.Writer, r.Request)
+	}
+	s.BindHandler("GET:/upload-file/*", FileFn)
 }
 
 func templateHandle(fn func(ctx context.Context, req *ghttp.Request) error) func(req *ghttp.Request) {

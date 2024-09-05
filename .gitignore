@@ -20,3 +20,4 @@ bin
 **/hack/config.yaml
 data
 logger/
+tmp

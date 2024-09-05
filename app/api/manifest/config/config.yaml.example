@@ -11,6 +11,7 @@ admin:
   passwd: 123456
 file:
   path: "/path" # 文件保存路径
+  domain: "http://127.0.0.1:8010/upload-file"
 cron:
   switch: false # 是否开启定时任务
 id_encode_key: "*A#@" # ID混淆key
@@ -26,7 +27,7 @@ database:
   default:
     link: "mysql:user:password@tcp(127.0.0.1:3306)/e_jwz_dev"
     debug: true
-  migrate:
+  migrate: # 备份迁移指令
     link: "mysql:user:password@tcp(127.0.0.1:3306)/jwz"
     debug: false
 redis:
