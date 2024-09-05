@@ -20,9 +20,10 @@ steps:
     image: golang:1.22.4
     commands:
       - GOPROXY=https://goproxy.cn go mod download
+      - ls -al
       - ls /config
       - copy /config/config.yaml ./app/api/manifest/config/
-      - go build -o /app/bin/ ./app/api/...
+      - go build -o /bin/ ./app/api/...
 #      - docker system prune -a
     when:
       branch:
