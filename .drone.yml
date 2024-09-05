@@ -17,10 +17,9 @@ steps:
         path: /root/.cache/git
 
   - name: run docker-compose
-    image: docker:20.10
+    image: docker/compose:2.17.1  # 使用已包含 docker-compose 的镜像
     privileged: true
     commands:
-#      - apk add --no-cache docker-compose
       - docker version
       - docker-compose version
       - docker-compose -f ./docker/docker-compose.yaml up -d
