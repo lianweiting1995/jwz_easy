@@ -2,6 +2,16 @@
 kind: pipeline
 name: default
 
+services:
+  - name: docker
+    image: docker:24.0-dind
+    privileged: true
+    ports:
+      - 2375:2375
+    volumes:
+      - name: docker
+        path: /var/lib/docker
+
 steps:
   - name: clone repository
     image: alpine/git:latest
@@ -17,7 +27,7 @@ steps:
         path: /root/.cache/git
 
   - name: docker build
-    image: docker:latest  # 使用包含 Docker CLI 的官方 Docker 镜像
+    image: docker:24.0  # 使用包含 Docker CLI 的官方 Docker 镜像
     privileged: true  # 启用特权模式以允许 Docker 操作
     commands:
       - cp /mnt/app/config.yaml ./app/api/manifest/config/config.yaml # 复制配置文件
@@ -34,11 +44,16 @@ steps:
     volumes:
       - name: jwz
         path: /mnt/app
+      - name: docker
+        path: /var/lib/docker
 
 volumes:
   - name: jwz # 挂载目录
     host:
       path: /opt/jwz_dev
+  - name: docker
+    host:
+      path: /var/lib/docker
 
 trigger:
   branch:
