@@ -3,25 +3,25 @@ kind: pipeline
 name: default
 
 steps:
-  - name: clone repository
-    image: alpine/git:latest
-    commands:
-      - git submodule update --init --recursive
-    when:
-      branch:
-        - dev
-      event:
-        - push
-    volumes:
-      - name: git-cache
-        path: /root/.cache/git
+#  - name: clone repository
+#    image: alpine/git:latest
+#    commands:
+#      - git submodule update --init --recursive
+#    when:
+#      branch:
+#        - dev
+#      event:
+#        - push
+#    volumes:
+#      - name: git-cache
+#        path: /root/.cache/git
 
   - name: build
     image: golang:1.22.4
     commands:
-      - GOPROXY=https://goproxy.cn go mod download
-      - ls -al
+      - ls -al /
       - ls /config
+      - GOPROXY=https://goproxy.cn go mod download
       - copy /config/config.yaml ./app/api/manifest/config/
       - go build -o /bin/ ./app/api/...
 #      - docker system prune -a
@@ -45,7 +45,7 @@ volumes:
       path: /opt/jwz_dev/bin
   - name: config-input
     host:
-      path: /home/lian/GoProject/jwz_easy/app/api/manifest/config
+      path: /home/lian/GoProject/jwz_easy/app/api/manifest
 
 trigger:
   branch:
