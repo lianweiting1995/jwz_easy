@@ -3,18 +3,18 @@ kind: pipeline
 name: default
 
 steps:
-#  - name: clone repository
-#    image: alpine/git:latest
-#    commands:
-#      - git submodule update --init --recursive
-#    when:
-#      branch:
-#        - dev
-#      event:
-#        - push
-#    volumes:
-#      - name: git-cache
-#        path: /root/.cache/git
+  - name: clone repository
+    image: alpine/git:latest
+    commands:
+      - git submodule update --init --recursive
+    when:
+      branch:
+        - dev
+      event:
+        - push
+    volumes:
+      - name: git-cache
+        path: /root/.cache/git
 
   - name: build
     image: golang:1.22.4
