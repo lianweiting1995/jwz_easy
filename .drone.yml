@@ -17,7 +17,7 @@ steps:
         path: /root/.cache/git
 
   - name: docker build
-    image: docker:20.10  # 使用包含 Docker CLI 的官方 Docker 镜像
+    image: docker:latest  # 使用包含 Docker CLI 的官方 Docker 镜像
     privileged: true  # 启用特权模式以允许 Docker 操作
     commands:
       - cp /mnt/app/config.yaml ./app/api/manifest/config/config.yaml # 复制配置文件
