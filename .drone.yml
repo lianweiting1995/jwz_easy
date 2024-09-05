@@ -1,12 +1,18 @@
 # .drone.yml
-kind: pipeline
-name: default
-
-steps:
-  - name: test
-    image: golang
-    commands:
-      - ls -al
-      - echo "构建测试"
-      - echo "2度测试"
-      - echo "3度测试"
+pipeline:
+  deploy-master:
+    when:
+      branch:
+        - master
+      event:
+        - push
+      command:
+        - ls -al
+  deploy-dev:
+    when:
+      branch:
+        - dev
+      event:
+        - push
+      command:
+        - echo "dev push, not event to exec"
