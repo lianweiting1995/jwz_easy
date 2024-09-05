@@ -17,7 +17,7 @@ steps:
         path: /root/.cache/git
 
   - name: run docker-compose
-    image: docker/compose:2.17.1  # 使用已包含 docker-compose 的镜像
+    image: docker/compose:latest  # 使用已包含 docker-compose 的镜像
     privileged: true
     commands:
       - docker version
