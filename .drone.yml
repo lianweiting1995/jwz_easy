@@ -7,4 +7,4 @@ steps:
     image: golang
     commands:
       - ls -al
-      - echo "dev test"
+      - echo "构建测试"
