@@ -16,19 +16,22 @@ steps:
       - name: git-cache
         path: /root/.cache/git
 
-  - name: run docker-compose
-    image: docker/compose:latest  # 使用已包含 docker-compose 的镜像
-    privileged: true
+  - name: build
+    image: golang:1.22.4
     commands:
-      - docker version
-      - docker-compose version
-      - docker-compose -f ./docker/docker-compose.yaml up -d
-#      - docker system prune -a
+      - GOPROXY=https://goproxy.cn
+      - go mod download
+      - mkdir -p /app/bin
+      - go build -o /app/bin/ ./app/api/...
+      - docker system prune -a
     when:
       branch:
         - dev
       event:
         - push
+    artifacts:
+      paths:
+        - /app/bin/*
 
 trigger:
   branch:
