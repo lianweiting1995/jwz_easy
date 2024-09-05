@@ -8,3 +8,4 @@ steps:
     commands:
       - ls -al
       - echo "构建测试"
+      - echo "2度测试"
