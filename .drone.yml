@@ -6,7 +6,6 @@ steps:
   - name: clone repository
     image: alpine/git:latest
     commands:
-      - apk add --no-cache git
       - git submodule update --init --recursive
     when:
       branch:
