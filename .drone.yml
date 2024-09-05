@@ -22,7 +22,7 @@ steps:
       - GOPROXY=https://goproxy.cn go mod download
       - cp /mnt/app/manifest/config/config.yaml ./app/api/manifest/config/config.yaml
       - cp /mnt/app/hack/config.yaml ./app/api/hack/config.yaml
-      - go build -o /app/bin/ ./app/api/...
+      - go build -o /mnt/app/bin/ ./app/api/...
 #      - docker system prune -a
     when:
       branch:
