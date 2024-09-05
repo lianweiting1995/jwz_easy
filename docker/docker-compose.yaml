@@ -15,7 +15,7 @@ services:
     labels:
       createdBy: gitea-ci
     ports:
-      - "8020:18010"
+      - "8030:8010"
     networks:
       - 1panel-network
     command: ["/opt/jwz/run", "--gf.gcfg.file=/opt/jwz/config.yaml"]
@@ -23,3 +23,4 @@ services:
       - /opt/jwz/docker-config.yaml:/opt/jwz/config.yaml
       - /opt/jwz:/data
       - /mnt/8T1:/mnt/8T1
+      - /home/lian/GoProject/jwz_easy:/home/lian/GoProject/jwz_easy

@@ -1,0 +1,9 @@
+# .drone.yml
+kind: pipeline
+name: default
+
+steps:
+  - name: test
+    image: golang
+    commands:
+      - ls -al
