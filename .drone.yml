@@ -19,11 +19,9 @@ steps:
   - name: build
     image: golang:1.22.4
     commands:
-      - ls -al /
-      - ls /config
       - GOPROXY=https://goproxy.cn go mod download
-      - copy /config/config.yaml ./app/api/manifest/config/
-      - go build -o /bin/ ./app/api/...
+      - copy /mnt/config/config.yaml ./app/api/manifest/config/
+      - go build -o /app/bin/ ./app/api/...
 #      - docker system prune -a
     when:
       branch:
@@ -35,9 +33,9 @@ steps:
 #        - /app/bin/*
     volumes:
       - name: build-output
-        path: /bin
+        path: /app/bin
       - name: config-input
-        path: /config
+        path: /mnt/config
 
 volumes:
   - name: build-output
@@ -45,7 +43,7 @@ volumes:
       path: /opt/jwz_dev/bin
   - name: config-input
     host:
-      path: /home/lian/GoProject/jwz_easy/app/api/manifest
+      path: /home/lian/GoProject/jwz_easy/app/api/manifest/config
 
 trigger:
   branch:
