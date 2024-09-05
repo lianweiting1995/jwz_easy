@@ -14,9 +14,10 @@ RUN mkdir -p /app/bin && go build -o /app/bin/ ./app/api/...
 FROM debian:stable-slim
 ENV TZ=Asia/Shanghai
 
-COPY --from=builder /app/bin/api /opt/jwz/run
+COPY --from=builder /app/bin/api /bin/run
 
 WORKDIR /opt/jwz
 
 EXPOSE 8010
 
+CMD ["/bin/run", "--gf.gcfg.file=/opt/jwz/config.yaml"]

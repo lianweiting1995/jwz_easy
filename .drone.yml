@@ -16,30 +16,29 @@ steps:
       - name: git-cache
         path: /root/.cache/git
 
-  - name: build
-    image: golang:1.22.4
+  - name: docker build
+    image: docker:20.10  # 使用包含 Docker CLI 的官方 Docker 镜像
+    privileged: true  # 启用特权模式以允许 Docker 操作
     commands:
-      - GOPROXY=https://goproxy.cn go mod download
-      - cp /mnt/app/manifest/config/config.yaml ./app/api/manifest/config/config.yaml
-      - cp /mnt/app/hack/config.yaml ./app/api/hack/config.yaml
-      - go build -o /mnt/app/bin/ ./app/api/...
-#      - docker system prune -a
+      - cp /mnt/app/config.yaml ./app/api/manifest/config/config.yaml # 复制配置文件
+      - cp /mnt/app/hack.yaml ./app/api/hack/config.yaml # 复制配置文件
+      - docker build -t jwz_easy:latest -f ./app/api/Dockerfile .
+      - chmod +x ./ci.sh  # Ensure the script is executable
+      - ./ci.sh           # Execute the script
+    #      - docker system prune -a
     when:
       branch:
         - dev
       event:
         - push
-#    artifacts:
-#      paths:
-#        - /app/bin/*
     volumes:
-      - name: forget-input
+      - name: jwz
         path: /mnt/app
 
 volumes:
-  - name: forget-input
+  - name: jwz # 挂载目录
     host:
-      path: /home/lian/GoProject/jwz_easy/app/api
+      path: /opt/jwz_dev
 
 trigger:
   branch:

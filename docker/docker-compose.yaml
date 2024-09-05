@@ -18,7 +18,7 @@ services:
       - "8030:8010"
     networks:
       - 1panel-network
-    command: ["/opt/jwz/run", "--gf.gcfg.file=/opt/jwz/config.yaml"]
+    command: ["/bin/run", "--gf.gcfg.file=/opt/jwz/config.yaml"]
     volumes:
       - /opt/jwz/docker-config.yaml:/opt/jwz/config.yaml
       - /opt/jwz:/data
