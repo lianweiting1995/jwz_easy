@@ -13,11 +13,17 @@ steps:
         - dev
       event:
         - push
+    volumes:
+      - name: git-cache
+        path: /root/.cache/git
+
   - name: run docker-compose
     image: docker:20.10
     privileged: true
     commands:
       - apk add --no-cache docker-compose
+      - docker version
+      - docker-compose version
       - docker-compose -f ./docker/docker-compose.yaml up -d
 #      - docker system prune -a
     when:
