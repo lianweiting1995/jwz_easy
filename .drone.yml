@@ -2,16 +2,6 @@
 kind: pipeline
 name: default
 
-services:
-  - name: docker
-    image: docker:24.0-dind
-    privileged: true
-    ports:
-      - 2375:2375
-    volumes:
-      - name: docker
-        path: /var/lib/docker
-
 steps:
   - name: clone repository
     image: alpine/git:latest
