@@ -46,14 +46,14 @@ steps:
     settings:
       host:
         - 10.0.1.242
-      username: drone-ci
+      username:
+        from_secret: CI_USER
       password:
         from_secret: CI_PASSWORD
       port: 12299
       command_timeout: 2m
       script:
-        - echo "Hello World"
-        - pwd
+        - cd /opt/jwz_dev
 
 volumes:
   - name: jwz # 挂载目录
