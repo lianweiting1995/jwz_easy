@@ -44,12 +44,14 @@ steps:
 #      event:
 #        - push
   - name: restart container
-    image: plugins/docker:latest
+    image: alpine
+    environment:
+      USERNAME:
+        from_secret: ci-name
+      PASSWORD:
+        from_secret: ci-password
     commands:
-      - apk add --no-cache docker-cli  # 安装 Docker CLI
-      - docker version
-      - chmod +x ./ci.sh  # 确保脚本可执行
-      - ./ci.sh  # 执行脚本
+      - pwd
     when:
       branch:
         - dev
@@ -58,8 +60,6 @@ steps:
     volumes:
       - name: docker
         path: /var/lib/docker.sock
-#    environment:
-#      DOCKER_HOST: unix:///var/run/docker.sock # 设置 Docker 主机地址
 
 
 volumes:
