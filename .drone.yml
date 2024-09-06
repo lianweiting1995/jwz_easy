@@ -28,8 +28,9 @@ steps:
   - name: build Dockerfile
     image: 10.0.1.242:5000/plugins/docker:latest
     settings:
+      repo: 10.0.1.242:5000/jwz_easy
       tags:
-        - 10.0.1.242:5000/jwz_easy:latest  # 指定镜像名称和标签
+        - latest  # 指定镜像名称和标签
       dockerfile: ./app/api/Dockerfile
       context: .
     when:
