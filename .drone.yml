@@ -44,8 +44,10 @@ steps:
 #      event:
 #        - push
   - name: restart container
+    image: plugins/docker:latest
     commands:
-#      - apk add --no-cache docker-cli  # 安装 Docker CLI
+      - apk add --no-cache docker-cli  # 安装 Docker CLI
+      - docker version
       - chmod +x ./ci.sh  # 确保脚本可执行
       - ./ci.sh  # 执行脚本
     when:
