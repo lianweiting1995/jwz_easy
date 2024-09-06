@@ -16,16 +16,11 @@ steps:
       - name: git-cache
         path: /root/.cache/git
 
-  - name: docker build
-    image: docker:24.0  # 使用包含 Docker CLI 的官方 Docker 镜像
-    privileged: true  # 启用特权模式以允许 Docker 操作
+  - name: add config file
+    image: alpine/git:latest
     commands:
       - cp /mnt/app/config.yaml ./app/api/manifest/config/config.yaml # 复制配置文件
       - cp /mnt/app/hack.yaml ./app/api/hack/config.yaml # 复制配置文件
-      - docker build -t jwz_easy:latest -f ./app/api/Dockerfile .
-      - chmod +x ./ci.sh  # Ensure the script is executable
-      - ./ci.sh           # Execute the script
-    #      - docker system prune -a
     when:
       branch:
         - dev
@@ -36,6 +31,18 @@ steps:
         path: /mnt/app
       - name: docker
         path: /var/lib/docker
+  - name: build Dockerfile
+    image: plugins/docker:latest
+    settings:
+      repo: jwz_easy
+      tags: latest
+      dockerfile: ./app/api/Dockerfile
+      context: ./app/api
+    when:
+      branch:
+        - dev
+      event:
+        - push
 
 volumes:
   - name: jwz # 挂载目录
