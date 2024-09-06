@@ -4,7 +4,7 @@ name: backed
 
 steps:
   - name: clone repository
-    image: alpine/git:latest
+    image: 10.0.1.242:5000/alpine/git:latest
     commands:
       - git submodule update --init --recursive
     when:
@@ -16,7 +16,7 @@ steps:
       - name: git-cache
         path: /root/.cache/git
   - name: copy config file
-    image: alpine/git:latest
+    image: 10.0.1.242:5000/alpine/git:latest
     commands:
       - cp ./app/api/manifest/config/config.yaml.example  ./app/api/manifest/config/config.yaml # 复制配置文件
       - cp ./app/api/hack/config.yaml.example  ./app/api/hack/config.yaml # 复制配置文件
@@ -26,10 +26,10 @@ steps:
       event:
         - push
   - name: build Dockerfile
-    image: plugins/docker:latest
+    image: 10.0.1.242:5000/plugins/docker:latest
     settings:
-      tags:
-        - jwz_easy:latest  # 指定镜像名称和标签
+      repo: 10.0.1.242:5000
+      tags: latest  # 指定镜像名称和标签
       dockerfile: ./app/api/Dockerfile
       context: .
     when:
@@ -38,7 +38,7 @@ steps:
       event:
         - push
   - name: restart service
-    image: appleboy/drone-ssh
+    image: 10.0.1.242:5000/appleboy/drone-ssh
     settings:
       host:
         - 10.0.1.242

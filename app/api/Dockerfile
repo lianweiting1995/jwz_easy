@@ -1,4 +1,4 @@
-FROM golang:1.22.4 as builder
+FROM 10.0.1.242:5000/goloang:1.22.4 as builder
 
 MAINTAINER lian 1339861751@qq.com
 
