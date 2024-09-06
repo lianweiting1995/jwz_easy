@@ -45,14 +45,14 @@ steps:
     image: appleboy/drone-ssh:latest  # 使用 SSH 镜像
     settings:
       host: 10.0.1.242  # 远程主机地址
-      username:
-        from_secret: ci-username
-      password:
-        from_secret: ci-password
+      username: drone-ci
+      secrets: [ CI_SECRET ]
       port: 12299
       script:
         - echo "Running remote commands..."
         - pwd
+    secrets:
+      - CI_SECRET
     when:
       branch:
         - dev
