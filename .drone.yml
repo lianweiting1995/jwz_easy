@@ -55,8 +55,8 @@ server:
   host: 10.0.1.242
   user: lian
   port: 12299
-  password:
-    from_secret: CI_PASSWORD
+  password: asd123456
+#    from_secret: CI_PASSWORD
 
 steps:
   - name: greeting
