@@ -54,7 +54,7 @@ steps:
 volumes:
   - name: docker
     host:
-      path: /var/lib/docker
+      path: /var/run/docker.sock
 
 #---
 #kind: pipeline
