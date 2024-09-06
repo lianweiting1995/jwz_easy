@@ -51,6 +51,11 @@ steps:
       script:
         - /opt/jwz_dev/ci.sh
 
+volumes:
+  - name: docker
+    host:
+      path: /var/lib/docker
+
 #---
 #kind: pipeline
 #type: ssh
