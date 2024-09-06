@@ -56,9 +56,9 @@ steps:
         - push
     volumes:
       - name: docker
-        path: /var/lib/docker
+        path: /var/lib/docker.sock
     environment:
-      DOCKER_HOST: unix:///var/run/docker.sock  # 设置 Docker 主机地址
+      DOCKER_HOST: unix:///var/run/docker.sock # 设置 Docker 主机地址
 
 volumes:
   - name: jwz # 挂载目录
@@ -66,7 +66,7 @@ volumes:
       path: /opt/jwz_dev
   - name: docker
     host:
-      path: /var/lib/docker
+      path: /var/run/docker.sock # 挂载 Docker Socket
 
 trigger:
   branch:
