@@ -3,19 +3,19 @@ kind: pipeline
 name: backed
 
 steps:
-  - name: clone repository
-    image: alpine/git:latest
-    commands:
-      - git submodule update --init --recursive
-    when:
-      branch:
-        - dev
-      event:
-        - push
-    volumes:
-      - name: git-cache
-        path: /root/.cache/git
-
+#  - name: clone repository
+#    image: alpine/git:latest
+#    commands:
+#      - git submodule update --init --recursive
+#    when:
+#      branch:
+#        - dev
+#      event:
+#        - push
+#    volumes:
+#      - name: git-cache
+#        path: /root/.cache/git
+#
 #  - name: add config file
 #    image: alpine/git:latest
 #    commands:
@@ -41,28 +41,42 @@ steps:
 #        - dev
 #      event:
 #        - push
+  - name: ssh
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        - 10.0.1.242
+      username: lian
+      password: asd123456
+#        from_secret: ssh_password
+      port: 12299
+      command_timeout: 2m
+      script:
+        - echo "Hello World"
+        - pwd
 
 volumes:
   - name: jwz # 挂载目录
     host:
       path: /opt/jwz_dev
----
-kind: pipeline
-type: ssh
-name: host
 
-server:
-  host: 10.0.1.242
-  user: lian
-  port: 12299
-  password: asd123456
-#    from_secret: CI_PASSWORD
-
-steps:
-  - name: greeting
-    commands:
-      - echo hello world
-      - pwd
+#---
+#kind: pipeline
+#type: ssh
+#name: host
+#
+#server:
+#  host: 10.0.1.242
+#  user: lian
+#  port: 12299
+#  password: asd123456
+##    from_secret: CI_PASSWORD
+#
+#steps:
+#  - name: greeting
+#    commands:
+#      - echo hello world
+#      - pwd
 
 trigger:
   branch:
