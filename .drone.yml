@@ -1,6 +1,6 @@
 # .drone.yml
 kind: pipeline
-name: default
+name: backed
 
 steps:
   - name: clone repository
@@ -60,6 +60,20 @@ steps:
     environment:
       DOCKER_HOST: unix:///var/run/docker.sock # 设置 Docker 主机地址
 
+---
+kind: pipeline
+type: exec
+name: demo
+
+platform:
+  os: linux
+  arch: amd64
+
+steps:
+  - name: demo test
+    commands:
+      - echo hello world
+
 volumes:
   - name: jwz # 挂载目录
     host:
@@ -67,6 +81,10 @@ volumes:
   - name: docker
     host:
       path: /var/run/docker.sock # 挂载 Docker Socket
+
+depends_on:
+  - backed
+  - demo
 
 trigger:
   branch:
