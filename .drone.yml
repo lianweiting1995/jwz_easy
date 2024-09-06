@@ -29,8 +29,6 @@ steps:
     volumes:
       - name: jwz
         path: /mnt/app
-      - name: docker
-        path: /var/lib/docker
 #  - name: build Dockerfile
 #    image: plugins/docker:latest
 #    settings:
@@ -44,31 +42,27 @@ steps:
 #      event:
 #        - push
   - name: restart container
-    image: alpine
-    environment:
-      USERNAME:
-        from_secret: ci-name
-      PASSWORD:
+    image: appleboy/drone-ssh:latest  # 使用 SSH 镜像
+    settings:
+      host: 10.0.1.242  # 远程主机地址
+      username:
+        from_secret: ci-username
+      password:
         from_secret: ci-password
-    commands:
-      - pwd
+      port: 12299
+      script:
+        - echo "Running remote commands..."
+        - pwd
     when:
       branch:
         - dev
       event:
         - push
-    volumes:
-      - name: docker
-        path: /var/lib/docker.sock
-
 
 volumes:
   - name: jwz # 挂载目录
     host:
       path: /opt/jwz_dev
-  - name: docker
-    host:
-      path: /var/run/docker.sock # 挂载 Docker Socket
 
 trigger:
   branch:
