@@ -46,9 +46,9 @@ steps:
     settings:
       host:
         - 10.0.1.242
-      username: lian
-      password: asd123456
-#        from_secret: ssh_password
+      username: drone-ci
+      password:
+        from_secret: CI_PASSWORD
       port: 12299
       command_timeout: 2m
       script:
