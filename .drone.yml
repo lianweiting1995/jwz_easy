@@ -46,7 +46,6 @@ steps:
     settings:
       host: 10.0.1.242  # 远程主机地址
       username: drone-ci
-      secrets: [ SSH_KEY ]
       port: 12299
       script:
         - echo "Running remote commands..."
