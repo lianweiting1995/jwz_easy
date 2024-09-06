@@ -3,45 +3,41 @@ kind: pipeline
 name: backed
 
 steps:
-#  - name: clone repository
-#    image: alpine/git:latest
-#    commands:
-#      - git submodule update --init --recursive
-#    when:
-#      branch:
-#        - dev
-#      event:
-#        - push
-#    volumes:
-#      - name: git-cache
-#        path: /root/.cache/git
-#
-#  - name: add config file
-#    image: alpine/git:latest
-#    commands:
-#      - cp /mnt/app/config.yaml ./app/api/manifest/config/config.yaml # 复制配置文件
-#      - cp /mnt/app/hack.yaml ./app/api/hack/config.yaml # 复制配置文件
-#    when:
-#      branch:
-#        - dev
-#      event:
-#        - push
-#    volumes:
-#      - name: jwz
-#        path: /mnt/app
-#  - name: build Dockerfile
-#    image: plugins/docker:latest
-#    settings:
-#      tags:
-#        - jwz_easy:latest  # 指定镜像名称和标签
-#      dockerfile: ./app/api/Dockerfile
-#      context: .
-#    when:
-#      branch:
-#        - dev
-#      event:
-#        - push
-  - name: ssh
+  - name: clone repository
+    image: alpine/git:latest
+    commands:
+      - git submodule update --init --recursive
+    when:
+      branch:
+        - dev
+      event:
+        - push
+    volumes:
+      - name: git-cache
+        path: /root/.cache/git
+  - name: copy config file
+    image: alpine/git:latest
+    commands:
+      - cp ./app/api/manifest/config/config.yaml.example  ./app/api/manifest/config/config.yaml # 复制配置文件
+      - cp ./app/api/hack/config.yaml.example  ./app/api/hack/config.yaml # 复制配置文件
+    when:
+      branch:
+        - dev
+      event:
+        - push
+  - name: build Dockerfile
+    image: plugins/docker:latest
+    settings:
+      tags:
+        - jwz_easy:latest  # 指定镜像名称和标签
+      dockerfile: ./app/api/Dockerfile
+      context: .
+    when:
+      branch:
+        - dev
+      event:
+        - push
+  - name: restart service
     image: appleboy/drone-ssh
     settings:
       host:
@@ -53,12 +49,7 @@ steps:
       port: 12299
       command_timeout: 2m
       script:
-        - cd /opt/jwz_dev
-
-volumes:
-  - name: jwz # 挂载目录
-    host:
-      path: /opt/jwz_dev
+        - /opt/jwz_dev/ci.sh
 
 #---
 #kind: pipeline
