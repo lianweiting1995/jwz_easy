@@ -9,7 +9,7 @@ steps:
       - git submodule update --init --recursive
     when:
       branch:
-        - dev
+        - master
       event:
         - push
     volumes:
@@ -22,7 +22,7 @@ steps:
       - cp ./app/api/hack/config.yaml.example  ./app/api/hack/config.yaml # 复制配置文件
     when:
       branch:
-        - dev
+        - master
       event:
         - push
   - name: build Dockerfile
@@ -35,7 +35,7 @@ steps:
       context: .
     when:
       branch:
-        - dev
+        - master
       event:
         - push
     volumes:
@@ -54,6 +54,11 @@ steps:
       command_timeout: 2m
       script:
         - /opt/jwz_dev/ci.sh
+    when:
+      branch:
+        - master
+      event:
+        - push
 
 volumes:
   - name: docker
