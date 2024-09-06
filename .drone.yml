@@ -31,18 +31,34 @@ steps:
         path: /mnt/app
       - name: docker
         path: /var/lib/docker
-  - name: build Dockerfile
-    image: plugins/docker:latest
-    settings:
-      repo: jwz_easy
-      tags: latest
-      dockerfile: ./app/api/Dockerfile
-      context: .
+#  - name: build Dockerfile
+#    image: plugins/docker:latest
+#    settings:
+#      tags:
+#        - jwz_easy:latest  # 指定镜像名称和标签
+#      dockerfile: ./app/api/Dockerfile
+#      context: .
+#    when:
+#      branch:
+#        - dev
+#      event:
+#        - push
+  - name: restart container
+    image: alpine:latest  # 使用轻量级的 Alpine 镜像运行 ci.sh
+    commands:
+      - apk add --no-cache docker-cli  # 安装 Docker CLI
+      - chmod +x ./ci.sh  # 确保脚本可执行
+      - ./ci.sh  # 执行脚本
     when:
       branch:
         - dev
       event:
         - push
+    volumes:
+      - name: docker
+        path: /var/lib/docker
+    environment:
+      DOCKER_HOST: unix:///var/run/docker.sock  # 设置 Docker 主机地址
 
 volumes:
   - name: jwz # 挂载目录
