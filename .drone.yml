@@ -37,7 +37,7 @@ steps:
       repo: jwz_easy
       tags: latest
       dockerfile: ./app/api/Dockerfile
-      context: ./app/api
+      context: .
     when:
       branch:
         - dev
