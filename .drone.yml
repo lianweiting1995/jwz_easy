@@ -16,19 +16,19 @@ steps:
       - name: git-cache
         path: /root/.cache/git
 
-  - name: add config file
-    image: alpine/git:latest
-    commands:
-      - cp /mnt/app/config.yaml ./app/api/manifest/config/config.yaml # 复制配置文件
-      - cp /mnt/app/hack.yaml ./app/api/hack/config.yaml # 复制配置文件
-    when:
-      branch:
-        - dev
-      event:
-        - push
-    volumes:
-      - name: jwz
-        path: /mnt/app
+#  - name: add config file
+#    image: alpine/git:latest
+#    commands:
+#      - cp /mnt/app/config.yaml ./app/api/manifest/config/config.yaml # 复制配置文件
+#      - cp /mnt/app/hack.yaml ./app/api/hack/config.yaml # 复制配置文件
+#    when:
+#      branch:
+#        - dev
+#      event:
+#        - push
+#    volumes:
+#      - name: jwz
+#        path: /mnt/app
 #  - name: build Dockerfile
 #    image: plugins/docker:latest
 #    settings:
@@ -41,28 +41,27 @@ steps:
 #        - dev
 #      event:
 #        - push
-  - name: restart container
-    image: appleboy/drone-ssh:latest  # 使用 SSH 镜像
-    settings:
-      host: 10.0.1.242  # 远程主机地址
-      username: drone-ci
-      port: 12299
-      script:
-        - echo "Running remote commands..."
-        - pwd
-    secrets:
-      - source: CI_SECRET
-        target: SSH_KEY
-    when:
-      branch:
-        - dev
-      event:
-        - push
 
 volumes:
   - name: jwz # 挂载目录
     host:
       path: /opt/jwz_dev
+---
+kind: pipeline
+type: ssh
+name: host
+
+server:
+  host: 10.0.1.242
+  user: lian
+  password:
+    from_secret: asd123456
+
+steps:
+  - name: greeting
+    commands:
+      - echo hello world
+      - pwd
 
 trigger:
   branch:
