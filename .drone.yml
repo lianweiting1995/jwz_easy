@@ -55,9 +55,9 @@ steps:
         - dev
       event:
         - push
-#    volumes:
-#      - name: docker
-#        path: /var/lib/docker.sock
+    volumes:
+      - name: docker
+        path: /var/lib/docker.sock
 #    environment:
 #      DOCKER_HOST: unix:///var/run/docker.sock # 设置 Docker 主机地址
 
