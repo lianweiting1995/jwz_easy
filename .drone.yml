@@ -56,7 +56,7 @@ server:
   user: lian
   port: 12299
   password:
-    from_secret: asd123456
+    from_secret: CI_PASSWORD
 
 steps:
   - name: greeting
