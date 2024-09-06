@@ -43,36 +43,22 @@ steps:
 #        - dev
 #      event:
 #        - push
-#  - name: restart container
-#    image: alpine:latest  # 使用轻量级的 Alpine 镜像运行 ci.sh
-#    commands:
+  - name: restart container
+    commands:
 #      - apk add --no-cache docker-cli  # 安装 Docker CLI
-#      - chmod +x ./ci.sh  # 确保脚本可执行
-#      - ./ci.sh  # 执行脚本
-#    when:
-#      branch:
-#        - dev
-#      event:
-#        - push
+      - chmod +x ./ci.sh  # 确保脚本可执行
+      - ./ci.sh  # 执行脚本
+    when:
+      branch:
+        - dev
+      event:
+        - push
 #    volumes:
 #      - name: docker
 #        path: /var/lib/docker.sock
 #    environment:
 #      DOCKER_HOST: unix:///var/run/docker.sock # 设置 Docker 主机地址
 
----
-kind: pipeline
-type: exec
-name: demo
-
-platform:
-  os: linux
-  arch: amd64
-
-steps:
-  - name: demo test
-    commands:
-      - echo hello world
 
 volumes:
   - name: jwz # 挂载目录
@@ -81,10 +67,6 @@ volumes:
   - name: docker
     host:
       path: /var/run/docker.sock # 挂载 Docker Socket
-
-depends_on:
-  - backed
-  - demo
 
 trigger:
   branch:
