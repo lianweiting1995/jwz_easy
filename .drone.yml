@@ -10,11 +10,11 @@ steps:
     image: 10.0.1.242:5000/alpine/git:latest
     commands:
       - git submodule update --init --recursive
-#    when:
-#      branch:
-#        - dev
-#      event:
-#        - push
+    when:
+      branch:
+        - dev
+      event:
+        - push
     volumes:
       - name: git-cache
         path: /root/.cache/git
@@ -25,8 +25,11 @@ steps:
     commands:
       - cd ./app/api/resource/front
       - git checkout -b ${DRONE_BRANCH} origin/${DRONE_BRANCH}
-      - cd ../admin
-      - git checkout -b ${DRONE_BRANCH} origin/${DRONE_BRANCH}
+    when:
+      branch:
+        - dev
+      event:
+        - push
     volumes:
       - name: git-cache
         path: /root/.cache/git
@@ -39,6 +42,11 @@ steps:
     commands:
       - cd ./app/api/resource/admin
       - git checkout -b ${DRONE_BRANCH} origin/${DRONE_BRANCH}
+    when:
+      branch:
+        - dev
+      event:
+        - push
     volumes:
       - name: git-cache
         path: /root/.cache/git
@@ -51,6 +59,11 @@ steps:
     commands:
       - cp ./app/api/manifest/config/config.yaml.example  ./app/api/manifest/config/config.yaml # 复制配置文件
       - cp ./app/api/hack/config.yaml.example  ./app/api/hack/config.yaml # 复制配置文件
+    when:
+      branch:
+        - dev
+      event:
+        - push
     volumes:
       - name: root
         path: /drone/src
@@ -69,6 +82,11 @@ steps:
       - cd ./app/api/resource/front
       - npm install
       - npm run build
+    when:
+      branch:
+        - dev
+      event:
+        - push
     volumes:
       - name: cache
         path: /root/.cache/npm
@@ -89,6 +107,11 @@ steps:
       - cd ./app/api/resource/admin
       - npm install
       - npm run build
+    when:
+      branch:
+        - dev
+      event:
+        - push
     volumes:
       - name: cache
         path: /root/.cache/npm
@@ -104,6 +127,11 @@ steps:
         - latest  # 指定镜像名称和标签
       dockerfile: ./app/api/Dockerfile
       context: .
+    when:
+      branch:
+        - dev
+      event:
+        - push
     volumes:
       - name: docker
         path: /var/run/docker.sock
@@ -126,6 +154,11 @@ steps:
       command_timeout: 2m
       script:
         - /opt/jwz_dev/ci.sh
+    when:
+      branch:
+        - dev
+      event:
+        - push
     volumes:
       - name: root
         path: /drone/src
@@ -145,4 +178,3 @@ trigger:
     - dev
   event:
     - push
-
