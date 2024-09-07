@@ -1,6 +1,6 @@
 # .drone.yml
 kind: pipeline
-name: init submodule
+name: default
 
 workspace:
   path: /drone/src
@@ -10,32 +10,16 @@ steps:
     image: 10.0.1.242:5000/alpine/git:latest
     commands:
       - git submodule update --init --recursive
-    when:
-      branch:
-        - dev
-      event:
-        - push
+#    when:
+#      branch:
+#        - dev
+#      event:
+#        - push
     volumes:
       - name: git-cache
         path: /root/.cache/git
       - name: root
         path: /drone/src
-
-volumes:
-  - name: root
-    host:
-      path: /drone/src
-
----
-kind: pipeline
-name: checkout resource branch
-
-clone:
-  disable: true
-workspace:
-  path: /drone/src
-
-steps:
   - name: checkout front
     image: 10.0.1.242:5000/alpine/git:latest
     commands:
@@ -43,81 +27,36 @@ steps:
       - git checkout -b ${DRONE_BRANCH} origin/${DRONE_BRANCH}
       - cd ../admin
       - git checkout -b ${DRONE_BRANCH} origin/${DRONE_BRANCH}
-    when:
-      branch:
-        - dev
-      event:
-        - push
     volumes:
       - name: git-cache
         path: /root/.cache/git
       - name: root
         path: /drone/src
+    depends_on:
+      - clone repository
   - name: checkout admin
     image: 10.0.1.242:5000/alpine/git:latest
     commands:
       - cd ./app/api/resource/admin
       - git checkout -b ${DRONE_BRANCH} origin/${DRONE_BRANCH}
-    when:
-      branch:
-        - dev
-      event:
-        - push
     volumes:
       - name: git-cache
         path: /root/.cache/git
       - name: root
         path: /drone/src
-
-volumes:
-  - name: root
-    host:
-      path: /drone/src
-depends_on:
-  - init submodule
-
----
-kind: pipeline
-name: copy config
-
-clone:
-  disable: true
-workspace:
-  path: /drone/src
-
-steps:
-  - name: copy backed config file
+    depends_on:
+      - clone repository
+  - name: copy config
     image: 10.0.1.242:5000/alpine/git:latest
     commands:
       - cp ./app/api/manifest/config/config.yaml.example  ./app/api/manifest/config/config.yaml # 复制配置文件
       - cp ./app/api/hack/config.yaml.example  ./app/api/hack/config.yaml # 复制配置文件
-    when:
-      branch:
-        - dev
-      event:
-        - push
     volumes:
       - name: root
         path: /drone/src
-
-volumes:
-  - name: root
-    host:
-      path: /drone/src
-depends_on:
-  - init submodule
-
----
-kind: pipeline
-name: build front code
-
-clone:
-  disable: true
-workspace:
-  path: /drone/src
-
-steps:
-  - name: install
+    depends_on:
+      - clone repository
+  - name: front build
     image: 10.0.1.242:5000/node:18
     environment:
       HTTP_PROXY:
@@ -129,48 +68,15 @@ steps:
     commands:
       - cd ./app/api/resource/front
       - npm install
-    when:
-      branch:
-        - dev
-      event:
-        - push
+      - npm run build
     volumes:
       - name: cache
         path: /root/.cache/npm
       - name: root
         path: /drone/src
-  - name: build
-    image: 10.0.1.242:5000/node:18
-    commands:
-      - cd ./app/api/resource/front
-      - npm run build
-    when:
-      branch:
-        - dev
-      event:
-        - push
-    volumes:
-      - name: root
-        path: /drone/src
-
-volumes:
-  - name: root
-    host:
-      path: /drone/src
-depends_on:
-  - checkout resource branch
-
----
-kind: pipeline
-name: build admin code
-
-clone:
-  disable: true
-workspace:
-  path: /drone/src
-
-steps:
-  - name: install
+    depends_on:
+      - checkout front
+  - name: admin build
     image: 10.0.1.242:5000/node:18
     environment:
       HTTP_PROXY:
@@ -182,48 +88,15 @@ steps:
     commands:
       - cd ./app/api/resource/admin
       - npm install
-    when:
-      branch:
-        - dev
-      event:
-        - push
+      - npm run build
     volumes:
       - name: cache
         path: /root/.cache/npm
       - name: root
         path: /drone/src
-  - name: build
-    image: 10.0.1.242:5000/node:18
-    commands:
-      - cd ./app/api/resource/admin
-      - npm run build
-    when:
-      branch:
-        - dev
-      event:
-        - push
-    volumes:
-      - name: root
-        path: /drone/src
-
-volumes:
-  - name: root
-    host:
-      path: /drone/src
-depends_on:
-  - checkout resource branch
-
----
-kind: pipeline
-name: backed service build
-
-clone:
-  disable: true
-workspace:
-  path: /drone/src
-
-steps:
-  - name: build Dockerfile
+    depends_on:
+      - checkout admin
+  - name: backed build
     image: 10.0.1.242:5000/plugins/docker:latest
     settings:
       repo: 10.0.1.242:5000/jwz_easy
@@ -231,38 +104,15 @@ steps:
         - latest  # 指定镜像名称和标签
       dockerfile: ./app/api/Dockerfile
       context: .
-    when:
-      branch:
-        - dev
-      event:
-        - push
     volumes:
       - name: docker
         path: /var/run/docker.sock
       - name: root
         path: /drone/src
-
-volumes:
-  - name: docker
-    host:
-      path: /var/run/docker.sock
-  - name: root
-    host:
-      path: /drone/src
-depends_on:
-  - build front code
-  - build admin code
-
----
-kind: pipeline
-name: restart service
-
-clone:
-  disable: true
-workspace:
-  path: /drone/src
-
-steps:
+    depends_on:
+      - front build
+      - admin build
+      - copy config
   - name: restart service
     image: 10.0.1.242:5000/appleboy/drone-ssh
     settings:
@@ -276,29 +126,23 @@ steps:
       command_timeout: 2m
       script:
         - /opt/jwz_dev/ci.sh
-    when:
-      branch:
-        - dev
-      event:
-        - push
     volumes:
       - name: root
         path: /drone/src
+    depends_on:
+        - backed build
 
 volumes:
   - name: root
-    host:
-      path: /drone/src
-depends_on:
-  - backed service build
-
-trigger:
-  branch:
-    - master
-    - dev
-  event:
-    - push
+    temp: {}
 cache:
   paths:
     - /root/.cache/git # 缓存仓库
     - /root/.cache/npm # 缓存 npm 安装包
+
+trigger:
+  branch:
+    - dev
+  event:
+    - push
+
