@@ -99,6 +99,11 @@ volumes:
     host:
       path: /var/run/docker.sock
 
+trigger:
+  branch:
+    - master
+  event:
+    - push
 ---
 kind: pipeline
 name: restart service
