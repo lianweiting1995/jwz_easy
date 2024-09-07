@@ -2,6 +2,9 @@
 kind: pipeline
 name: init submodule
 
+workspace:
+  path: /drone/src
+
 steps:
   - name: clone repository
     image: 10.0.1.242:5000/alpine/git:latest
@@ -22,6 +25,8 @@ name: checkout resource branch
 
 clone:
   disable: true
+workspace:
+  path: /drone/src
 
 steps:
   - name: checkout front
@@ -61,6 +66,8 @@ name: copy config
 
 clone:
   disable: true
+workspace:
+  path: /drone/src
 
 steps:
   - name: copy backed config file
@@ -82,6 +89,8 @@ name: build front code
 
 clone:
   disable: true
+workspace:
+  path: /drone/src
 
 steps:
   - name: install
@@ -123,6 +132,8 @@ name: build admin code
 
 clone:
   disable: true
+workspace:
+  path: /drone/src
 
 steps:
   - name: install
@@ -164,6 +175,8 @@ name: backed service build
 
 clone:
   disable: true
+workspace:
+  path: /drone/src
 
 steps:
   - name: build Dockerfile
@@ -196,6 +209,8 @@ name: restart service
 
 clone:
   disable: true
+workspace:
+  path: /drone/src
 
 steps:
   - name: restart service
