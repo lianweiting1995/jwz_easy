@@ -1,15 +1,35 @@
 # .drone.yml
 kind: pipeline
-name: init code
+name: init submodule
 
 steps:
   - name: clone repository
     image: 10.0.1.242:5000/alpine/git:latest
     commands:
       - git submodule update --init --recursive
-      - cd app/api/resource/front
+    when:
+      branch:
+        - dev
+      event:
+        - push
+    volumes:
+      - name: git-cache
+        path: /root/.cache/git
+cache:
+  paths:
+    - /root/.cache/git # 缓存仓库
+
+---
+kind: pipeline
+name: checkout branch
+
+steps:
+  - name: checkout front
+    image: 10.0.1.242:5000/alpine/git:latest
+    commands:
+      - cd ./app/api/resource/front
       - git checkout -b ${DRONE_BRANCH} origin/${DRONE_BRANCH}
-      - cd app/api/resource/admin
+      - cd ../admin
       - git checkout -b ${DRONE_BRANCH} origin/${DRONE_BRANCH}
     when:
       branch:
@@ -19,23 +39,49 @@ steps:
     volumes:
       - name: git-cache
         path: /root/.cache/git
-  - name: copy config file
+  - name: checkout admin
+    image: 10.0.1.242:5000/alpine/git:latest
+    commands:
+      - cd ./app/api/resource/admin
+      - git checkout -b ${DRONE_BRANCH} origin/${DRONE_BRANCH}
+    when:
+      branch:
+        - dev
+      event:
+        - push
+    volumes:
+      - name: git-cache
+        path: /root/.cache/git
+cache:
+  paths:
+    - /root/.cache/git # 缓存仓库
+depends_on:
+  - init submodule
+
+---
+kind: pipeline
+name: copy config
+
+steps:
+  - name: copy backed config file
     image: 10.0.1.242:5000/alpine/git:latest
     commands:
       - cp ./app/api/manifest/config/config.yaml.example  ./app/api/manifest/config/config.yaml # 复制配置文件
       - cp ./app/api/hack/config.yaml.example  ./app/api/hack/config.yaml # 复制配置文件
     when:
       branch:
-        - master
+        - dev
       event:
         - push
+depends_on:
+  - init submodule
 
 ---
 kind: pipeline
-name: resource build
+name: build front code
 
 steps:
-  - name: build front code
+  - name: install
     image: 10.0.1.242:5000/node:18
     environment:
       HTTP_PROXY:
@@ -45,9 +91,8 @@ steps:
       ALL_PROXY:
         from_secret: SOCKS_PROXY
     commands:
-      - cd app/api/resource/front
+      - cd ./app/api/resource/front
       - npm install
-      - npm run build
     when:
       branch:
         - dev
@@ -56,30 +101,62 @@ steps:
     volumes:
       - name: cache
         path: /root/.cache/npm
-  - name: build admin code
+  - name: build
     image: 10.0.1.242:5000/node:18
-    environment:
-      HTTP_PROXY:
-        from_secret: HTTP_PROXY
-      HTTPS_PROXY:
-        from_secret: HTTP_PROXY
-      ALL_PROXY:
-        from_secret: SOCKS_PROXY
     commands:
-      - cd app/api/resource/admin
-      - npm install
+      - cd ./app/api/resource/front
       - npm run build
     when:
       branch:
         - dev
       event:
         - push
-    volumes:
-      - name: cache
-        path: /root/.cache/npm
 cache:
   paths:
     - /root/.cache/npm # 缓存 npm 安装包
+depends_on:
+  - checkout branch
+
+---
+kind: pipeline
+name: build admin code
+
+steps:
+  - name: install
+    image: 10.0.1.242:5000/node:18
+    environment:
+      HTTP_PROXY:
+        from_secret: HTTP_PROXY
+      HTTPS_PROXY:
+        from_secret: HTTP_PROXY
+      ALL_PROXY:
+        from_secret: SOCKS_PROXY
+    commands:
+      - cd ./app/api/resource/admin
+      - npm install
+    when:
+      branch:
+        - dev
+      event:
+        - push
+    volumes:
+      - name: cache
+        path: /root/.cache/npm
+  - name: build
+    image: 10.0.1.242:5000/node:18
+    commands:
+      - cd ./app/api/resource/admin
+      - npm run build
+    when:
+      branch:
+        - dev
+      event:
+        - push
+cache:
+  paths:
+    - /root/.cache/npm # 缓存 npm 安装包
+depends_on:
+  - checkout branch
 
 ---
 kind: pipeline
@@ -106,6 +183,9 @@ volumes:
   - name: docker
     host:
       path: /var/run/docker.sock
+depends_on:
+  - build front code
+  - build admin code
 
 ---
 kind: pipeline
@@ -130,7 +210,8 @@ steps:
         - dev
       event:
         - push
-
+depends_on:
+  - backed service build
 
 trigger:
   branch:
