@@ -1,6 +1,6 @@
 # .drone.yml
 kind: pipeline
-name: default
+name: build code
 
 steps:
   - name: clone repository
@@ -89,6 +89,21 @@ steps:
       - front build
       - admin build
       - copy config
+
+cache:
+  paths:
+    - /root/.cache/git # 缓存仓库
+    - /root/.cache/npm # 缓存 npm 安装包
+volumes:
+  - name: docker
+    host:
+      path: /var/run/docker.sock
+
+---
+kind: pipeline
+name: restart service
+
+steps:
   - name: restart service
     image: 10.0.1.242:5000/appleboy/drone-ssh
     settings:
@@ -102,14 +117,9 @@ steps:
       command_timeout: 2m
       script:
         - /opt/jwz_dev/ci.sh
-    depends_on:
-        - backed build
 
-cache:
-  paths:
-    - /root/.cache/git # 缓存仓库
-    - /root/.cache/npm # 缓存 npm 安装包
-
+depends_on:
+  - build code
 
 trigger:
   branch:
