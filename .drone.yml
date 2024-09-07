@@ -2,9 +2,6 @@
 kind: pipeline
 name: default
 
-workspace:
-  path: /drone/src
-
 steps:
   - name: clone repository
     image: 10.0.1.242:5000/alpine/git:latest
@@ -18,8 +15,6 @@ steps:
     volumes:
       - name: git-cache
         path: /root/.cache/git
-      - name: root
-        path: /drone/src
   - name: checkout front
     image: 10.0.1.242:5000/alpine/git:latest
     commands:
@@ -33,8 +28,6 @@ steps:
     volumes:
       - name: git-cache
         path: /root/.cache/git
-      - name: root
-        path: /drone/src
     depends_on:
       - clone repository
   - name: checkout admin
@@ -50,8 +43,6 @@ steps:
     volumes:
       - name: git-cache
         path: /root/.cache/git
-      - name: root
-        path: /drone/src
     depends_on:
       - clone repository
   - name: copy config
@@ -64,9 +55,6 @@ steps:
         - dev
       event:
         - push
-    volumes:
-      - name: root
-        path: /drone/src
     depends_on:
       - clone repository
   - name: front build
@@ -90,8 +78,6 @@ steps:
     volumes:
       - name: cache
         path: /root/.cache/npm
-      - name: root
-        path: /drone/src
     depends_on:
       - checkout front
   - name: admin build
@@ -115,8 +101,6 @@ steps:
     volumes:
       - name: cache
         path: /root/.cache/npm
-      - name: root
-        path: /drone/src
     depends_on:
       - checkout admin
   - name: backed build
@@ -135,8 +119,6 @@ steps:
     volumes:
       - name: docker
         path: /var/run/docker.sock
-      - name: root
-        path: /drone/src
     depends_on:
       - front build
       - admin build
@@ -159,15 +141,9 @@ steps:
         - dev
       event:
         - push
-    volumes:
-      - name: root
-        path: /drone/src
     depends_on:
         - backed build
 
-volumes:
-  - name: root
-    temp: {}
 cache:
   paths:
     - /root/.cache/git # 缓存仓库
