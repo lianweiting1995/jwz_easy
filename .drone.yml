@@ -15,13 +15,10 @@ steps:
     volumes:
       - name: git-cache
         path: /root/.cache/git
-cache:
-  paths:
-    - /root/.cache/git # 缓存仓库
 
 ---
 kind: pipeline
-name: checkout branch
+name: checkout resource branch
 
 steps:
   - name: checkout front
@@ -52,9 +49,6 @@ steps:
     volumes:
       - name: git-cache
         path: /root/.cache/git
-cache:
-  paths:
-    - /root/.cache/git # 缓存仓库
 depends_on:
   - init submodule
 
@@ -111,11 +105,8 @@ steps:
         - dev
       event:
         - push
-cache:
-  paths:
-    - /root/.cache/npm # 缓存 npm 安装包
 depends_on:
-  - checkout branch
+  - checkout resource branch
 
 ---
 kind: pipeline
@@ -152,11 +143,8 @@ steps:
         - dev
       event:
         - push
-cache:
-  paths:
-    - /root/.cache/npm # 缓存 npm 安装包
 depends_on:
-  - checkout branch
+  - checkout resource branch
 
 ---
 kind: pipeline
@@ -219,3 +207,7 @@ trigger:
     - dev
   event:
     - push
+cache:
+  paths:
+    - /root/.cache/git # 缓存仓库
+    - /root/.cache/npm # 缓存 npm 安装包
