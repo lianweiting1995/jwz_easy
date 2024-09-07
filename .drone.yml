@@ -18,6 +18,13 @@ steps:
     volumes:
       - name: git-cache
         path: /root/.cache/git
+      - name: root
+        path: /drone/src
+
+volumes:
+  - name: root
+    host:
+      path: /drone/src
 
 ---
 kind: pipeline
@@ -44,6 +51,8 @@ steps:
     volumes:
       - name: git-cache
         path: /root/.cache/git
+      - name: root
+        path: /drone/src
   - name: checkout admin
     image: 10.0.1.242:5000/alpine/git:latest
     commands:
@@ -57,6 +66,13 @@ steps:
     volumes:
       - name: git-cache
         path: /root/.cache/git
+      - name: root
+        path: /drone/src
+
+volumes:
+  - name: root
+    host:
+      path: /drone/src
 depends_on:
   - init submodule
 
@@ -80,6 +96,14 @@ steps:
         - dev
       event:
         - push
+    volumes:
+      - name: root
+        path: /drone/src
+
+volumes:
+  - name: root
+    host:
+      path: /drone/src
 depends_on:
   - init submodule
 
@@ -113,6 +137,8 @@ steps:
     volumes:
       - name: cache
         path: /root/.cache/npm
+      - name: root
+        path: /drone/src
   - name: build
     image: 10.0.1.242:5000/node:18
     commands:
@@ -123,6 +149,14 @@ steps:
         - dev
       event:
         - push
+    volumes:
+      - name: root
+        path: /drone/src
+
+volumes:
+  - name: root
+    host:
+      path: /drone/src
 depends_on:
   - checkout resource branch
 
@@ -156,6 +190,8 @@ steps:
     volumes:
       - name: cache
         path: /root/.cache/npm
+      - name: root
+        path: /drone/src
   - name: build
     image: 10.0.1.242:5000/node:18
     commands:
@@ -166,6 +202,14 @@ steps:
         - dev
       event:
         - push
+    volumes:
+      - name: root
+        path: /drone/src
+
+volumes:
+  - name: root
+    host:
+      path: /drone/src
 depends_on:
   - checkout resource branch
 
@@ -195,10 +239,16 @@ steps:
     volumes:
       - name: docker
         path: /var/run/docker.sock
+      - name: root
+        path: /drone/src
+
 volumes:
   - name: docker
     host:
       path: /var/run/docker.sock
+  - name: root
+    host:
+      path: /drone/src
 depends_on:
   - build front code
   - build admin code
@@ -231,6 +281,14 @@ steps:
         - dev
       event:
         - push
+    volumes:
+      - name: root
+        path: /drone/src
+
+volumes:
+  - name: root
+    host:
+      path: /drone/src
 depends_on:
   - backed service build
 
