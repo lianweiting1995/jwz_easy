@@ -11,6 +11,7 @@ DISK_MOUNT_DEST="/mnt/8T1"
 # 检查容器是否存在
 if docker ps -a --format '{{.Names}}' | grep -q "^${CONTAINER_NAME}$"; then
     echo "Container '${CONTAINER_NAME}' exists. Removing it..."
+    docker stop "${CONTAINER_NAME}"
     docker rm -f "${CONTAINER_NAME}"
 fi
 
@@ -22,7 +23,7 @@ echo "Starting a new container '${CONTAINER_NAME}'..."
 docker run -d \
     --name "${CONTAINER_NAME}" \
     -v "${MOUNT_SRC}:${MOUNT_DEST}" \
-    -V "${DISK_MOUNT_SRC}:${DISK_MOUNT_DEST}" \
+    -v "${DISK_MOUNT_SRC}:${DISK_MOUNT_DEST}" \
     -p "18010:8010" \
     "${IMAGE_NAME}"
 echo "SUCCESS~"
