@@ -119,7 +119,7 @@ steps:
       port: 12299
       command_timeout: 2m
       script:
-        - /opt/jwz_dev/ci.sh
+        - /opt/jwz/ci.sh
 
 depends_on:
   - build code
