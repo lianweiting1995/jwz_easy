@@ -173,6 +173,7 @@ cache:
     - /root/.cache/git # 缓存仓库
     - /root/.cache/npm # 缓存 npm 安装包
 
+
 trigger:
   branch:
     - dev
