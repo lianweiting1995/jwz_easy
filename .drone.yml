@@ -20,6 +20,9 @@ steps:
 kind: pipeline
 name: checkout resource branch
 
+clone:
+  disable: true
+
 steps:
   - name: checkout front
     image: 10.0.1.242:5000/alpine/git:latest
@@ -56,6 +59,9 @@ depends_on:
 kind: pipeline
 name: copy config
 
+clone:
+  disable: true
+
 steps:
   - name: copy backed config file
     image: 10.0.1.242:5000/alpine/git:latest
@@ -73,6 +79,9 @@ depends_on:
 ---
 kind: pipeline
 name: build front code
+
+clone:
+  disable: true
 
 steps:
   - name: install
@@ -112,6 +121,9 @@ depends_on:
 kind: pipeline
 name: build admin code
 
+clone:
+  disable: true
+
 steps:
   - name: install
     image: 10.0.1.242:5000/node:18
@@ -150,6 +162,9 @@ depends_on:
 kind: pipeline
 name: backed service build
 
+clone:
+  disable: true
+
 steps:
   - name: build Dockerfile
     image: 10.0.1.242:5000/plugins/docker:latest
@@ -178,6 +193,9 @@ depends_on:
 ---
 kind: pipeline
 name: restart service
+
+clone:
+  disable: true
 
 steps:
   - name: restart service
