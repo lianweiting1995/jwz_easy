@@ -1,15 +1,19 @@
 # .drone.yml
 kind: pipeline
-name: backed
+name: init code
 
 steps:
   - name: clone repository
     image: 10.0.1.242:5000/alpine/git:latest
     commands:
       - git submodule update --init --recursive
+      - cd app/api/resource/front
+      - git checkout -b ${DRONE_BRANCH} origin/${DRONE_BRANCH}
+      - cd app/api/resource/admin
+      - git checkout -b ${DRONE_BRANCH} origin/${DRONE_BRANCH}
     when:
       branch:
-        - master
+        - dev
       event:
         - push
     volumes:
@@ -25,6 +29,63 @@ steps:
         - master
       event:
         - push
+
+---
+kind: pipeline
+name: resource build
+
+steps:
+  - name: build front code
+    image: 10.0.1.242:5000/node:18
+    environment:
+      HTTP_PROXY:
+        from_secret: HTTP_PROXY
+      HTTPS_PROXY:
+        from_secret: HTTP_PROXY
+      ALL_PROXY:
+        from_secret: SOCKS_PROXY
+    commands:
+      - cd app/api/resource/front
+      - npm install
+      - npm run build
+    when:
+      branch:
+        - dev
+      event:
+        - push
+    volumes:
+      - name: cache
+        path: /root/.cache/npm
+  - name: build admin code
+    image: 10.0.1.242:5000/node:18
+    environment:
+      HTTP_PROXY:
+        from_secret: HTTP_PROXY
+      HTTPS_PROXY:
+        from_secret: HTTP_PROXY
+      ALL_PROXY:
+        from_secret: SOCKS_PROXY
+    commands:
+      - cd app/api/resource/admin
+      - npm install
+      - npm run build
+    when:
+      branch:
+        - dev
+      event:
+        - push
+    volumes:
+      - name: cache
+        path: /root/.cache/npm
+cache:
+  paths:
+    - /root/.cache/npm # 缓存 npm 安装包
+
+---
+kind: pipeline
+name: backed service build
+
+steps:
   - name: build Dockerfile
     image: 10.0.1.242:5000/plugins/docker:latest
     settings:
@@ -35,12 +96,22 @@ steps:
       context: .
     when:
       branch:
-        - master
+        - dev
       event:
         - push
     volumes:
       - name: docker
         path: /var/run/docker.sock
+volumes:
+  - name: docker
+    host:
+      path: /var/run/docker.sock
+
+---
+kind: pipeline
+name: restart service
+
+steps:
   - name: restart service
     image: 10.0.1.242:5000/appleboy/drone-ssh
     settings:
@@ -56,35 +127,14 @@ steps:
         - /opt/jwz_dev/ci.sh
     when:
       branch:
-        - master
+        - dev
       event:
         - push
 
-volumes:
-  - name: docker
-    host:
-      path: /var/run/docker.sock
-
-#---
-#kind: pipeline
-#type: ssh
-#name: host
-#
-#server:
-#  host: 10.0.1.242
-#  user: lian
-#  port: 12299
-#  password: asd123456
-##    from_secret: CI_PASSWORD
-#
-#steps:
-#  - name: greeting
-#    commands:
-#      - echo hello world
-#      - pwd
 
 trigger:
   branch:
     - master
+    - dev
   event:
     - push
