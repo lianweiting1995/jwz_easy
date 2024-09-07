@@ -126,6 +126,6 @@ depends_on:
 
 trigger:
   branch:
-    - dev
+    - master
   event:
     - push

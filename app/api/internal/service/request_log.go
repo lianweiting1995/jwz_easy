@@ -15,6 +15,9 @@ type (
 	IRequestLog interface {
 		// RequestLogSave 保存请求IP
 		RequestLogSave(ctx context.Context, input model.RequestLogSaveInput) (*model.RequestLogSaveOutput, error)
+		// AnalysisLastDayWithDomain 统计临近最后指定天数的访问数据
+		AnalysisLastDayWithDomain(ctx context.Context, input model.AnalysisLastDayInput) (*model.AnalysisLastDayWithDomainOutput, error)
+		AnalysisLastDayWithIp(ctx context.Context, input model.AnalysisLastDayInput) (*model.AnalysisLastDayWithIpOutput, error)
 	}
 )
 
