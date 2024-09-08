@@ -25,5 +25,6 @@ docker run -d \
     -v "${MOUNT_SRC}:${MOUNT_DEST}" \
     -v "${DISK_MOUNT_SRC}:${DISK_MOUNT_DEST}" \
     -p "18010:8010" \
+    -p "19876:9876" \
     "${IMAGE_NAME}"
 echo "SUCCESS~"
