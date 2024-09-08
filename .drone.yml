@@ -14,7 +14,7 @@ steps:
     image: 10.0.1.242:5000/alpine/git:latest
     commands:
       - cd ./app/api/resource/front
-      - git checkout -b ${DRONE_BRANCH} origin/${DRONE_BRANCH}
+#      - git checkout -b ${DRONE_BRANCH} origin/${DRONE_BRANCH}
     volumes:
       - name: git-cache
         path: /root/.cache/git
@@ -24,7 +24,7 @@ steps:
     image: 10.0.1.242:5000/alpine/git:latest
     commands:
       - cd ./app/api/resource/admin
-      - git checkout -b ${DRONE_BRANCH} origin/${DRONE_BRANCH}
+#      - git checkout -b ${DRONE_BRANCH} origin/${DRONE_BRANCH}
     volumes:
       - name: git-cache
         path: /root/.cache/git
@@ -124,7 +124,7 @@ steps:
       port: 12299
       command_timeout: 2m
       script:
-        - /opt/jwz_dev/ci.sh
+        - /opt/jwz/ci.sh
 
 depends_on:
   - build code
