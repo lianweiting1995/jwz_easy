@@ -61,7 +61,7 @@ func (s *sAsynq) QueueCon(ctx context.Context, input model.QueueInput) error {
 }
 
 func (s *sAsynq) QueueStates(ctx context.Context) (*model.QueueStateOutput, error) {
-	states := make(map[string][]*model.DailyStats)
+	var states [][]*model.DailyStats
 	names, err := base(ctx).Queues()
 	if err != nil {
 		return nil, gerror.Cause(err)
@@ -72,7 +72,7 @@ func (s *sAsynq) QueueStates(ctx context.Context) (*model.QueueStateOutput, erro
 		if err != nil {
 			return nil, gerror.Cause(err)
 		}
-		states[qname] = toDailyStatsList(stats)
+		states = append(states, toDailyStatsList(stats))
 	}
 
 	return &model.QueueStateOutput{
