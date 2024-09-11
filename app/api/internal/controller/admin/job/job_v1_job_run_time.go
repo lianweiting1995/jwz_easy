@@ -51,10 +51,12 @@ func (c *ControllerV1) JobRunTime(ctx context.Context, req *v1.JobRunTimeReq) (r
 			},
 			{
 				Name:  "0点",
+				Desc:  "每天 0 点执行",
 				Value: "# 0 0 * * *",
 			},
 			{
 				Name:  "1点",
+				Desc:  "每天 1 点执行",
 				Value: "# 0 1 * * *",
 			},
 			{

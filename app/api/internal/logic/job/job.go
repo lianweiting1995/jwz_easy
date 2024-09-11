@@ -2,6 +2,7 @@ package job
 
 import (
 	"encoding/json"
+	"github.com/gogf/gf/v2/frame/g"
 	"time"
 
 	"github.com/gogf/gf/v2/database/gdb"
@@ -102,8 +103,7 @@ func (s *sJob) PushJob(ctx context.Context, input model.PushJobInput) error {
 	if err != nil {
 		return gerror.Cause(err)
 	}
-	handle := conf.Cron(input.Type)
-	handle.SetName(input.Name).SetParams(params).Handle(ctx)
+	conf.Cron(input.Type).SetName(input.Name).SetParams(params).Handle(ctx)
 
 	return nil
 }
@@ -149,7 +149,7 @@ func (s *sJob) UpdateJob(ctx context.Context, input model.UpdateJobInput) (*mode
 		gcron.Remove(c.Name)
 	}
 
-	if input.State == job.JobStateTrue {
+	if input.State == job.JobStateTrue && g.Cfg().MustGet(ctx, "cron.switch").Bool() {
 		// 添加任务
 		_, err = gcron.AddSingleton(context.Background(), input.Runtime, cronHandle.Handle, c.Name)
 		if err != nil {
@@ -174,6 +174,14 @@ func (s *sJob) GetCronParams(ctx context.Context, input model.GetCronParamsInput
 		return coverParams[model.DownloadBookCoverCron](input.Params)
 	case job.JobTypeDownloadBook:
 		return coverParams[model.DownloadBookCron](input.Params)
+	case job.JobTypeCacheTagBook:
+		return coverParams[model.CacheTagBookCron](input.Params)
+	case job.JobTypeCacheCategoryTag:
+		return coverParams[model.CacheCategoryTagCron](input.Params)
+	case job.JobTypeDemo:
+		return coverParams[model.DemoCron](input.Params)
+	case job.JobTypeUpdateRankList:
+		return coverParams[model.UpdateRankListCron](input.Params)
 	default:
 		return nil, gerror.New("invalid cron type")
 	}

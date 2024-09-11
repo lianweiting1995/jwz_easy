@@ -51,6 +51,18 @@ var typeItems = []TypeItem{
 		Type: job.JobTypeUpdateCategoryNum,
 		Name: "更新分类书籍数",
 	},
+	{
+		Type: job.JobTypeCollectCover,
+		Name: "封面采集",
+	},
+	{
+		Type: job.JobTypeCacheTagBook,
+		Name: "缓存标签下的书籍",
+	},
+	{
+		Type: job.JobTypeCacheCategoryTag,
+		Name: "缓存分类标签",
+	},
 }
 
 func (c *ControllerV1) JobTypes(ctx context.Context, req *v1.JobTypesReq) (res *v1.JobTypesRes, err error) {

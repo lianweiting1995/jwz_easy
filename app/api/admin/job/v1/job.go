@@ -78,7 +78,7 @@ type JobCreateReq struct {
 	Params  string `p:"params" v:"required"`
 	State   int    `p:"state" v:"required|in:0,1"`
 	RunTime string `p:"runtime" v:"required"`
-	Type    int    `p:"type" v:"required|in:1,2,3,4,5,6,7"`
+	Type    int    `p:"type" v:"required|in:1,2,3,4,5,6,7,8,9,10,999"`
 }
 
 type JobCreateRes struct {
@@ -88,7 +88,7 @@ type JobCreateRes struct {
 type JobSaveReq struct {
 	g.Meta  `path:"/job/:id" tags:"Admin,Job" method:"put" summary:"任务更新"`
 	ID      uint   `p:"id"`
-	Type    int    `p:"type" v:"required|in:1,2,3,4,5,6,7"`
+	Type    int    `p:"type" v:"required|in:1,2,3,4,5,6,7,8,9,10,999"`
 	Desc    string `p:"desc"`
 	Params  string `p:"params" v:"required"`
 	State   int    `p:"state" v:"required|in:0,1"`
@@ -101,8 +101,9 @@ type JobSaveRes struct {
 
 type JobPushReq struct {
 	g.Meta `path:"/job/push" tags:"Admin,Job" method:"post" summary:"临时任务投递"`
-	Type   int    `p:"type" v:"required|in:1,2,3,4,5,6,7" description:"任务类型标识"`
+	Type   int    `p:"type" v:"required|in:1,2,3,4,5,6,7,8,9,10,999" description:"任务类型标识"`
 	Params string `p:"params" v:"required" description:"参数"`
+	Name   string `p:"name" v:"required" description:"任务名称"`
 }
 
 type JobPushRes struct {

@@ -48,7 +48,7 @@ var (
 
 			// 队列任务
 			go initQueueRun(ctx)
-			go beginAsynqAdmin(ctx)
+			//go beginAsynqAdmin(ctx)
 
 			// 定时任务
 			go initCronRun(ctx)

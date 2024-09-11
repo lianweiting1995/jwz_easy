@@ -17,7 +17,6 @@ func (c *ControllerV1) JobSave(ctx context.Context, req *v1.JobSaveReq) (res *v1
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
-	// 判断任务名是否被占用
 
 	_, err = service.Job().UpdateJob(ctx, model.UpdateJobInput{
 		Id:      req.ID,

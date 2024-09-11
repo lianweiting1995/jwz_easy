@@ -19,6 +19,7 @@ func (c *ControllerV1) JobPush(ctx context.Context, req *v1.JobPushReq) (res *v1
 	err = service.Job().PushJob(ctx, model.PushJobInput{
 		Type:   req.Type,
 		Params: params,
+		Name:   req.Name,
 	})
 
 	return nil, gerror.Cause(err)
