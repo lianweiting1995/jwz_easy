@@ -27,10 +27,8 @@ func (e *Event) Init(listeners []listener.IListener) {
 	}
 }
 
-// Process 异步调用执行
-//
-// asynq 是否同步执行
-func (e *Event) Process(event e1.EventType, payload any, asynq bool) error {
+// Process 异步调用执行 async 是否同步执行
+func (e *Event) Process(event e1.EventType, payload any, async bool) error {
 	ctx := context.Background()
 	if _, ok := listenerMap[event]; !ok {
 		return err.EventNotFoundErr
@@ -42,7 +40,7 @@ func (e *Event) Process(event e1.EventType, payload any, asynq bool) error {
 	handleFn := func(listenerVal listener.IListener) error {
 		data, e := json.Marshal(payload)
 		if e != nil {
-			return errors.New("Format event data failed")
+			return errors.New("format event data failed")
 		}
 		e = listenerVal.Handle(ctx, e1.Event{
 			Name:    event,
@@ -56,7 +54,7 @@ func (e *Event) Process(event e1.EventType, payload any, asynq bool) error {
 	}
 
 	for _, listenerVal := range listenerMap[event] {
-		if asynq {
+		if async {
 			e := handleFn(listenerVal)
 			if e != nil {
 				return e

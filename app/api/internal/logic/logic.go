@@ -11,6 +11,7 @@ import (
 	_ "jwz_easy/app/api/internal/logic/category"
 	_ "jwz_easy/app/api/internal/logic/collect"
 	_ "jwz_easy/app/api/internal/logic/collect_web"
+	_ "jwz_easy/app/api/internal/logic/collect_web_analysis"
 	_ "jwz_easy/app/api/internal/logic/job"
 	_ "jwz_easy/app/api/internal/logic/request_log"
 	_ "jwz_easy/app/api/internal/logic/search_history"

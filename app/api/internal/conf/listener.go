@@ -8,4 +8,5 @@ var Listeners = []listener.IListener{
 	listener.NewIBookLogListener(),
 	listener.NewIBookSourceListener(),
 	listener.NewIGoFundCacheListener(),
+	listener.NewIRequestCollectWebListener(),
 }
