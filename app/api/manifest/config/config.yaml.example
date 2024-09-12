@@ -109,6 +109,7 @@ asynq:
 logger:
   level: "all"
   stdout: true
+  expire_at: 7 # 保留的日志有效天数
   collect_url:
     path: "/path/collect_url"
     level: "all"
