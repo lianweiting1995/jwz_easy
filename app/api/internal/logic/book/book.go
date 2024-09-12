@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	event2 "jwz_easy/app/api/internal/composer/event"
 	"jwz_easy/app/api/internal/event"
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model/do"
@@ -848,7 +849,7 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 	})
 
 	if err == nil {
-		err = global.Event.Process(event.BookSaveEvent, event.BookSavePayload{
+		err = event2.NewEvent().Process(event.BookSaveEvent, event.BookSavePayload{
 			BookId: saveBookId,
 		}, false)
 	}
@@ -1159,7 +1160,7 @@ func (s *sBook) SaveBook(ctx context.Context, input model.SaveBookInput) (*model
 		return err
 	})
 
-	err = global.Event.Process(event.BookSaveEvent, event.BookSavePayload{
+	err = event2.NewEvent().Process(event.BookSaveEvent, event.BookSavePayload{
 		BookId: int(book.Id),
 	}, false)
 

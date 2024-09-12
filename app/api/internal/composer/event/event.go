@@ -17,9 +17,11 @@ func NewEvent() *Event {
 	return &Event{}
 }
 
-var listenerMap = map[e1.EventType][]listener.IListener{}
+var listenerMap map[e1.EventType][]listener.IListener
 
 func (e *Event) Init(listeners []listener.IListener) {
+	listenerMap = map[e1.EventType][]listener.IListener{}
+
 	for _, val := range listeners {
 		for _, eVal := range val.Listener() {
 			listenerMap[eVal] = append(listenerMap[eVal], val)
@@ -29,6 +31,11 @@ func (e *Event) Init(listeners []listener.IListener) {
 
 // Process 异步调用执行 async 是否同步执行
 func (e *Event) Process(event e1.EventType, payload any, async bool) error {
+	// 监听映射
+	if listenerMap == nil {
+		e.Init(listener.Listeners)
+	}
+
 	ctx := context.Background()
 	if _, ok := listenerMap[event]; !ok {
 		return err.EventNotFoundErr

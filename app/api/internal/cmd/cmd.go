@@ -5,8 +5,6 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gcache"
 	"github.com/gogf/gf/v2/os/gcmd"
-	"jwz_easy/app/api/internal/composer/event"
-	"jwz_easy/app/api/internal/conf"
 	global2 "jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/register"
@@ -35,8 +33,8 @@ var (
 
 			register.GofundInit(ctx)
 
-			// 注册事件
-			registerListener()
+			//// 注册事件
+			//registerListener()
 
 			// 队列任务
 			go register.InitQueueRun(ctx)
@@ -58,11 +56,11 @@ var (
 	}
 )
 
-// 监听器注册
-func registerListener() {
-	global2.Event = &event.Event{}
-	global2.Event.Init(conf.Listeners)
-}
+//// 监听器注册
+//func registerListener() {
+//	global2.Event = &event.Event{}
+//	global2.Event.Init(conf.Listeners)
+//}
 
 // 初始化ID混淆器
 func initIdConfuse(ctx context.Context) {

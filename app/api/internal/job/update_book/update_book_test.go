@@ -5,9 +5,6 @@ import (
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
 	_ "github.com/gogf/gf/contrib/nosql/redis/v2"
 	"golang.org/x/net/context"
-	"jwz_easy/app/api/internal/composer/event"
-	"jwz_easy/app/api/internal/conf"
-	"jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/job/update_book"
 	_ "jwz_easy/app/api/internal/logic"
 	"jwz_easy/app/api/internal/register"
@@ -17,8 +14,6 @@ import (
 
 func TestUpdateBookJob_Batch_Handle(t *testing.T) {
 	ctx := context.TODO()
-	global.Event = &event.Event{}
-	global.Event.Init(conf.Listeners)
 
 	register.GofundInit(ctx)
 	time.Sleep(1 * time.Second)
@@ -39,8 +34,6 @@ func TestUpdateBookJob_Batch_Handle(t *testing.T) {
 
 func TestUpdateBookJob_Handle(t *testing.T) {
 	ctx := context.TODO()
-	global.Event = &event.Event{}
-	global.Event.Init(conf.Listeners)
 
 	register.GofundInit(ctx)
 

@@ -3,11 +3,8 @@ package book_test
 import (
 	"fmt"
 	"github.com/gogf/gf/v2/os/gcache"
-	"jwz_easy/app/api/internal/composer/event"
-	"jwz_easy/app/api/internal/conf"
 	"jwz_easy/app/api/internal/const/sex"
 	"jwz_easy/app/api/internal/dao"
-	"jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/logic/collect"
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/register"
@@ -164,8 +161,6 @@ func TestSBook_RankList(t *testing.T) {
 func TestSBook_FormatBooks(t *testing.T) {
 	ctx := context.Background()
 
-	global.Event = &event.Event{}
-	global.Event.Init(conf.Listeners)
 	register.GofundInit(ctx)
 	time.Sleep(9 * time.Second)
 

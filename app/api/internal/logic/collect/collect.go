@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	event2 "jwz_easy/app/api/internal/composer/event"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/event"
 	"jwz_easy/app/api/internal/helper"
@@ -676,7 +677,7 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 
 		chapters = service.BookSource().UniqueChapter(ctx, chapters, chaptersOutput.Chapters...)
 		// 更新采集的数据
-		_ = global.Event.Process(event.BookSourceEvent, event.BookSourcePayload{
+		_ = event2.NewEvent().Process(event.BookSourceEvent, event.BookSourcePayload{
 			SourceId:      input.SourceId,
 			Chapter:       chapters,
 			LastPageIndex: chaptersOutput.LastPageIndex,
@@ -889,7 +890,7 @@ func (s *sCollect) handle(ctx context.Context, source entity.BookSource) (output
 	// 排重
 	chapters = service.BookSource().UniqueChapter(ctx, chapters, chaptersOutput.Chapters...)
 
-	_ = global.Event.Process(event.BookSourceEvent, event.BookSourcePayload{
+	_ = event2.NewEvent().Process(event.BookSourceEvent, event.BookSourcePayload{
 		SourceId:      int(source.Id),
 		Chapter:       chapters,
 		LastPageIndex: chaptersOutput.LastPageIndex,
