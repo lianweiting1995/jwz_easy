@@ -65,10 +65,9 @@ steps:
       ALL_PROXY:
         from_secret: SOCKS_PROXY
     commands:
-#      - cd ./app/api/resource/admin
-#      - npm install
-#      - npm run build
-      - echo "build admin demo"
+      - cd ./app/api/resource/admin
+      - npm install
+      - npm run build
     volumes:
       - name: cache
         path: /root/.cache/npm
