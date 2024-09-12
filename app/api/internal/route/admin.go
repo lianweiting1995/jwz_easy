@@ -35,7 +35,7 @@ func AdminGroup(s *ghttp.Server) {
 
 	staticFn := func(r *ghttp.Request) {
 		staticServer := http.FileServer(http.FS(resource.Admin))
-		path := strings.Replace(r.Request.RequestURI, "/dashboard", "admin/dist", 1)
+		path := strings.Replace(r.Request.RequestURI, "/dashboard", "admin/build", 1)
 
 		r.Request.URL = &url.URL{
 			Path: path,
