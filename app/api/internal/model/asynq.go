@@ -96,7 +96,7 @@ type QueueInfoOutput struct {
 }
 
 type QueueStateOutput struct {
-	States map[string][]*DailyStats
+	States [][]*DailyStats
 }
 
 const (

@@ -3,6 +3,7 @@ package book
 import (
 	"context"
 	"github.com/gogf/gf/v2/database/gdb"
+	event2 "jwz_easy/app/api/internal/composer/event"
 	"strings"
 	"time"
 
@@ -102,7 +103,7 @@ func (c *ControllerV1) BookDetail(ctx context.Context, req *v1.BookDetailReq) (r
 	// 添加监听事件
 	t := time.Now().Format(time.TimeOnly)
 	tArr := strings.Split(t, ":")
-	_ = global.Event.Process(event.BookLogEvent, event.BookLogPayload{
+	_ = event2.NewEvent().Process(event.BookLogEvent, event.BookLogPayload{
 		BookId:       uint(bookId),
 		FromAnalysis: book_log.SourceLocal,
 		Date:         time.Now().Format(time.DateOnly),

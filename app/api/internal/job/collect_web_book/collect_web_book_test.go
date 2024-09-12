@@ -3,26 +3,22 @@ package collect_web_book_test
 import (
 	"encoding/json"
 	"fmt"
-	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
-	_ "github.com/gogf/gf/contrib/nosql/redis/v2"
 	"github.com/gogf/gf/v2/frame/g"
 	"golang.org/x/net/context"
-	"jwz_easy/app/api/internal/composer/event"
-	"jwz_easy/app/api/internal/conf"
-	"jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/job/collect_web_book"
-	_ "jwz_easy/app/api/internal/logic"
 	"jwz_easy/app/api/internal/register"
 	"sync"
 	"testing"
 	"time"
+
+	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
+	_ "github.com/gogf/gf/contrib/nosql/redis/v2"
+	_ "jwz_easy/app/api/internal/logic"
 )
 
 func TestCollectWebBookJob_Handle(t *testing.T) {
 	ctx := context.TODO()
 
-	global.Event = &event.Event{}
-	global.Event.Init(conf.Listeners)
 	register.GofundInit(ctx)
 	time.Sleep(9 * time.Second)
 
@@ -60,8 +56,6 @@ func TestCollectWebBookJob_Exec(t *testing.T) {
 	collectWebId := 67
 	ctx := context.TODO()
 
-	global.Event = &event.Event{}
-	global.Event.Init(conf.Listeners)
 	register.GofundInit(ctx)
 	payload := collect_web_book.CollectWebBookPayload{
 		CollectWebId: collectWebId,

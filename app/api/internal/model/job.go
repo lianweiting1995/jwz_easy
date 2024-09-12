@@ -41,6 +41,14 @@ type UpdateJobInput struct {
 type UpdateJobOutput struct {
 }
 
+type DemoCron struct {
+	Demo string `json:"demo"`
+}
+
+func (c DemoCron) String() (string, error) {
+	return getString[DemoCron](c)
+}
+
 type CollectSourceBookCron struct {
 	StartIndex int `json:"start_index"`
 	EndIndex   int `json:"end_index"`
@@ -116,7 +124,7 @@ func (c CacheCategoryTagCron) String() (string, error) {
 
 type StringInterface interface {
 	CollectSourceBookCron | CollectWebBookCron | UpdateBookCron | DownloadBookCoverCron | UpdateRankListCron |
-		DownloadBookCron | CacheTagBookCron | CacheCategoryTagCron
+		DownloadBookCron | CacheTagBookCron | CacheCategoryTagCron | DemoCron
 }
 
 func getString[T StringInterface](obj T) (string, error) {

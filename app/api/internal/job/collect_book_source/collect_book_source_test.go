@@ -3,8 +3,6 @@ package collect_book_source_test
 import (
 	"context"
 	"encoding/json"
-	"jwz_easy/app/api/internal/composer/event"
-	"jwz_easy/app/api/internal/conf"
 	"jwz_easy/app/api/internal/register"
 	"sync"
 	"testing"
@@ -12,14 +10,12 @@ import (
 
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
 	"github.com/gogf/gf/v2/frame/g"
-	global2 "jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/job/collect_book_source"
 	_ "jwz_easy/app/api/internal/logic"
 )
 
 func TestCollectBookSourceJob_Handle(t *testing.T) {
-	global2.Event = &event.Event{}
-	global2.Event.Init(conf.Listeners)
+
 	ctx := context.TODO()
 	register.GofundInit(ctx)
 	time.Sleep(20 * time.Second)

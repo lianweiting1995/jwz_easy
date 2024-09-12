@@ -19,7 +19,7 @@ type QueueStatsReq struct {
 	g.Meta `path:"/queues/stats" method:"get" tags:"Admin,Asynq,Queue" Summary:"队列统计"`
 }
 
-type QueueStatsRes map[string][]*model.DailyStats
+type QueueStatsRes [][]*model.DailyStats
 
 type QueuePauseReq struct {
 	g.Meta `path:"/queue/pause/:queue" method:"put" tags:"Admin,Asynq,Queue" Summary:"暂停队列"`

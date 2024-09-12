@@ -4,6 +4,7 @@ import (
 	"github.com/gogf/gf/v2/errors/gerror"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/model"
+	"slices"
 )
 
 func (s *sAsynq) Queues(ctx context.Context) ([]*model.QueueStateSnapshot, error) {
@@ -61,7 +62,7 @@ func (s *sAsynq) QueueCon(ctx context.Context, input model.QueueInput) error {
 }
 
 func (s *sAsynq) QueueStates(ctx context.Context) (*model.QueueStateOutput, error) {
-	states := make(map[string][]*model.DailyStats)
+	var states [][]*model.DailyStats
 	names, err := base(ctx).Queues()
 	if err != nil {
 		return nil, gerror.Cause(err)
@@ -72,7 +73,9 @@ func (s *sAsynq) QueueStates(ctx context.Context) (*model.QueueStateOutput, erro
 		if err != nil {
 			return nil, gerror.Cause(err)
 		}
-		states[qname] = toDailyStatsList(stats)
+		list := toDailyStatsList(stats)
+		slices.Reverse(list)
+		states = append(states, list)
 	}
 
 	return &model.QueueStateOutput{

@@ -138,6 +138,10 @@ func clientRequest(ctx context.Context, method string, requestUrl string, params
 	}
 
 	resp, err := client.Do(request)
+
+	// 添加请求统计事件
+	// TODO::event
+
 	if err != nil {
 		if errors.Is(err, io.EOF) {
 			err = err2.ProxyErr

@@ -11,6 +11,7 @@ const (
 	JobTypeUpdateCategoryNum            // 更新分类书籍数
 	JobTypeCacheTagBook                 // 缓存标签下的书籍
 	JobTypeCacheCategoryTag             // 缓存分类下的标签
+	JobTypeDemo              = 999      // 测试任务类型
 )
 
 const (

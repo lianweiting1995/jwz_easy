@@ -6,10 +6,7 @@ import (
 	_ "github.com/gogf/gf/contrib/nosql/redis/v2"
 	"github.com/gogf/gf/v2/frame/g"
 	"golang.org/x/net/context"
-	"jwz_easy/app/api/internal/composer/event"
-	"jwz_easy/app/api/internal/conf"
 	"jwz_easy/app/api/internal/dao"
-	"jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/job/cover_source_chapter"
 	_ "jwz_easy/app/api/internal/logic"
 	"jwz_easy/app/api/internal/model/entity"
@@ -21,8 +18,6 @@ import (
 
 func TestCoverSourceChapterJob_Exec(t *testing.T) {
 	ctx := context.TODO()
-	global.Event = event.NewEvent()
-	global.Event.Init(conf.Listeners)
 
 	register.GofundInit(ctx)
 	time.Sleep(1 * time.Second)

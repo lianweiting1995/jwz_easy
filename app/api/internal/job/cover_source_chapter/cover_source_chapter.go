@@ -6,10 +6,10 @@ import (
 	"errors"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"golang.org/x/net/context"
+	event2 "jwz_easy/app/api/internal/composer/event"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/event"
-	"jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/job"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/do"
@@ -92,7 +92,7 @@ func (c CoverSourceChapterJob) Exec(ctx context.Context, bytes []byte) error {
 
 	chapters = service.BookSource().UniqueChapter(ctx, chapters, output.Chapters...)
 	// 触发书籍数据更新
-	err = global.Event.Process(event.BookSourceEvent, event.BookSourcePayload{
+	err = event2.NewEvent().Process(event.BookSourceEvent, event.BookSourcePayload{
 		SourceId:      payload.SourceId,
 		Chapter:       chapters,
 		LastPageIndex: output.LastPageIndex,

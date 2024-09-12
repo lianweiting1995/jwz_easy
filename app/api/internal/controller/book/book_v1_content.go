@@ -8,6 +8,7 @@ import (
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/os/gtime"
 	"jwz_easy/app/api/api/book/v1"
+	event2 "jwz_easy/app/api/internal/composer/event"
 	"jwz_easy/app/api/internal/const/book_log"
 	"jwz_easy/app/api/internal/dao"
 	err2 "jwz_easy/app/api/internal/err"
@@ -35,7 +36,7 @@ func (c *ControllerV1) Content(ctx context.Context, req *v1.ContentReq) (res *v1
 
 	go func() {
 		// 添加监听事件
-		_ = global.Event.Process(event.BookLogEvent, event.BookLogPayload{
+		_ = event2.NewEvent().Process(event.BookLogEvent, event.BookLogPayload{
 			BookId:       uint(bookId),
 			FromAnalysis: book_log.SourceLocal,
 			Date:         time.Now().Format(time.DateOnly),

@@ -7,9 +7,6 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gcache"
 	"golang.org/x/net/context"
-	"jwz_easy/app/api/internal/composer/event"
-	"jwz_easy/app/api/internal/conf"
-	global2 "jwz_easy/app/api/internal/global"
 	_ "jwz_easy/app/api/internal/logic"
 	"jwz_easy/app/api/internal/logic/collect"
 	"jwz_easy/app/api/internal/model"
@@ -213,7 +210,7 @@ func TestSCollect_BookData(t *testing.T) {
 	g.DB().GetCache().SetAdapter(redisCache)
 
 	result, err := s.BookInfoWithId(ctx, model.BookDataInput{
-		BookId: 1098424,
+		BookId: 1098428,
 		//CollectWebId: 3,
 	})
 
@@ -224,8 +221,7 @@ func TestSCollect_BookData(t *testing.T) {
 }
 
 func TestSCollect_SaveBookSource(t *testing.T) {
-	global2.Event = &event.Event{}
-	global2.Event.Init(conf.Listeners)
+
 	ctx := context.TODO()
 	register.GofundInit(ctx)
 	time.Sleep(2 * time.Second)

@@ -28,8 +28,8 @@ type BookSourceColumns struct {
 	LastChapterName  string // 最后的章节名称
 	LastUpdateAt     string // 最后的更新时间
 	LastCollectAt    string // 最后的采集时间
-	Content          string // 章节内容
 	Chapters         string // 章节列表
+	Content          string // 文本内容
 	ChapterLastIndex string // 采集章节的最后索引
 	Weight           string // 权重，越大则优先选中
 	CreatedAt        string //
@@ -48,8 +48,8 @@ var bookSourceColumns = BookSourceColumns{
 	LastChapterName:  "last_chapter_name",
 	LastUpdateAt:     "last_update_at",
 	LastCollectAt:    "last_collect_at",
-	Content:          "content",
 	Chapters:         "chapters",
+	Content:          "content",
 	ChapterLastIndex: "chapter_last_index",
 	Weight:           "weight",
 	CreatedAt:        "created_at",

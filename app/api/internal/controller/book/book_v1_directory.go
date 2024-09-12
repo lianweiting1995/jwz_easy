@@ -7,6 +7,7 @@ import (
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gtime"
+	event2 "jwz_easy/app/api/internal/composer/event"
 	"jwz_easy/app/api/internal/event"
 	"jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/model"
@@ -107,7 +108,7 @@ func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res
 		updatedAt = gtime.New(contentResult.LastUpdate)
 		chapters = service.BookSource().UniqueChapter(ctx, chapters, contentResult.Chapters...)
 		// 触发书籍数据更新
-		_ = global.Event.Process(event.BookSourceEvent, event.BookSourcePayload{
+		_ = event2.NewEvent().Process(event.BookSourceEvent, event.BookSourcePayload{
 			SourceId:      int(sourceId),
 			Chapter:       chapters,
 			LastPageIndex: contentResult.LastPageIndex,
