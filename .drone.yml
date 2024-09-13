@@ -50,7 +50,8 @@ steps:
 #        from_secret: SOCKS_PROXY
     commands:
       - cd ./app/api/resource/front
-      - npm --registry https://registry.npm.taobao.org info underscore
+      - npm config set registry http://mirrors.cloud.tencent.com/npm/
+      - npm info underscore
       - npm install
       - npm run build
     volumes:
@@ -69,7 +70,8 @@ steps:
 #        from_secret: SOCKS_PROXY
     commands:
       - cd ./app/api/resource/admin
-      - npm --registry https://registry.npm.taobao.org info underscore
+      - npm config set registry http://mirrors.cloud.tencent.com/npm/
+      - npm info underscore
       - npm install
       - npm run build
     volumes:
