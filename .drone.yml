@@ -39,45 +39,31 @@ steps:
       - cp ./app/api/hack/config.yaml.example  ./app/api/hack/config.yaml # 复制配置文件
     depends_on:
       - clone repository
-  - name: front build
-    image: 10.0.1.242:5000/node:18
-    # environment:
-    #   HTTP_PROXY:
-    #     from_secret: HTTP_PROXY
-    #   HTTPS_PROXY:
-    #     from_secret: HTTP_PROXY
-    #   ALL_PROXY:
-    #     from_secret: SOCKS_PROXY
-    commands:
-      - cd ./app/api/resource/front
-      - yarn config set proxy http://10.0.1.242:17890
-      - yarn install
-      - yarn run build
-    volumes:
-      - name: cache
-        path: /root/.cache/yarn
-    depends_on:
-      - checkout front
-  - name: admin build
-    image: 10.0.1.242:5000/node:18
-    # environment:
-    #   HTTP_PROXY:
-    #     from_secret: HTTP_PROXY
-    #   HTTPS_PROXY:
-    #     from_secret: HTTP_PROXY
-    #   ALL_PROXY:
-    #     from_secret: SOCKS_PROXY
-    commands:
-      - cd ./app/api/resource/admin
-      - yarn config set proxy http://10.0.1.242:17890
-      - yarn install
-      - yarn run build
-    volumes:
-      - name: cache
-        path: /root/.cache/yarn
-    depends_on:
-      - checkout admin
-      - front build
+#  - name: front build
+#    image: 10.0.1.242:5000/node:18
+#    commands:
+#      - cd ./app/api/resource/front
+#      - yarn config set proxy http://10.0.1.242:17890
+#      - yarn install
+#      - yarn run build
+#    volumes:
+#      - name: cache
+#        path: /root/.cache/yarn
+#    depends_on:
+#      - checkout front
+#  - name: admin build
+#    image: 10.0.1.242:5000/node:18
+#    commands:
+#      - cd ./app/api/resource/admin
+#      - yarn config set proxy http://10.0.1.242:17890
+#      - yarn install
+#      - yarn run build
+#    volumes:
+#      - name: cache
+#        path: /root/.cache/yarn
+#    depends_on:
+#      - checkout admin
+#      - front build
   - name: backed build
     image: 10.0.1.242:5000/plugins/docker:latest
     settings:
@@ -90,8 +76,8 @@ steps:
       - name: docker
         path: /var/run/docker.sock
     depends_on:
-      - front build
-      - admin build
+      - checkout admin
+      - checkout front
       - copy config
 
 cache:
