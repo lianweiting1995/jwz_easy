@@ -14,6 +14,7 @@ steps:
     image: 10.0.1.242:5000/alpine/git:latest
     commands:
       - cd ./app/api/resource/front
+      - git pull origin master
 #      - git checkout -b ${DRONE_BRANCH} origin/${DRONE_BRANCH}
     volumes:
       - name: git-cache
@@ -24,6 +25,7 @@ steps:
     image: 10.0.1.242:5000/alpine/git:latest
     commands:
       - cd ./app/api/resource/admin
+      - git pull origin master
 #      - git checkout -b ${DRONE_BRANCH} origin/${DRONE_BRANCH}
     volumes:
       - name: git-cache
