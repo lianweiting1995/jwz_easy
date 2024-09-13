@@ -41,15 +41,16 @@ steps:
       - clone repository
   - name: front build
     image: 10.0.1.242:5000/node:18
-    environment:
-      HTTP_PROXY:
-        from_secret: HTTP_PROXY
-      HTTPS_PROXY:
-        from_secret: HTTP_PROXY
-      ALL_PROXY:
-        from_secret: SOCKS_PROXY
+#    environment:
+#      HTTP_PROXY:
+#        from_secret: HTTP_PROXY
+#      HTTPS_PROXY:
+#        from_secret: HTTP_PROXY
+#      ALL_PROXY:
+#        from_secret: SOCKS_PROXY
     commands:
       - cd ./app/api/resource/front
+      - npm --registry https://registry.npm.taobao.org info underscore
       - npm install
       - npm run build
     volumes:
@@ -59,15 +60,16 @@ steps:
       - checkout front
   - name: admin build
     image: 10.0.1.242:5000/node:18
-    environment:
-      HTTP_PROXY:
-        from_secret: HTTP_PROXY
-      HTTPS_PROXY:
-        from_secret: HTTP_PROXY
-      ALL_PROXY:
-        from_secret: SOCKS_PROXY
+#    environment:
+#      HTTP_PROXY:
+#        from_secret: HTTP_PROXY
+#      HTTPS_PROXY:
+#        from_secret: HTTP_PROXY
+#      ALL_PROXY:
+#        from_secret: SOCKS_PROXY
     commands:
       - cd ./app/api/resource/admin
+      - npm --registry https://registry.npm.taobao.org info underscore
       - npm install
       - npm run build
     volumes:
