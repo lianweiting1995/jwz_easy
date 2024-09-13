@@ -50,8 +50,8 @@ steps:
         from_secret: SOCKS_PROXY
     commands:
       - cd ./app/api/resource/front
-#      - npm config set registry http://mirrors.cloud.tencent.com/npm/
-#      - npm info underscore
+      - npm config set registry http://mirrors.cloud.tencent.com/npm/
+      - npm info underscore
       - npm install
       - npm run build
     volumes:
@@ -70,7 +70,7 @@ steps:
         from_secret: SOCKS_PROXY
     commands:
       - cd ./app/api/resource/admin
-#      - npm config set registry http://mirrors.cloud.tencent.com/npm/
+      - npm config set registry http://mirrors.cloud.tencent.com/npm/
       - npm info underscore
       - npm install
       - npm run build
@@ -79,6 +79,7 @@ steps:
         path: /root/.cache/npm
     depends_on:
       - checkout admin
+      - front build
   - name: backed build
     image: 10.0.1.242:5000/plugins/docker:latest
     settings:
