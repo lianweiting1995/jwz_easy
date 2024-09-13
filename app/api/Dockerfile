@@ -11,7 +11,7 @@ COPY ./go.sum ./
 RUN GOPROXY=https://goproxy.cn go mod download
 RUN mkdir -p /app/bin && go build -o /app/bin/ ./app/api/...
 
-FROM debian:stable-slim
+FROM 10.0.1.242:5000/debian:stable-slim
 ENV TZ=Asia/Shanghai
 
 COPY --from=builder /app/bin/api /bin/run
