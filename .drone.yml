@@ -50,7 +50,7 @@ steps:
     #     from_secret: SOCKS_PROXY
     commands:
       - cd ./app/api/resource/front
-      - yarn config set proxy http://10.0.1.242:7890
+      - yarn config set proxy http://10.0.1.242:17890
       - yarn install
       - yarn run build
     volumes:
@@ -69,7 +69,7 @@ steps:
     #     from_secret: SOCKS_PROXY
     commands:
       - cd ./app/api/resource/admin
-      - yarn config set proxy http://10.0.1.242:7890
+      - yarn config set proxy http://10.0.1.242:17890
       - yarn install
       - yarn run build
     volumes:
