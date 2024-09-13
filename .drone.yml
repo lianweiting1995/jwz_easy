@@ -50,10 +50,8 @@ steps:
         from_secret: SOCKS_PROXY
     commands:
       - cd ./app/api/resource/front
-      - npm config set registry http://mirrors.cloud.tencent.com/npm/
-      - npm info underscore
-      - npm install
-      - npm run build
+      - yarn install
+      - yarn run build
     volumes:
       - name: cache
         path: /root/.cache/npm
@@ -70,10 +68,8 @@ steps:
         from_secret: SOCKS_PROXY
     commands:
       - cd ./app/api/resource/admin
-      - npm config set registry http://mirrors.cloud.tencent.com/npm/
-      - npm info underscore
-      - npm install
-      - npm run build
+      - yarn install
+      - yarn run build
     volumes:
       - name: cache
         path: /root/.cache/npm
