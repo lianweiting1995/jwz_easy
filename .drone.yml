@@ -15,7 +15,7 @@ steps:
     commands:
       - cd ./app/api/resource/front
       - git pull origin master
-#      - git checkout -b ${DRONE_BRANCH} origin/${DRONE_BRANCH}
+    #      - git checkout -b ${DRONE_BRANCH} origin/${DRONE_BRANCH}
     volumes:
       - name: git-cache
         path: /root/.cache/git
@@ -26,7 +26,7 @@ steps:
     commands:
       - cd ./app/api/resource/admin
       - git pull origin master
-#      - git checkout -b ${DRONE_BRANCH} origin/${DRONE_BRANCH}
+    #      - git checkout -b ${DRONE_BRANCH} origin/${DRONE_BRANCH}
     volumes:
       - name: git-cache
         path: /root/.cache/git
@@ -54,7 +54,7 @@ steps:
       - yarn run build
     volumes:
       - name: cache
-        path: /root/.cache/npm
+        path: /root/.cache/yarn
     depends_on:
       - checkout front
   - name: admin build
@@ -72,16 +72,15 @@ steps:
       - yarn run build
     volumes:
       - name: cache
-        path: /root/.cache/npm
+        path: /root/.cache/yarn
     depends_on:
       - checkout admin
-      - front build
   - name: backed build
     image: 10.0.1.242:5000/plugins/docker:latest
     settings:
       repo: 10.0.1.242:5000/jwz_easy
       tags:
-        - latest  # 指定镜像名称和标签
+        - latest # 指定镜像名称和标签
       dockerfile: ./app/api/Dockerfile
       context: .
     volumes:
@@ -95,7 +94,7 @@ steps:
 cache:
   paths:
     - /root/.cache/git # 缓存仓库
-    - /root/.cache/npm # 缓存 npm 安装包
+    - /root/.cache/yarn # 缓存 yarn 安装包
 volumes:
   - name: docker
     host:
@@ -136,4 +135,3 @@ trigger:
     - master
   event:
     - push
-
