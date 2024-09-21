@@ -15,7 +15,7 @@ type RequestCollectWebListener struct {
 }
 
 func (r RequestCollectWebListener) Handle(ctx context.Context, e event.Event) error {
-	var payload event.RequestCollectWebPay
+	var payload event.RequestCollectWebPayload
 	err := json.Unmarshal(e.Payload, &payload)
 	if err != nil {
 		return gerror.Cause(err)

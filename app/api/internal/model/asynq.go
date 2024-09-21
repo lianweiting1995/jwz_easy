@@ -95,6 +95,12 @@ type QueueInfoOutput struct {
 	History []*DailyStats
 }
 
+type QueueStateInput struct {
+	StartDate string
+	EndDate   string
+	Queue     string
+}
+
 type QueueStateOutput struct {
 	States [][]*DailyStats
 }

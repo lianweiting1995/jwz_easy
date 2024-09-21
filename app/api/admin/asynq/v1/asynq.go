@@ -16,7 +16,10 @@ type QueuesRes struct {
 }
 
 type QueueStatsReq struct {
-	g.Meta `path:"/queues/stats" method:"get" tags:"Admin,Asynq,Queue" Summary:"队列统计"`
+	g.Meta    `path:"/queues/stats" method:"get" tags:"Admin,Asynq,Queue" Summary:"队列统计"`
+	StartDate string `p:"start_date"`
+	EndDate   string `p:"end_date"`
+	Queue     string `p:"queue"`
 }
 
 type QueueStatsRes [][]*model.DailyStats

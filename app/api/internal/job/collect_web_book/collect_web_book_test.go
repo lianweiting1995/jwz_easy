@@ -52,8 +52,8 @@ func TestCollectWebBookJob_Handle(t *testing.T) {
 }
 
 func TestCollectWebBookJob_Exec(t *testing.T) {
-	requestUri := "http://www.xtangsanshu.com/zhongshenglu/"
-	collectWebId := 67
+	requestUri := "https://www.shuhaiju.net/73_73347/"
+	collectWebId := 9
 	ctx := context.TODO()
 
 	register.GofundInit(ctx)
@@ -68,4 +68,5 @@ func TestCollectWebBookJob_Exec(t *testing.T) {
 	if err != nil {
 		panic(err)
 	}
+	time.Sleep(3 * time.Second)
 }

@@ -16,6 +16,12 @@ ENV TZ=Asia/Shanghai
 
 COPY --from=builder /app/bin/api /bin/run
 
+RUN apt update && apt install -y \
+        wget \
+        gnupg \
+        ca-certificates \
+        chromium
+
 WORKDIR /opt/jwz
 
 EXPOSE 8010

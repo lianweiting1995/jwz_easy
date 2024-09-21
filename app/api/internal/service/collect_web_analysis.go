@@ -15,6 +15,7 @@ type (
 	ICollectWebAnalysis interface {
 		SaveRequestAnalysis(ctx context.Context, input model.SaveRequestAnalysisInput) error
 		AnalysisRequestResultWithCache(ctx context.Context, input model.AnalysisRequestResultInput) error
+		AnalysisCollectWebWithDay(ctx context.Context, input *model.AnalysisCollectWebWithDayInput) (*model.AnalysisCollectWebWithDayOutput, error)
 	}
 )
 

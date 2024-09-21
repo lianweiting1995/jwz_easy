@@ -70,7 +70,6 @@ func (s *sRequestLog) AnalysisLastDayWithDomain(ctx context.Context, input model
 
 // analysisLastDay
 func analysisLastDay[T model.TIp | model.TDomain](ctx context.Context, flag string, input model.AnalysisLastDayInput) (map[T]map[model.TDate]int, error) {
-
 	dateRange := helper.GetLastDay(input.Day)
 	var where []string
 	for _, val := range dateRange {
@@ -105,10 +104,86 @@ func analysisLastDay[T model.TIp | model.TDomain](ctx context.Context, flag stri
 	return countMap, nil
 }
 
+// AnalysisLastDayWithIp 统计指定天数IP的访问数
 func (s *sRequestLog) AnalysisLastDayWithIp(ctx context.Context, input model.AnalysisLastDayInput) (*model.AnalysisLastDayWithIpOutput, error) {
 	countMap, err := analysisLastDay[model.TIp](ctx, "ip", input)
 
 	return &model.AnalysisLastDayWithIpOutput{
 		RequestAnalysis: countMap,
+	}, gerror.Cause(err)
+}
+
+func (s *sRequestLog) AnalysisDomainCount(ctx context.Context, input model.AnalysisLastDayInput) (*model.AnalysisDomainCountOutput, error) {
+	dateRange := helper.GetLastDay(input.Day)
+	var where []string
+	for _, val := range dateRange {
+		splitDate := strings.Split(val, "-")
+		where = append(where, fmt.Sprintf("(year = %s and month = %s and day = %s)", splitDate[0], splitDate[1], splitDate[2]))
+	}
+	var domainCount []model.DomainCount
+	err := dao.RequestLog.Ctx(ctx).Where(strings.Join(where, " or ")).
+		Fields("host", "sum(number) as count", "concat(year, '-', month, '-', day) as date").
+		Group("host, year, month, day").
+		Scan(&domainCount)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	var domainIpCount []model.DomainIpCount
+	err = dao.RequestLog.Ctx(ctx).Where(strings.Join(where, " or ")).
+		Fields("host", "count(ip) as count", "concat(year, '-', month, '-', day) as date").
+		Group("host, year, month, day").
+		Scan(&domainIpCount)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+	domainIpCountMap := helper.Map[model.DomainIpCount, string, map[string]int](domainIpCount, func(item model.DomainIpCount, result map[string]map[string]int) {
+		if re, ok := result[item.Date]; ok {
+			re[item.Domain] = item.Count
+			result[item.Date] = re
+		} else {
+			result[item.Date] = map[string]int{
+				item.Domain: item.Count,
+			}
+		}
+	})
+
+	result := helper.Iterate[model.DomainCount, model.AnalysisDomainCount](domainCount, func(count model.DomainCount) model.AnalysisDomainCount {
+		ipCount := 0
+		if domainIpResult, ok := domainIpCountMap[count.Date]; ok {
+			if c, ok := domainIpResult[count.Domain]; ok {
+				ipCount = c
+			}
+		}
+
+		return model.AnalysisDomainCount{
+			Domain:       count.Domain,
+			RequestCount: count.Count,
+			Date:         count.Date,
+			IPCount:      ipCount,
+		}
+	})
+
+	return &model.AnalysisDomainCountOutput{
+		Analysis: result,
+	}, nil
+
+}
+
+// AnalysisGroup 按照域名和IP统计分组IP的访问次数
+func (s *sRequestLog) AnalysisGroup(ctx context.Context, input model.AnalysisLastDayInput) (*model.RequestLogAnalysisGroupOutput, error) {
+	dateRange := helper.GetLastDay(input.Day)
+	var where []string
+	for _, val := range dateRange {
+		splitDate := strings.Split(val, "-")
+		where = append(where, fmt.Sprintf("(year = %s and month = %s and day = %s)", splitDate[0], splitDate[1], splitDate[2]))
+	}
+	var data []model.RequestLogAnalysisGroup
+	err := dao.RequestLog.Ctx(ctx).Where(strings.Join(where, "or")).
+		Fields("sum(number) as count", "ip", "host").
+		Group("host, ip").Scan(&data)
+
+	return &model.RequestLogAnalysisGroupOutput{
+		Group: data,
 	}, gerror.Cause(err)
 }

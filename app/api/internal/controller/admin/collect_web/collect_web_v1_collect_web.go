@@ -18,6 +18,18 @@ func (c *ControllerV1) CollectWeb(ctx context.Context, req *v1.CollectWebReq) (r
 	if req.Name != "" {
 		d = d.WhereLike("name", "%"+req.Name+"%")
 	}
+	if req.Domain != "" {
+		d = d.WhereLike("domain", "%"+req.Domain+"%")
+	}
+	if req.Status != 0 {
+		d = d.Where("status = ?", req.Status)
+	}
+	if req.Scheme != "" {
+		d = d.Where("scheme = ?", req.Scheme)
+	}
+	if req.IsUseProxy != 0 {
+		d = d.Where("is_use_proxy = ?", req.IsUseProxy)
+	}
 	err = d.Page(req.Page, req.PageSize).OrderDesc("id").Scan(&collectWebs)
 	if err != nil {
 		return nil, gerror.Cause(err)

@@ -794,8 +794,11 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 		err = dao.BookSource.Ctx(ctx).Where("book_id = ? and collect_web_id = ?", book.Id, input.CollectWebId).Scan(&bookSource)
 
 		if errors.Is(err, sql.ErrNoRows) {
-			var bookSourceId int64
-			chaptersData, err := json.Marshal(input.Chapters)
+			var (
+				bookSourceId int64
+				chaptersData []byte
+			)
+			chaptersData, err = json.Marshal(input.Chapters)
 			if err != nil {
 				return gerror.Cause(err)
 			}
@@ -819,7 +822,7 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 				Id: uint(bookSourceId),
 			}
 		} else if !reflect.ValueOf(bookSource).IsZero() {
-			var chaptersData []byte
+			chaptersData := []byte("[]")
 			if bookSource.Chapters != "" {
 				var existsChapters []model.Chapter
 				err = json.Unmarshal([]byte(bookSource.Chapters), &existsChapters)
@@ -851,6 +854,7 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 	if err == nil {
 		err = event2.NewEvent().Process(event.BookSaveEvent, event.BookSavePayload{
 			BookId: saveBookId,
+			Uri:    input.CollectUrl,
 		}, false)
 	}
 
@@ -1162,6 +1166,7 @@ func (s *sBook) SaveBook(ctx context.Context, input model.SaveBookInput) (*model
 
 	err = event2.NewEvent().Process(event.BookSaveEvent, event.BookSavePayload{
 		BookId: int(book.Id),
+		Uri:    input.CollectSourceUrl,
 	}, false)
 
 	return nil, gerror.Cause(err)

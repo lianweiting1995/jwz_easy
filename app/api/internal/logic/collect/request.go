@@ -9,7 +9,9 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 	"golang.org/x/net/context"
 	"io"
+	event2 "jwz_easy/app/api/internal/composer/event"
 	err2 "jwz_easy/app/api/internal/err"
+	"jwz_easy/app/api/internal/event"
 	"jwz_easy/app/api/internal/model"
 	"math/rand"
 	"net/http"
@@ -140,7 +142,10 @@ func clientRequest(ctx context.Context, method string, requestUrl string, params
 	resp, err := client.Do(request)
 
 	// 添加请求统计事件
-	// TODO::event
+	_ = event2.NewEvent().Process(event.RequestCollectWebEvent, event.RequestCollectWebPayload{
+		Url:  requestUrl,
+		Code: resp.StatusCode,
+	}, false)
 
 	if err != nil {
 		if errors.Is(err, io.EOF) {

@@ -16,7 +16,7 @@ type (
 		Queues(ctx context.Context) ([]*model.QueueStateSnapshot, error)
 		QueueInfo(ctx context.Context, input model.QueueInput) (*model.QueueInfoOutput, error)
 		QueueCon(ctx context.Context, input model.QueueInput) error
-		QueueStates(ctx context.Context) (*model.QueueStateOutput, error)
+		QueueStates(ctx context.Context, input model.QueueStateInput) (*model.QueueStateOutput, error)
 		TaskList(ctx context.Context, input model.TaskListInput) (*model.TaskListOutput, error)
 		TaskDelete(ctx context.Context, input model.TaskInput) error
 		TaskDeleteAll(ctx context.Context, input model.TaskInput) error

@@ -53,8 +53,8 @@ func (c *ControllerV1) Dashboard(ctx context.Context, req *v1.DashboardReq) (res
 	for bookName, val := range requestLogOutput.List {
 		for date, number := range val {
 			bookLogs = append(bookLogs, v1.Data{
-				Type:  bookName,
-				Date:  date,
+				Type:  string(bookName),
+				Date:  string(date),
 				Value: number,
 			})
 		}

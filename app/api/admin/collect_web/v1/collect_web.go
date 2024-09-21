@@ -6,10 +6,14 @@ import (
 )
 
 type CollectWebReq struct {
-	g.Meta   `path:"/collect-web" method:"get" tags:"Admin,CollectWeb" summary:"获取站点列表"`
-	Name     string `p:"name"`
-	Page     int    `p:"page" v:"required"`
-	PageSize int    `p:"page_size" v:"required|max:100"`
+	g.Meta     `path:"/collect-web" method:"get" tags:"Admin,CollectWeb" summary:"获取站点列表"`
+	Name       string `p:"name"`
+	Scheme     string `p:"scheme"`
+	Status     int    `p:"status"`
+	Domain     string `p:"domain"`
+	IsUseProxy int    `p:"is_use_proxy"`
+	Page       int    `p:"page" v:"required"`
+	PageSize   int    `p:"page_size" v:"required|max:100"`
 }
 
 type CollectWebRes struct {
@@ -88,7 +92,7 @@ type CollectWebDelRes struct {
 type CollectWebSwitchReq struct {
 	g.Meta `path:"/collect-web/switch/:id" method:"put" tags:"Admin,CollectWeb" summary:"开关控制"`
 	ID     int    `p:"id" v:"required"`
-	Field  string `p:"field" v:"required|in:status,is_use_proxy"`
+	Field  string `p:"field" v:"required|in:status,is_use_proxy,scheme,weight"`
 	Value  int    `p:"value" v:"required|in:1,2"`
 }
 

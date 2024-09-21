@@ -10,7 +10,7 @@ import (
 
 func main() {
 	m := cmd.Main
-	err := m.AddCommand(&cmd.GoFundInitCmd)
+	err := m.AddCommand(&cmd.GoFundInitCmd, &cmd.Chrome)
 	if err != nil {
 		panic(err)
 	}

@@ -2,7 +2,6 @@ package listener
 
 import (
 	"encoding/json"
-	"fmt"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/dao"
@@ -60,8 +59,6 @@ func (g GoFundCacheListener) Handle(ctx context.Context, e event.Event) error {
 			break
 		}
 	}
-
-	fmt.Println("")
 
 	return gerror.Cause(err)
 }

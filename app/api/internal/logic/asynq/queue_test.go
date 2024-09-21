@@ -25,7 +25,10 @@ func TestSAsynq_Queues(t *testing.T) {
 func TestSAsynq_QueueState(t *testing.T) {
 	ctx := context.Background()
 	s := asynq.New()
-	output, err := s.QueueStates(ctx)
+	output, err := s.QueueStates(ctx, model.QueueStateInput{
+		StartDate: "2024-06-29",
+		EndDate:   "2024-07-19",
+	})
 	if err != nil {
 		panic(err)
 	}

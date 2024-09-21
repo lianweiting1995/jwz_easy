@@ -57,23 +57,26 @@ func (s *sBookLog) AnalysisBookLog(ctx context.Context, input model.AnalysisBook
 		result[item.Id] = item.Title
 	})
 
-	countMap := map[string]map[string]int{}
+	countMap := map[model.BookName]map[model.Date]int{}
 	for _, val := range bookLogAnalysis {
 		bookName, ok := bookMap[uint(val.BookId)]
 		if !ok {
 			continue
 		}
-		if _, ok := countMap[bookName]; !ok {
-			countMap[bookName] = map[string]int{}
+		bn := model.BookName(bookName)
+		bd := model.Date(val.Date)
+		if _, ok := countMap[bn]; !ok {
+			countMap[bn] = map[model.Date]int{}
 		}
-		countMap[bookName][val.Date] = val.Count
+		countMap[bn][bd] = val.Count
 	}
 
 	rangeDate := helper.GetLastDay(input.Day)
 	for bookName, item := range countMap {
 		for _, date := range rangeDate {
-			if _, ok := item[date]; !ok {
-				countMap[bookName][date] = 0
+			bd := model.Date(date)
+			if _, ok := item[bd]; !ok {
+				countMap[bookName][bd] = 0
 			}
 		}
 	}
@@ -81,4 +84,21 @@ func (s *sBookLog) AnalysisBookLog(ctx context.Context, input model.AnalysisBook
 	return &model.AnalysisBookLogOutput{
 		List: countMap,
 	}, nil
+}
+
+// ReadRankListWithPv 根据阅读数排行
+func (s *sBookLog) ReadRankListWithPv(ctx context.Context, input model.ReadRankListWithPvInput) (*model.ReadRankListOutput, error) {
+	dates := helper.GetLastDay(input.Day)
+	var rankList []*model.ReadLogRank
+	d := dao.BookLog.Ctx(ctx).WhereIn("date", dates).Where("source = ?", book_log.SourceLocal).
+		Group("book_id").Fields("sum(pv) as pv_sum, book_id").
+		OrderDesc("pv_sum")
+	if input.Limit > 0 {
+		d = d.Limit(input.Limit)
+	}
+	err := d.Scan(&rankList)
+
+	return &model.ReadRankListOutput{
+		List: rankList,
+	}, gerror.Cause(err)
 }
