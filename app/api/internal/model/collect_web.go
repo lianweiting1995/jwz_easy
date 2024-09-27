@@ -64,7 +64,6 @@ type CollectWebCustomRule struct {
 	IsFlar      bool          `json:"is_flar"`       // 是否启用`flaresolverr`请求代理
 	IsAllPrefix bool          `json:"is_all_prefix"` // 是否补齐请求路径
 	Timeout     time.Duration `json:"timeout"`       // 请求超时时间
-	ChapterPath string        `json:"chapter_path"`  // 保存图片的相对路径
 	Content     struct {
 		Rule    string `json:"rule"` // 获取正文的正则
 		Replace []struct {

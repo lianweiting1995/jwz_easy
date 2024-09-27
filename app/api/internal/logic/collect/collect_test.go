@@ -151,6 +151,7 @@ func TestSCollect_Chapters(t *testing.T) {
 		IsProxy:       true,
 		Url:           "https://www.qushucheng.com/book_94913565/",
 		LastPageIndex: 0,
+		Proxy:         "http://127.0.0.1:7890",
 	})
 	if err != nil {
 		panic(err)

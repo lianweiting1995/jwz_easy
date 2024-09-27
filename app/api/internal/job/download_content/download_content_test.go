@@ -52,15 +52,22 @@ func TestDownloadContentJob_Handle3(t *testing.T) {
 	if err != nil {
 		panic(err)
 	}
+	url, err := service.CollectWeb().FormatRequestUrl(ctx, model.FormatRequestInput{
+		Url:        payload.Url,
+		CollectWeb: &cw,
+	})
+	if err != nil {
+		panic(err)
+	}
 	// 获取章节内容
 	result, err := service.Collect().GetContent(ctx, model.CollectContentInput{
-		BookName:    payload.BookTitle,
 		Rules:       cw.Rule,
 		CustomRules: cw.CustomRules,
 		IsProxy:     cw.IsUseProxy == collect_web.IsUseProxyTrue,
-		Index:       payload.Index,
-		Url:         payload.Url,
-		ChapterName: payload.ChapterName,
+		Url:         url,
+		//BookName:    payload.BookTitle,
+		//Index:       payload.Index,
+		//ChapterName: payload.ChapterName,
 	})
 	if err != nil {
 		panic(err)

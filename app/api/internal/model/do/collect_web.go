@@ -23,6 +23,7 @@ type CollectWeb struct {
 	Weight      interface{} // 权重
 	MaxNumber   interface{} // 最大的ID数
 	IsShowList  interface{} // 当前的站点数据是否展示在列表里：1=展示,2=不展示
+	DemoUrl     interface{} // 测试链接
 	CreatedAt   *gtime.Time //
 	UpdatedAt   *gtime.Time //
 	DeletedAt   *gtime.Time //

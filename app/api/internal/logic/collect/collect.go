@@ -233,12 +233,13 @@ func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBoo
 	// 请求数据
 	requestFn := func(uri string) ([]byte, error) {
 		g.Log("collect_url").Infof(ctx, `[collect_chapters] {"uri": %s}`, uri)
-		content, err := getDetail(ctx, struct {
-			CustomRules model.CollectWebCustomRule
-			Rules       model.CollectWebRule
-			IsProxy     bool
-			Url         string
-		}{CustomRules: customRule, Rules: rule, IsProxy: input.IsProxy, Url: uri})
+		content, err := getDetail(ctx, detailInput{
+			CustomRules: customRule,
+			Rules:       rule,
+			IsProxy:     input.IsProxy,
+			Url:         uri,
+			Proxy:       input.Proxy,
+		})
 		if err != nil {
 			return nil, gerror.Cause(err)
 		}
@@ -441,14 +442,17 @@ func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBoo
 }
 
 // getDetail 获取页面详情
-func getDetail(ctx context.Context, input struct {
+type detailInput struct {
 	CustomRules model.CollectWebCustomRule
 	Rules       model.CollectWebRule
 	IsProxy     bool
 	Url         string
-}) (*string, error) {
+	Proxy       string
+}
 
-	body, _, err := toRequestWeb(ctx, input.CustomRules, input.IsProxy, input.Url)
+func getDetail(ctx context.Context, input detailInput) (*string, error) {
+
+	body, _, err := toRequestWeb(ctx, input.CustomRules, input.IsProxy, input.Url, input.Proxy)
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
@@ -531,7 +535,7 @@ func (s *sCollect) GetContent(ctx context.Context, input model.CollectContentInp
 		return nil, gerror.Cause(err)
 	}
 
-	body, _, err := toRequestWeb(ctx, customRule, input.IsProxy, input.Url)
+	body, _, err := toRequestWeb(ctx, customRule, input.IsProxy, input.Url, input.Proxy)
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}

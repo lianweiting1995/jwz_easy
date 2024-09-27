@@ -50,6 +50,7 @@ type CollectContentInput struct {
 	BookSourceId uint   // 书籍源ID
 	BookName     string // 书籍名称
 	ForceRefresh bool   // 是否强制刷新
+	Proxy        string // 代理地址
 }
 type CollectContentOutput struct {
 	Content []byte
@@ -77,6 +78,7 @@ type AnalysisBookInput struct {
 	IsProxy       bool
 	LastPageIndex int    // 最后检索的章节的位置
 	Body          []byte // 内容
+	Proxy         string // 代理地址
 }
 
 type AnalysisBookOutput struct {
@@ -93,9 +95,9 @@ type AnalysisBookOutput struct {
 }
 
 type Chapter struct {
-	Url   string
-	Name  string
-	Index uint // 所在的位置
+	Url   string `json:"url"`
+	Name  string `json:"name"`
+	Index uint   `json:"index"` // 所在的位置
 }
 
 type PushGofundInput struct {

@@ -21,6 +21,7 @@ type CollectWeb struct {
 	Weight      int         `json:"weight"       ` // 权重
 	MaxNumber   int         `json:"max_number"   ` // 最大的ID数
 	IsShowList  int         `json:"is_show_list" ` // 当前的站点数据是否展示在列表里：1=展示,2=不展示
+	DemoUrl     string      `json:"demo_url"     ` // 测试链接
 	CreatedAt   *gtime.Time `json:"created_at"   ` //
 	UpdatedAt   *gtime.Time `json:"updated_at"   ` //
 	DeletedAt   *gtime.Time `json:"deleted_at"   ` //

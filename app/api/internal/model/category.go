@@ -13,10 +13,10 @@ type CategoryListOutput struct {
 }
 
 type Category struct {
-	ID     uint
-	Name   string
-	Number uint
-	Icon   string
+	ID     uint   `json:"id"`
+	Name   string `json:"name"`
+	Number uint   `json:"number"`
+	Icon   string `json:"icon"`
 }
 
 type CategoryCreateInput struct {

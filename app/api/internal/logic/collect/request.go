@@ -48,6 +48,7 @@ type requestParams struct {
 	TimeOut time.Duration
 	IsFlar  bool // 是否启用五秒穿透盾
 	FlarCfg FlarCfg
+	Proxy   string // 代理地址
 }
 
 // getUserHeaders 获取采集请求的头
@@ -100,6 +101,9 @@ func clientRequest(ctx context.Context, method string, requestUrl string, params
 		return nil, 0, gerror.Cause(err)
 	}
 	proxyUrl := cfg.String()
+	if params.Proxy != "" {
+		proxyUrl = params.Proxy
+	}
 	if proxyUrl != "" && params.IsProxy {
 		urlProxy, err := url.Parse(proxyUrl)
 		if err != nil {
@@ -184,6 +188,9 @@ func flarRequest(ctx context.Context, method string, requestUrl string, params *
 		return nil, 0, gerror.Cause(err)
 	}
 	proxyUrl := cfg.String()
+	if params.Proxy != "" {
+		proxyUrl = params.Proxy
+	}
 	if proxyUrl != "" && params.IsProxy {
 		postParams["proxy"] = map[string]any{
 			"url": proxyUrl,
@@ -251,7 +258,7 @@ func flarRequest(ctx context.Context, method string, requestUrl string, params *
 }
 
 // toRequestWeb 请求站点信息
-func toRequestWeb(ctx context.Context, customRule model.CollectWebCustomRule, IsProxy bool, requestUrl string) ([]byte, int, error) {
+func toRequestWeb(ctx context.Context, customRule model.CollectWebCustomRule, IsProxy bool, requestUrl string, proxy string) ([]byte, int, error) {
 	var flarCfg FlarCfg
 	if customRule.IsFlar {
 		flarVar, err := g.Cfg().Get(ctx, "flar_url")
@@ -284,5 +291,6 @@ func toRequestWeb(ctx context.Context, customRule model.CollectWebCustomRule, Is
 		TimeOut: timeout,
 		IsFlar:  customRule.IsFlar,
 		FlarCfg: flarCfg,
+		Proxy:   proxy,
 	})
 }
