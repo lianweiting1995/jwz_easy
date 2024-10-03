@@ -19,7 +19,7 @@ func (c *ControllerV1) BookDetail(ctx context.Context, req *v1.BookDetailReq) (r
 	}
 
 	list := helper.Iterate[entity.Book, *v1.Book](books, func(book entity.Book) *v1.Book {
-		b := formatBook(ctx, book)
+		b := formatBook(ctx, bookDetail{Book: book})
 		return &b
 	})
 

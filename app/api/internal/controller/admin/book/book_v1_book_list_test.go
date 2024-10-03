@@ -16,9 +16,11 @@ func TestControllerV1_BookList(t *testing.T) {
 	ctx := context.Background()
 
 	re, err := b.BookList(ctx, &v1.BookListReq{
-		Page:     2,
+		Page:     1,
 		PageSize: 20,
-		Title:    "兔",
+		//Keyword:     "一叶",
+		//KeywordType: "author",
+		CollectWebId: 3,
 	})
 
 	if err != nil {

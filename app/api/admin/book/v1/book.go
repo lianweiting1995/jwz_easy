@@ -4,13 +4,19 @@ import "github.com/gogf/gf/v2/frame/g"
 
 type BookListReq struct {
 	g.Meta       `path:"/book" tags:"Admin,Book" method:"get" summary:"书籍列表"`
-	Title        string `p:"title"`
+	Keyword      string `p:"keyword" description:"检索内容"`
+	KeywordType  string `p:"keyword_type" v:"in:title,author,id" description:"检索类型"`
 	Page         int    `p:"page" v:"required"`
 	PageSize     int    `p:"page_size" v:"required|max:100"`
 	Match        int    `p:"match" description:"匹配模式：0=前缀匹配,1=全局匹配"`
 	CollectWebId int    `p:"collect_web_id" description:"站点ID"`
 	CategoryId   int    `p:"category_id" description:"分类ID"`
 	TagId        int    `p:"tag_id" description:"标签ID"`
+	SortField    string `p:"sort_field" v:"in:id,updated_at,created_at"`
+	SortOrder    string `p:"sort_order" v:"in:descend,ascend"`
+	AuthorId     int    `p:"author_id" description:"作者ID"`
+	ID           int    `p:"id" description:"指定的数据ID"`
+	IsRecommend  bool   `p:"is_recommend" description:"是否为推荐数据"`
 }
 
 type BookListRes struct {
@@ -20,19 +26,21 @@ type BookListRes struct {
 }
 
 type Book struct {
-	ID           uint       `json:"id"`
-	Title        string     `json:"title"`
-	Desc         string     `json:"desc"`
-	Author       string     `json:"author"`
-	AuthorId     uint       `json:"author_id"`
-	Cover        string     `json:"cover"`
-	IsFinish     int        `json:"is_finish"`
-	LastUpdateAt string     `json:"last_update_at"`
-	CreateAt     string     `json:"create_at"`
-	UpdateAt     string     `json:"update_at"`
-	Sources      []Source   `json:"sources"`    // 源
-	Categories   []Category `json:"categories"` // 分类
-	Tags         []Tag      `json:"tags"`       // 标签
+	ID                 uint       `json:"id" description:"ID"`
+	Title              string     `json:"title" description:"标题"`
+	Desc               string     `json:"desc" description:"简介"`
+	Author             string     `json:"author" description:"作者"`
+	AuthorId           uint       `json:"author_id"`
+	Cover              string     `json:"cover"`
+	IsFinish           int        `json:"is_finish"`
+	LastUpdateAt       string     `json:"last_update_at"`
+	CreateAt           string     `json:"created_at"`
+	UpdateAt           string     `json:"updated_at"`
+	Sources            []Source   `json:"sources"`              // 源
+	Categories         []Category `json:"categories"`           // 分类
+	Tags               []Tag      `json:"tags"`                 // 标签
+	DownloadChapterLen int        `json:"download_chapter_len"` // 章节长度
+	DownloadSourceId   int        `json:"download_source_id"`   // 下载的源ID
 }
 
 type Category struct {
@@ -50,6 +58,7 @@ type Source struct {
 	WebName    string `json:"web_name"`
 	RequestUrl string `json:"request_url"`
 	WebId      uint   `json:"web_id"`
+	Status     bool   `json:"status"`
 }
 
 type BookDetailReq struct {

@@ -13,6 +13,7 @@ import (
 
 type (
 	IBookSource interface {
+		BookSourceDetail(ctx context.Context, input model.BookSourceDetailInput) (*model.BookSourceDetailOutput, error)
 		// UpdateWithId update content with id
 		UpdateWithId(ctx context.Context, input model.BookSourceUpdateWithIdInput) error
 		// GetCollectSources 获取采集资源的数据

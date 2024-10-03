@@ -28,6 +28,45 @@ func New() service.IBookSource {
 	return &sBookSource{}
 }
 
+func (s *sBookSource) BookSourceDetail(ctx context.Context, input model.BookSourceDetailInput) (*model.BookSourceDetailOutput, error) {
+	var bookSource entity.BookSource
+	err := dao.BookSource.Ctx(ctx).Where("id = ?", input.ID).
+		Fields("id", "book_id", "collect_web_id", "chapters", "url", "last_collect_at",
+			"created_at", "updated_at").
+		Scan(&bookSource)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	var chapters []model.Chapter
+	if bookSource.Chapters != "" {
+		err = json.Unmarshal([]byte(bookSource.Chapters), &chapters)
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
+	}
+
+	var collectWeb entity.CollectWeb
+	err = dao.CollectWeb.Ctx(ctx).Where("id = ?", bookSource.CollectWebId).Scan(&collectWeb)
+	if err != nil {
+		return nil, gerror.Cause(err)
+	}
+
+	return &model.BookSourceDetailOutput{
+		ID:             bookSource.Id,
+		BookId:         bookSource.BookId,
+		CollectWebId:   bookSource.CollectWebId,
+		CollectWebName: collectWeb.Name,
+		Url:            bookSource.Url,
+		Weight:         bookSource.Weight,
+		Chapters:       chapters,
+		LastIndex:      bookSource.LastIndex,
+		LastCollectAt:  bookSource.LastCollectAt,
+		CreatedAt:      bookSource.CreatedAt,
+		UpdatedAt:      bookSource.UpdatedAt,
+	}, nil
+}
+
 // UpdateWithId update content with id
 func (s *sBookSource) UpdateWithId(ctx context.Context, input model.BookSourceUpdateWithIdInput) error {
 	if input.Id == 0 {

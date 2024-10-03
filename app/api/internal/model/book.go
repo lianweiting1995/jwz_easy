@@ -90,6 +90,10 @@ type BookChapterSourceOutput struct {
 	LastCollect   time.Time   // 内容的最后采集时间
 	Chapters      []Chapter   // 章节列表
 	LastPageIndex int         // 最后采集的章节分页
+	Cover         string
+	Title         string
+	Desc          string
+	Author        string
 }
 
 type BookListTabInput struct {

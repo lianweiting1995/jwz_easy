@@ -50,8 +50,8 @@ type QueueDelRes struct {
 
 type TaskListReq struct {
 	g.Meta   `path:"/task/:queue/:state" method:"get" tags:"Admin,Asynq,Task" Summary:"任务列表"`
-	Queue    string `p:"queue" summary:"队列名称"`
-	State    int    `p:"state" summary:"状态"`
+	Queue    string `p:"queue" description:"队列名称"`
+	State    int    `p:"state" description:"状态"`
 	Page     int    `p:"page"`
 	PageSize int    `p:"page_size"`
 }
@@ -80,8 +80,8 @@ type Task struct {
 
 type TaskDelReq struct {
 	g.Meta  `path:"/task/:queue/:state" method:"delete" tags:"Admin,Asynq,Task" Summary:"删除任务"`
-	Queue   string   `p:"queue" summary:"队列名称"`
-	State   int      `p:"state" summary:"状态"`
+	Queue   string   `p:"queue" description:"队列名称"`
+	State   int      `p:"state" description:"状态"`
 	TaskId  string   `p:"task_id"`
 	TaskIds []string `p:"task_ids"`
 	IsAll   bool     `p:"is_all"`
@@ -92,8 +92,8 @@ type TaskDelRes struct {
 
 type TaskCancelReq struct {
 	g.Meta  `path:"/task/:queue/:state/cancel" method:"post" tags:"Admin,Asynq,Task" Summary:"任务取消"`
-	Queue   string   `p:"queue" summary:"队列名称"`
-	State   int      `p:"state" summary:"状态"`
+	Queue   string   `p:"queue" description:"队列名称"`
+	State   int      `p:"state" description:"状态"`
 	TaskId  string   `p:"task_id"`
 	TaskIds []string `p:"task_ids"`
 	IsAll   bool     `p:"is_all"`
@@ -104,8 +104,8 @@ type TaskCancelRes struct {
 
 type TaskArchiveReq struct {
 	g.Meta  `path:"/task/:queue/:state/archive" method:"post" tags:"Admin,Asynq,Task" Summary:"任务归档"`
-	Queue   string   `p:"queue" summary:"队列名称"`
-	State   int      `p:"state" summary:"状态"`
+	Queue   string   `p:"queue" description:"队列名称"`
+	State   int      `p:"state" description:"状态"`
 	TaskId  string   `p:"task_id"`
 	TaskIds []string `p:"task_ids"`
 	IsAll   bool     `p:"is_all"`
@@ -116,8 +116,8 @@ type TaskArchiveRes struct {
 
 type TaskRunReq struct {
 	g.Meta  `path:"/task/:queue/:state/run" method:"post" tags:"Admin,Asynq,Task" Summary:"任务归档"`
-	Queue   string   `p:"queue" summary:"队列名称"`
-	State   int      `p:"state" summary:"状态"`
+	Queue   string   `p:"queue" description:"队列名称"`
+	State   int      `p:"state" description:"状态"`
 	TaskId  string   `p:"task_id"`
 	TaskIds []string `p:"task_ids"`
 	IsAll   bool     `p:"is_all"`

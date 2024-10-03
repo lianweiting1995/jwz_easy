@@ -108,34 +108,34 @@ type CollectWebSwitchRes struct {
 }
 
 type TestRuleReq struct {
-	g.Meta      `path:"/collect-web/test-rule" method:"post" tags:"Admin,CollectWeb" summary:"测试详情链接"`
-	CustomRules model.CollectWebCustomRule `p:"custom_rules" v:"required" summary:"定制化规则"`
-	Rule        model.CollectWebRule       `p:"rule" v:"required" summary:"规则"`
-	Proxy       string                     `p:"proxy" summary:"代理地址"`
-	IsProxy     bool                       `p:"is_proxy" v:"required" summary:"是否代理"`
-	Scheme      string                     `p:"scheme" v:"required" summary:"请求协议"`
-	Uri         string                     `p:"uri" v:"required" summary:"请求链接"`
+	g.Meta      `path:"/collect-web/test-rule" method:"post" tags:"Admin,CollectWeb" description:"测试详情链接"`
+	CustomRules model.CollectWebCustomRule `p:"custom_rules" v:"required" description:"定制化规则"`
+	Rule        model.CollectWebRule       `p:"rule" v:"required" description:"规则"`
+	Proxy       string                     `p:"proxy" description:"代理地址"`
+	IsProxy     bool                       `p:"is_proxy" v:"required" description:"是否代理"`
+	Scheme      string                     `p:"scheme" v:"required" description:"请求协议"`
+	Uri         string                     `p:"uri" v:"required" description:"请求链接"`
 }
 
 type TestRuleRes struct {
 	Chapters      []model.Chapter  `json:"chapters"`
 	LastPageIndex int              `json:"last_page_index"` // 最后检索的章节的位置
-	Content       string           `json:"content" summary:"原网页内容"`
+	Content       string           `json:"content" description:"原网页内容"`
 	LastUpdate    time.Time        `json:"last_update"`
 	Cover         string           `json:"cover"`
 	Title         string           `json:"title"`
 	Category      []model.Category `json:"category"`
-	Author        string           `json:"author" summary:"作者"`
-	Desc          string           `json:"desc" summary:"简介"`
+	Author        string           `json:"author" description:"作者"`
+	Desc          string           `json:"desc" description:"简介"`
 }
 
 type TestContentRuleReq struct {
 	g.Meta      `path:"/collect-web/test-rule-content" method:"post" tags:"Admin,CollectWeb" summary:"测试内容链接"`
-	CustomRules model.CollectWebCustomRule `p:"custom_rules" v:"required" summary:"定制化规则"`
-	Rule        model.CollectWebRule       `p:"rule" v:"required" summary:"规则"`
-	Proxy       string                     `p:"proxy" summary:"代理地址"`
-	IsProxy     bool                       `p:"is_proxy" v:"required" summary:"是否代理"`
-	Uri         string                     `p:"uri" v:"required" summary:"请求链接"`
+	CustomRules model.CollectWebCustomRule `p:"custom_rules" v:"required" description:"定制化规则"`
+	Rule        model.CollectWebRule       `p:"rule" v:"required" description:"规则"`
+	Proxy       string                     `p:"proxy" description:"代理地址"`
+	IsProxy     bool                       `p:"is_proxy" v:"required" description:"是否代理"`
+	Uri         string                     `p:"uri" v:"required" description:"请求链接"`
 }
 
 type TestContentRuleRes string

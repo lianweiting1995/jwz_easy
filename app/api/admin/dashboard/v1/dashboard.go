@@ -46,10 +46,10 @@ type CollectWebAnalysisReq struct {
 type CollectWebAnalysisRes []CollectWeb
 
 type CollectWeb struct {
-	Total      int    `json:"total" summary:"总计"`
-	Failed     int    `json:"failed" summary:"异常"`
-	Date       string `json:"date" summary:"日期"`
-	CollectWeb string `json:"collect_web" summary:"站点名称"`
+	Total      int    `json:"total" description:"总计"`
+	Failed     int    `json:"failed" description:"异常"`
+	Date       string `json:"date" description:"日期"`
+	CollectWeb string `json:"collect_web" description:"站点名称"`
 }
 
 type ReadListReq struct {

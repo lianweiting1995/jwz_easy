@@ -1,0 +1,84 @@
+package v1
+
+import (
+	"github.com/gogf/gf/v2/frame/g"
+	"jwz_easy/app/api/internal/model"
+)
+
+type BookSourceDetailReq struct {
+	g.Meta `path:"/book/source/:id" tags:"Admin,BookSource" method:"get" summary:"源站详情"`
+	ID     int `json:"id"`
+}
+
+type BookSourceDetailRes struct {
+	ID             uint   `json:"id"`
+	BookId         uint   `json:"book_id"`
+	CollectWebName string `json:"collect_web_name"`
+	CollectWebId   uint   `json:"collect_web_id"`
+	Url            string `json:"url"`
+	LastIndex      int    `json:"last_index"`
+	Weight         int    `json:"weight"`
+	LastCollectAt  string `json:"last_collect_at"`
+	UpdatedAt      string `json:"updated_at"`
+	CreatedAt      string `json:"created_at"`
+}
+
+type RequestSourceReq struct {
+	g.Meta  `path:"/book/source/:id/chapter" tags:"Admin,BookSource" method:"get" summary:"源站书籍详情"`
+	ID      int `json:"id"`
+	IsForce int `json:"is_force" description:"是否强制请求"`
+}
+
+type RequestSourceRes struct {
+	LastUpdate string          `json:"last_update"`
+	Chapter    []model.Chapter `json:"chapter"`
+}
+
+type UpdateBookSourceChaptersReq struct {
+	g.Meta  `path:"/book/source/:id/chapter" tags:"Admin,BookSource" method:"put" summary:"源站书籍详情"`
+	ID      int             `json:"id"`
+	Chapter []model.Chapter `json:"chapter"`
+}
+
+type UpdateBookSourceChaptersRes struct {
+}
+
+type BookSourceDelReq struct {
+	g.Meta `path:"/book/source/:id" tags:"Admin,BookSource" method:"delete" summary:"删除源"`
+	ID     int `json:"id"`
+}
+type BookSourceDelRes struct {
+}
+
+type BookSourceCreateReq struct {
+	g.Meta       `path:"/book/source" tags:"Admin,BookSource" method:"post" summary:"创建源"`
+	BookId       int    `json:"book_id" v:"required"`
+	CollectWebId int    `json:"collect_web_id" v:"required"`
+	Url          string `json:"url" v:"required"`
+	LastIndex    int    `json:"last_index"`
+	Weight       int    `json:"weight"`
+}
+
+type BookSourceCreateRes struct {
+}
+
+type BookSourceSaveReq struct {
+	g.Meta    `path:"/book/source/:id" tags:"Admin,BookSource" method:"put" summary:"更新源"`
+	ID        int    `json:"id"`
+	BookId    int    `json:"book_id" v:"required"`
+	Url       string `json:"url" v:"required"`
+	LastIndex int    `json:"last_index"`
+	Weight    int    `json:"weight"`
+}
+
+type BookSourceSaveRes struct {
+}
+
+type DownloadChapterReq struct {
+	g.Meta   `path:"/book/source/chapter-download" tags:"Admin,BookSource" method:"post" summary:"书籍下载指定的源"`
+	BookId   int `p:"book_id"`
+	SourceId int `p:"source_id"`
+}
+
+type DownloadChapterRes struct {
+}

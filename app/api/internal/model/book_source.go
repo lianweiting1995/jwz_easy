@@ -1,6 +1,7 @@
 package model
 
 import (
+	"github.com/gogf/gf/v2/os/gtime"
 	"time"
 )
 
@@ -33,4 +34,22 @@ type CollectSource struct {
 	IsProxy         bool
 	Content         []byte
 	LastCollect     time.Time
+}
+
+type BookSourceDetailInput struct {
+	ID int
+}
+
+type BookSourceDetailOutput struct {
+	ID             uint        `json:"id"`
+	BookId         uint        `json:"book_id"`
+	CollectWebName string      `json:"collect_web_name"`
+	CollectWebId   uint        `json:"collect_web_id"`
+	Url            string      `json:"url"`
+	Weight         int         `json:"weight"`
+	Chapters       []Chapter   `json:"chapters"`
+	LastIndex      uint        `json:"last_index"`
+	LastCollectAt  *gtime.Time `json:"last_collect_at"`
+	CreatedAt      *gtime.Time `json:"created_at"`
+	UpdatedAt      *gtime.Time `json:"updated_at"`
 }

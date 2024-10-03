@@ -2,7 +2,9 @@ package book
 
 import (
 	"context"
+	"fmt"
 	"github.com/gogf/gf/v2/errors/gerror"
+	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model/entity"
@@ -11,9 +13,13 @@ import (
 	"jwz_easy/app/api/admin/book/v1"
 )
 
-func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *v1.BookListRes, err error) {
+type bookDetail struct {
+	entity.Book
+	ChapterLen int `json:"chapter_len"`
+}
 
-	var books []entity.Book
+func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *v1.BookListRes, err error) {
+	var bookList []bookDetail
 
 	d := dao.Book.Ctx(ctx)
 
@@ -26,16 +32,50 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 	}
 
 	if req.CollectWebId != 0 {
-		d = d.WhereIn("id", dao.BookSource.Ctx(ctx).Where("collect_web_id = ?", req.CollectWebId).Fields("book_id"))
+		d = d.Where("exists (?)",
+			dao.BookSource.Ctx(ctx).
+				Where("collect_web_id = ?", req.CollectWebId).
+				Where("book.id=book_source.book_id").
+				Fields(1),
+		)
 	}
 
-	if req.Title != "" {
-		if req.Match == 0 {
-			d = d.WhereLike("title", req.Title+"%")
+	if req.SortField != "" {
+		if req.SortOrder == "ascend" {
+			d = d.OrderAsc(req.SortField)
 		} else {
-			d = d.WhereLike("title", "%"+req.Title+"%")
+			d = d.OrderDesc(req.SortField)
+		}
+	} else {
+		d = d.OrderDesc("id")
+	}
+
+	if req.Keyword != "" {
+		switch req.KeywordType {
+		case "id":
+			d = d.Where("id", req.Keyword)
+		case "author":
+			d = d.WhereIn("author_id", dao.Author.Ctx(ctx).
+				Fields("id").
+				WhereLike("name", fmt.Sprintf("%%%s%%", req.Keyword)),
+			)
+		default:
+			if req.Match == 0 {
+				d = d.WhereLike("title", req.Keyword+"%")
+			} else {
+				d = d.WhereLike("title", "%"+req.Keyword+"%")
+			}
 		}
 	}
+
+	if req.AuthorId != 0 {
+		d = d.Where("author_id = ?", req.AuthorId)
+	}
+
+	if req.IsRecommend {
+		d = d.WhereIn("id", dao.BookRecommend.Ctx(ctx).Fields("book_id"))
+	}
+
 	count, err := d.Count()
 	if err != nil {
 		return nil, gerror.Cause(err)
@@ -46,23 +86,27 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 		}, nil
 	}
 
-	err = d.Fields("id", "is_finish", "description", "title", "author_id", "cover", "cover_path", "last_update_at", "created_at", "updated_at").
-		OrderDesc("id").Page(req.Page, req.PageSize).Scan(&books)
+	err = d.Fields("id", "is_finish", "description", "title", "author_id", "cover", "cover_path",
+		"last_update_at", "created_at", "updated_at", "JSON_LENGTH(download_chapters) as chapter_len", "download_book_source_id").
+		OrderDesc("id").Page(req.Page, req.PageSize).Scan(&bookList)
 	if err != nil {
 		return
 	}
 
-	if books == nil {
+	if bookList == nil {
 		return &v1.BookListRes{
 			List: []v1.Book{},
 		}, nil
 	}
 
-	list := helper.Iterate[entity.Book, *v1.Book](books, func(book entity.Book) *v1.Book {
+	list := helper.Iterate[bookDetail, *v1.Book](bookList, func(book bookDetail) *v1.Book {
 		b := formatBook(ctx, book)
 		return &b
 	})
 
+	books := helper.Iterate[bookDetail, entity.Book](bookList, func(detail bookDetail) entity.Book {
+		return detail.Book
+	})
 	// 获取作者信息
 	err = getAuthors(ctx, books, list)
 	if err != nil {
@@ -95,17 +139,19 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 	}, nil
 }
 
-func formatBook(ctx context.Context, book entity.Book) v1.Book {
+func formatBook(ctx context.Context, book bookDetail) v1.Book {
 	return v1.Book{
-		ID:           book.Id,
-		Title:        book.Title,
-		Desc:         book.Description,
-		AuthorId:     book.AuthorId,
-		Cover:        service.Book().GetCover(ctx, book),
-		IsFinish:     book.IsFinish,
-		LastUpdateAt: book.LastUpdateAt.String(),
-		CreateAt:     book.CreatedAt.String(),
-		UpdateAt:     book.UpdatedAt.String(),
+		ID:                 book.Id,
+		Title:              book.Title,
+		Desc:               book.Description,
+		AuthorId:           book.AuthorId,
+		Cover:              service.Book().GetCover(ctx, book.Book),
+		IsFinish:           book.IsFinish,
+		LastUpdateAt:       book.LastUpdateAt.String(),
+		CreateAt:           book.CreatedAt.String(),
+		UpdateAt:           book.UpdatedAt.String(),
+		DownloadChapterLen: book.ChapterLen,
+		DownloadSourceId:   book.DownloadBookSourceId,
 	}
 }
 
@@ -242,20 +288,21 @@ func getSources(ctx context.Context, books []entity.Book, returnBook []*v1.Book)
 	if err != nil {
 		return gerror.Cause(err)
 	}
-	cwMap := helper.Map[entity.CollectWeb, uint, string](cws, func(item entity.CollectWeb, result map[uint]string) {
-		result[item.Id] = item.Name
+	cwMap := helper.Map[entity.CollectWeb, uint, entity.CollectWeb](cws, func(item entity.CollectWeb, result map[uint]entity.CollectWeb) {
+		result[item.Id] = item
 	})
 
 	helper.Each(returnBook, func(v *v1.Book) {
 		var sources []v1.Source
 		if bookSources, ok := sourceMap[v.ID]; ok {
 			for _, bookSource := range bookSources {
-				if cwName, ok := cwMap[bookSource.CollectWebId]; ok {
+				if cw, ok := cwMap[bookSource.CollectWebId]; ok {
 					sources = append(sources, v1.Source{
 						SourceId:   bookSource.Id,
-						WebName:    cwName,
+						WebName:    cw.Name,
 						RequestUrl: bookSource.Url,
 						WebId:      bookSource.CollectWebId,
+						Status:     cw.Status == collect_web.StatusTrue,
 					})
 				}
 			}

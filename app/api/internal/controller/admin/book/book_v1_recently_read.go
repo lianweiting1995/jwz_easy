@@ -64,7 +64,7 @@ func (c *ControllerV1) RecentlyRead(ctx context.Context, req *v1.RecentlyReadReq
 	})
 
 	list := helper.Iterate[entity.Book, *v1.Book](books, func(book entity.Book) *v1.Book {
-		b := formatBook(ctx, book)
+		b := formatBook(ctx, bookDetail{Book: book})
 
 		return &b
 	})
