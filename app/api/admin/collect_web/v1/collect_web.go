@@ -139,3 +139,12 @@ type TestContentRuleReq struct {
 }
 
 type TestContentRuleRes string
+
+type CollectWebImportBookReq struct {
+	g.Meta       `path:"/collect-web/import-book" method:"post" tags:"Admin,CollectWeb" summary:"导入数据"`
+	Urls         []string `p:"urls" v:"required" description:"导入的链接"`
+	CollectWebId int      `p:"collect_web_id" v:"required" description:"采集的站点ID"`
+}
+
+type CollectWebImportBookRes struct {
+}

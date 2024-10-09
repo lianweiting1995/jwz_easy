@@ -20,4 +20,5 @@ type ICollectWebV1 interface {
 	CollectWebSwitch(ctx context.Context, req *v1.CollectWebSwitchReq) (res *v1.CollectWebSwitchRes, err error)
 	TestRule(ctx context.Context, req *v1.TestRuleReq) (res *v1.TestRuleRes, err error)
 	TestContentRule(ctx context.Context, req *v1.TestContentRuleReq) (res *v1.TestContentRuleRes, err error)
+	CollectWebImportBook(ctx context.Context, req *v1.CollectWebImportBookReq) (res *v1.CollectWebImportBookRes, err error)
 }
