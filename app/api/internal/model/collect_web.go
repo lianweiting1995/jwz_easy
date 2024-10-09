@@ -60,7 +60,7 @@ type CollectWebCustomRule struct {
 	Index struct {
 		Url   int `json:"url"`
 		Title int `json:"title"`
-	} `json:"index"` // 正则匹配后得到的数据的下标
+	} `json:"index"` // 章节列表正则匹配后得到的数据的下标
 	IsFlar      bool          `json:"is_flar"`       // 是否启用`flaresolverr`请求代理
 	IsAllPrefix bool          `json:"is_all_prefix"` // 是否补齐请求路径
 	Timeout     time.Duration `json:"timeout"`       // 请求超时时间
@@ -80,6 +80,10 @@ type CollectWebCustomRule struct {
 		Update      CustomRuleInfo `json:"update"`       // 更新日期
 		LastChapter CustomRuleInfo `json:"last_chapter"` // 最后章节
 		Cover       CustomRuleInfo `json:"cover"`        // 封面
+		Title       CustomRuleInfo `json:"title"`        // 标题
+		Author      CustomRuleInfo `json:"author"`       // 作者
+		Category    CustomRuleInfo `json:"category"`     // 分类
+		Desc        CustomRuleInfo `json:"desc"`         // 简介
 	} `json:"info"` // 书籍内容
 	Meta struct {
 		UpdateFormat string `json:"update_format"`
@@ -87,10 +91,11 @@ type CollectWebCustomRule struct {
 }
 
 type CustomRuleInfo struct {
-	Index      int    `json:"index"`
-	Element    string `json:"element"`
-	Split      string `json:"split"`
-	SplitIndex int    `json:"split_index"`
+	Index      int    `json:"index"`       // 节点索引
+	Element    string `json:"element"`     // 节点
+	Split      string `json:"split"`       // 切割标记
+	SplitIndex int    `json:"split_index"` // 切割下标
+	Replace    string `json:"replace"`     // 替换为空的数据
 }
 
 type FormatRequestInput struct {

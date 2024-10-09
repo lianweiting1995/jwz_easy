@@ -7,11 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	event2 "jwz_easy/app/api/internal/composer/event"
-	"jwz_easy/app/api/internal/const/collect_web"
-	"jwz_easy/app/api/internal/event"
-	"jwz_easy/app/api/internal/helper"
-	collect_web2 "jwz_easy/app/api/internal/logic/collect_web"
 	"net/http"
 	"net/url"
 	"os"
@@ -28,10 +23,15 @@ import (
 	"github.com/gogf/gf/v2/os/gtime"
 	model2 "github.com/sea-team/gofound/searcher/model"
 
+	event2 "jwz_easy/app/api/internal/composer/event"
 	book2 "jwz_easy/app/api/internal/const/book"
+	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/dao"
 	err2 "jwz_easy/app/api/internal/err"
+	"jwz_easy/app/api/internal/event"
 	"jwz_easy/app/api/internal/global"
+	"jwz_easy/app/api/internal/helper"
+	collect_web2 "jwz_easy/app/api/internal/logic/collect_web"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
@@ -433,9 +433,40 @@ func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBoo
 		m.Cover = fmt.Sprintf("%s://%s/%s", uriParse.Scheme, uriParse.Hostname(), strings.TrimLeft(coverUriParse.RequestURI(), "/"))
 	}
 
-	updateTime, err := getUpdate(customRule, doc)
-	if err == nil {
-		m.LastUpdate = updateTime
+	// 标题
+	if m.Title == "" {
+		title := findData(customRule.Info.Title, doc)
+		if title != "" {
+			m.Title = title
+		}
+	}
+
+	// 作者
+	if m.Author == "" {
+		author := findData(customRule.Info.Author, doc)
+		if author != "" {
+			m.Author = author
+		}
+	}
+
+	// 分类为空
+	if m.Category == nil {
+		category := findData(customRule.Info.Category, doc)
+		if category != "" {
+			m.Category = []model.Category{
+				{
+					Name: category,
+				},
+			}
+		}
+	}
+
+	// 详情为空
+	if m.Desc == "" {
+		desc := findData(customRule.Info.Desc, doc)
+		if desc != "" {
+			m.Desc = desc
+		}
 	}
 
 	return m, nil
@@ -577,6 +608,9 @@ func (s *sCollect) GetContent(ctx context.Context, input model.CollectContentInp
 		}
 		result = reg.ReplaceAllString(result, replaceVal.Content)
 	}
+
+	// 剔除文中存在的请求链接网址
+	result = strings.ReplaceAll(result, input.Url, "")
 
 	result = strings.TrimSpace(result)
 
@@ -953,14 +987,24 @@ func findData(info model.CustomRuleInfo, docResult *goquery.Document) string {
 	if info.Index >= 0 {
 		doc = doc.Eq(info.Index)
 	}
-	result := ""
-	result = doc.Text()
+	result, _ := doc.Html()
 	if info.Split != "" && info.SplitIndex >= 0 {
 		resultSplit := strings.Split(result, info.Split)
-		if info.SplitIndex < len(resultSplit) {
-			result = strings.Join(resultSplit[info.SplitIndex:], info.Split)
+		if info.SplitIndex <= len(resultSplit)-1 {
+			if info.Replace == "" { // 存在替换删除数据，就不对其他数据做拼接
+				result = strings.Join(resultSplit[info.SplitIndex:], info.Split)
+			} else {
+				result = resultSplit[info.SplitIndex]
+			}
 		}
 	}
+
+	if info.Replace != "" {
+		result = strings.ReplaceAll(result, info.Replace, "")
+	}
+
+	docResult, _ = goquery.NewDocumentFromReader(bytes.NewBufferString(result))
+	result = docResult.Text()
 
 	return strings.TrimSpace(result)
 }

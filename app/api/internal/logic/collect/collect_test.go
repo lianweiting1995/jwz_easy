@@ -20,70 +20,121 @@ import (
 func TestSCollect_GetContent(t *testing.T) {
 	s := collect.New()
 	ctx := context.TODO()
-	result, err := s.GetContent(ctx, model.CollectContentInput{
-		BookName: "诡异入侵，我反杀不过分吧？",
-		Rules:    `{"encoded": "utf-8"}`,
+
+	input := model.CollectContentInput{
+		//BookName: "诡异入侵，我反杀不过分吧？",
+		Rules: `{"encoded": "utf-8"}`,
 		CustomRules: `{
-  "info": {
-    "cover": {
-      "index": -1,
-      "split": "",
-      "element": "div.imgbox img",
-      "split_index": -1
+  "chapter": {
+    "rule": "<dd><a href=\"(.*?)\"\\s*>(.*?)</a></dd>",
+    "page": {
+      "element": ""
     },
-    "update": {
-      "index": 4,
-      "split": "：",
-      "element": "div.fix p",
-      "split_index": 1
-    },
-    "last_chapter": {
-      "index": 1,
-      "split": ":",
+    "parent": {
       "element": "",
-      "split_index": 1
-    }
+      "index": 0
+    },
+    "element": "",
+    "index": 0,
+    "replace": ""
   },
   "index": {
     "url": 1,
     "title": 2
   },
-  "chapter": {
-	"parent": {
-		"element": ".section-list",
-		"index": 1
-	},
-	"element": "li a",
-	"index": 1,
-    "replace": "",
-	"page": {
-		"element": "select#indexselect option"
-	}
-  },
+  "is_flar": false,
+  "is_all_prefix": false,
+  "timeout": 0,
   "content": {
-    "rule": "#content",
+    "rule": "div#content",
     "replace": [
       {
-        "rule": "</p>\n",
-        "content": "\n"
+        "rule": "\n<br/>\n",
+        "content": "\\n"
+      },
+      {
+        "rule": " ",
+        "content": ""
+      },
+      {
+        "rule": "<div id=\"content_tip\">(.*?)</div>",
+        "content": ""
+      },
+      {
+        "rule": "\\\\n\\\\n",
+        "content": "\\n"
+      },
+      {
+        "rule": "     <br/>.*"
       }
     ],
-	"page": {
-		"element": "#next_url",
-		"value": "下一页"
-	}
+    "page": {
+      "element": "",
+      "value": "",
+      "index": 0
+    }
   },
-  "is_flar": false,
-  "timeout": 7,
-  "is_all_prefix": false
+  "info": {
+    "update": {
+      "index": 2,
+      "element": "div#info p",
+      "split": "：",
+      "split_index": 1,
+      "replace": ""
+    },
+    "last_chapter": {
+      "index": -1,
+      "element": "",
+      "split": "",
+      "split_index": -1,
+      "replace": ""
+    },
+    "cover": {
+      "index": -1,
+      "element": "div#fmimg img",
+      "split": "",
+      "split_index": -1,
+      "replace": ""
+    },
+    "title": {
+      "index": 0,
+      "element": "div#info h1",
+      "split": "",
+      "split_index": 0,
+      "replace": ""
+    },
+    "author": {
+      "index": 0,
+      "element": "div#info p",
+      "split": "：",
+      "split_index": 1,
+      "replace": ""
+    },
+    "category": {
+      "index": 2,
+      "element": "div.con_top a",
+      "split": "",
+      "split_index": 0,
+      "replace": ""
+    },
+    "desc": {
+      "index": 0,
+      "element": "div#intro p",
+      "split": "<br/>",
+      "split_index": 0,
+      "replace": "占位符"
+    }
+  },
+  "meta": {
+    "update_format": ""
+  }
 }`,
-		IsProxy:      true,
-		Index:        18,
-		BookSourceId: 2762406,
-		Url:          "https://www.qushucheng.com/book_94913565/357346838.html",
-		ChapterName:  "119.第119章 朋友",
+		IsProxy:      false,
+		Url:          "http://www.badaoge.net/book/127911/49914310.html",
 		ForceRefresh: true,
-	})
+	}
+
+	result, err := s.GetContent(ctx, input)
 	if err != nil {
 		panic(err)
 	}

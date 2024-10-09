@@ -35,6 +35,7 @@ type IBookV1 interface {
 	BookSourceCreate(ctx context.Context, req *v1.BookSourceCreateReq) (res *v1.BookSourceCreateRes, err error)
 	BookSourceSave(ctx context.Context, req *v1.BookSourceSaveReq) (res *v1.BookSourceSaveRes, err error)
 	DownloadChapter(ctx context.Context, req *v1.DownloadChapterReq) (res *v1.DownloadChapterRes, err error)
+	BookSourceChapterDetail(ctx context.Context, req *v1.BookSourceChapterDetailReq) (res *v1.BookSourceChapterDetailRes, err error)
 	Recommend(ctx context.Context, req *v1.RecommendReq) (res *v1.RecommendRes, err error)
 	RecommendCreate(ctx context.Context, req *v1.RecommendCreateReq) (res *v1.RecommendCreateRes, err error)
 	RecommendUpdate(ctx context.Context, req *v1.RecommendUpdateReq) (res *v1.RecommendUpdateRes, err error)

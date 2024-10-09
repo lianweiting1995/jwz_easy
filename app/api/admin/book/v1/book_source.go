@@ -24,7 +24,7 @@ type BookSourceDetailRes struct {
 }
 
 type RequestSourceReq struct {
-	g.Meta  `path:"/book/source/:id/chapter" tags:"Admin,BookSource" method:"get" summary:"源站书籍详情"`
+	g.Meta  `path:"/book/source/:id/chapter" tags:"Admin,BookSource" method:"get" summary:"源站章节列表"`
 	ID      int `json:"id"`
 	IsForce int `json:"is_force" description:"是否强制请求"`
 }
@@ -35,7 +35,7 @@ type RequestSourceRes struct {
 }
 
 type UpdateBookSourceChaptersReq struct {
-	g.Meta  `path:"/book/source/:id/chapter" tags:"Admin,BookSource" method:"put" summary:"源站书籍详情"`
+	g.Meta  `path:"/book/source/:id/chapter" tags:"Admin,BookSource" method:"put" summary:"源站章节更新"`
 	ID      int             `json:"id"`
 	Chapter []model.Chapter `json:"chapter"`
 }
@@ -81,4 +81,15 @@ type DownloadChapterReq struct {
 }
 
 type DownloadChapterRes struct {
+}
+
+type BookSourceChapterDetailReq struct {
+	g.Meta   `path:"/book/source/:source_id/chapter/detail/:index" tags:"Admin,BookSource" method:"get" summary:"书籍源章节详情"`
+	SourceId int `p:"source_id"`
+	Index    int `p:"index" v:"required"`
+}
+
+type BookSourceChapterDetailRes struct {
+	Content string
+	Title   string
 }
