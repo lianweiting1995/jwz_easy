@@ -110,15 +110,6 @@ type BookDelRes struct {
 	g.Meta `mime:"application/json"`
 }
 
-type UpdateBookDetailReq struct {
-	g.Meta `path:"/book/:id/update-book-detail" tags:"Admin,Book" method:"get" summary:"从网络源更新书籍信息"`
-	ID     uint `p:"id"`
-}
-
-type UpdateBookDetailRes struct {
-	g.Meta `mime:"application/json"`
-}
-
 type CollectWebsReq struct {
 	g.Meta `path:"/book/collect-web" method:"get" tags:"Admin,Book,CollectWeb" summary:"站点列表"`
 }
@@ -176,4 +167,20 @@ type Pv struct {
 	Pv   uint   `json:"pv"`
 	Hour string `json:"hour"`
 	Date string `json:"date"`
+}
+
+type DownloadCoverReq struct {
+	g.Meta `path:"/book/cover/download" method:"post" tags:"Admin,Book" summary:"封面下载"`
+	BookId []int `p:"book_id" v:"required" description:"书籍ID"`
+}
+
+type DownloadCoverRes struct {
+}
+
+type RefreshBookReq struct {
+	g.Meta `path:"/book/refresh" method:"post" tags:"Admin,Book" summary:"刷新书籍"`
+	BookId []uint `p:"book_id" v:"required" description:"书籍ID"`
+}
+
+type RefreshBookRes struct {
 }

@@ -251,3 +251,8 @@ type ChapterListWithBookInput struct {
 	BookId uint
 	Book   *entity.Book
 }
+
+type DownloadCoverInput struct {
+	BookId uint
+	Cover  string
+}

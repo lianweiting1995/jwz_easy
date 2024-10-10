@@ -609,16 +609,23 @@ func (s *sCollect) GetContent(ctx context.Context, input model.CollectContentInp
 		result = reg.ReplaceAllString(result, replaceVal.Content)
 	}
 
-	// 剔除文中存在的请求链接网址
-	result = strings.ReplaceAll(result, input.Url, "")
-
-	result = strings.TrimSpace(result)
-
+	// 转为文本
 	docResult, err := goquery.NewDocumentFromReader(bytes.NewBufferString(result))
 	if err != nil {
 		return nil, gerror.Cause(err)
 	}
 	result = docResult.Text()
+
+	// 剔除文中存在的请求链接网址
+	result = strings.ReplaceAll(result, input.Url, "")
+	// 替换转义后的换行符
+	result = strings.ReplaceAll(result, "\\n", "\n")
+	// 去除左右空格
+	resultArr := strings.Split(result, "\n")
+	if len(resultArr) > 1 {
+		resultArr = helper.Iterate(resultArr, func(t string) string { return strings.TrimSpace(t) })
+		result = strings.Join(resultArr, "\n")
+	}
 
 	// 获取下一页内容数据
 	if customRule.Content.Page.Element != "" {

@@ -25,7 +25,9 @@ func (c *downloadBookCron) Exec(ctx context.Context) (err error) {
 	}
 	// 获取书籍列表
 	var books []entity.Book
-	err = dao.Book.Ctx(ctx).WhereBetween("id", data.StartId, data.EndId).Fields("id", "title").Scan(&books)
+	err = dao.Book.Ctx(ctx).WhereBetween("id", data.StartId, data.EndId).
+		Fields("id", "title", "download_book_source_id").
+		Scan(&books)
 	if err != nil {
 		return
 	}
@@ -44,7 +46,8 @@ func (c *downloadBookCron) Exec(ctx context.Context) (err error) {
 				<-ch
 			}()
 			err = q.SendJob(ctx, push_download_book_job.PushDownloadBookJobName, push_download_book_job.PushDownloadBookJobPayload{
-				BookId: book.Id,
+				BookId:       book.Id,
+				BookSourceId: book.DownloadBookSourceId,
 			})
 		}(book)
 	}

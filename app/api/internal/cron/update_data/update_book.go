@@ -4,15 +4,12 @@ import (
 	"encoding/json"
 	"jwz_easy/app/api/internal/const/book"
 	"jwz_easy/app/api/internal/dao"
-	"sync"
+	"jwz_easy/app/api/internal/service"
 	"time"
 
-	"github.com/gogf/gf/v2/frame/g"
 	"golang.org/x/net/context"
 
-	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/cron"
-	"jwz_easy/app/api/internal/job/update_book"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/entity"
 )
@@ -29,48 +26,29 @@ func (u *updateBookCron) Exec(ctx context.Context) (err error) {
 		return
 	}
 
-	q := queue.NewQueue()
-	ch := make(chan int, 3)
-	wg := &sync.WaitGroup{}
-
 	// 检索是否完结
 	var books []entity.Book
 	if data.Ids != nil {
 		err = dao.Book.Ctx(ctx).
-			Where("(cover = '' or last_chapter_name = '' or is_finish <> ? or last_update_at <= ?)", book.FinishEnd, time.Now().Add(-24*time.Hour).Format(time.DateTime)).
+			Where("(cover = '' or last_chapter_name = '' or is_finish <> ? or last_update_at <= ?)",
+				book.FinishEnd, time.Now().Add(-24*time.Hour).Format(time.DateTime)).
 			WhereIn("id", data.Ids).
-			Fields("id").
+			Fields("id", "last_book_source_id").
 			Scan(&books)
 	} else {
 		err = dao.Book.Ctx(ctx).
-			Where("(cover = '' or last_chapter_name = '' or is_finish <> ? or last_update_at <= ?)", book.FinishEnd, time.Now().Add(-24*time.Hour).Format(time.DateTime)).
+			Where("(cover = '' or last_chapter_name = '' or is_finish <> ? or last_update_at <= ?)",
+				book.FinishEnd, time.Now().Add(-24*time.Hour).Format(time.DateTime)).
 			WhereBetween("id", data.StartId, data.EndId).
-			Fields("id").
+			Fields("id", "last_book_source_id").
 			Scan(&books)
 	}
 	if err != nil {
 		return
 	}
 
-	for _, val := range books {
-		ch <- 1
-		wg.Add(1)
-		go func(book entity.Book) {
-			defer func() {
-				wg.Done()
-				<-ch
-			}()
-			err = q.SendJob(context.Background(), update_book.UpdateBookJobName, update_book.UpdateBookPayload{
-				BookId: book.Id,
-			})
-			if err != nil {
-				g.Log("cron").Errorf(ctx, "[update book] book [%d] push failed!!%+v", book.Id, err)
-				return
-			}
-		}(val)
-	}
-
-	wg.Wait()
+	// 投递刷新书籍队列
+	err = service.Book().RefreshBookInfoWithQueue(ctx, books)
 
 	return
 }

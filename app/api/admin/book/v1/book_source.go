@@ -76,8 +76,9 @@ type BookSourceSaveRes struct {
 
 type DownloadChapterReq struct {
 	g.Meta   `path:"/book/source/chapter-download" tags:"Admin,BookSource" method:"post" summary:"书籍下载指定的源"`
-	BookId   int `p:"book_id"`
-	SourceId int `p:"source_id"`
+	BookId   int    `p:"book_id"`
+	SourceId int    `p:"source_id"`
+	BookIds  []uint `p:"book_ids"`
 }
 
 type DownloadChapterRes struct {
@@ -90,6 +91,6 @@ type BookSourceChapterDetailReq struct {
 }
 
 type BookSourceChapterDetailRes struct {
-	Content string
-	Title   string
+	Content string `json:"content"`
+	Title   string `json:"title"`
 }

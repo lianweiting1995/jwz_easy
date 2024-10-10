@@ -95,13 +95,29 @@ func MultiRun[T any](list []T, count int, fn func(index int, t T) error) error {
 				wg.Done()
 				<-ch
 			}()
-			e := fn(index, t)
-			if err == nil && e != nil {
-				err = e
+			if err == nil {
+				e := fn(index, t)
+				if e != nil {
+					err = e
+				}
+			} else {
+				return
 			}
 		}(index, val)
 	}
 	wg.Wait()
 
 	return gerror.Cause(err)
+}
+
+// Filter 元素筛选
+func Filter[T any, R any](list []T, checkFn func(index int, t T) bool, itemFn func(index int, t T) R) []R {
+	var re []R
+	for index, val := range list {
+		if checkFn(index, val) {
+			re = append(re, itemFn(index, val))
+		}
+	}
+
+	return re
 }

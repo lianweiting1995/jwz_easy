@@ -26,6 +26,7 @@ func (u UpdateBookJob) Exec(ctx context.Context, data []byte) error {
 	_, err = service.Collect().BookInfoWithId(ctx, model.BookDataInput{
 		BookId:       uint32(payload.BookId),
 		CollectWebId: uint64(payload.CollectWebId),
+		BookSourceId: payload.BookSourceId,
 	})
 	if err != nil {
 		if errors.Is(err, err2.SourceEmptyErr) {
@@ -44,4 +45,5 @@ func NewIUpdateBookJob() job.IHandle {
 type UpdateBookPayload struct {
 	BookId       uint `json:"book_id"`
 	CollectWebId uint `json:"collect_web_id"`
+	BookSourceId int  `json:"book_source_id"`
 }

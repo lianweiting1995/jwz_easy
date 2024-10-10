@@ -15,7 +15,7 @@ var Listeners = []IListener{
 	NewDemo(),
 	NewIBookLogListener(),
 	NewIBookSourceListener(),
-	NewIGoFundCacheListener(),
+	//NewIGoFundCacheListener(),
 	NewIRequestCollectWebListener(),
 	NewICollectBookAnalysisListener(),
 }

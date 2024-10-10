@@ -5,9 +5,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/gogf/gf/v2/os/gfile"
 	event2 "jwz_easy/app/api/internal/composer/event"
+	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/event"
 	"jwz_easy/app/api/internal/helper"
+	"jwz_easy/app/api/internal/job/download_pic"
+	"jwz_easy/app/api/internal/job/push_download_book_job"
+	"jwz_easy/app/api/internal/job/update_book"
 	"jwz_easy/app/api/internal/model/do"
 	"net/url"
 	"reflect"
@@ -1181,4 +1186,153 @@ func (s *sBook) IsFinish(ctx context.Context, t time.Time) (int, bool) {
 	}
 
 	return code, status
+}
+
+// DownloadBookCoverWithQueue 封面下载
+func (s *sBook) DownloadBookCoverWithQueue(ctx context.Context, input model.DownloadCoverInput) error {
+	// 获取存放的路径
+	savePath := g.Cfg().MustGet(ctx, "book.cover_path").String()
+	q := queue.NewQueue()
+
+	urlParse, err := url.Parse(input.Cover)
+	if err != nil {
+		return gerror.Cause(err)
+	}
+
+	fileName := "cover"
+	ext := gfile.Ext(input.Cover)
+	allowSuffix := []string{"jpg", "jpeg", "png", "webp"}
+	if slices.Contains[[]string, string](allowSuffix, strings.ToLower(ext)) {
+		fileName = fmt.Sprintf("cover.%s", ext)
+	}
+
+	// 重新格式化，处理域名
+	var collectWeb entity.CollectWeb
+	err = service.CollectWeb().FirstCacheWithDomain(ctx, urlParse.Host, &collectWeb)
+	if err != nil {
+		return gerror.Cause(err)
+	}
+	requestUrl, err := service.CollectWeb().FormatRequestUrl(ctx, model.FormatRequestInput{
+		Url:        input.Cover,
+		CollectWeb: &collectWeb,
+	})
+	if err != nil {
+		return gerror.Cause(err)
+	}
+
+	err = q.SendJob(context.Background(), download_pic.DownloadPicJobName, download_pic.DownloadPicPayload{
+		SourcePic: requestUrl,
+		SavePath:  fmt.Sprintf("/%s/%08d", strings.Trim(savePath, "/"), input.BookId),
+		FileName:  fileName,
+		Type:      download_pic.BookCover,
+		BookId:    input.BookId,
+		IsProxy:   collectWeb.IsUseProxy == collect_web.IsUseProxyTrue,
+	})
+
+	return gerror.Cause(err)
+}
+
+// RefreshBookInfoWithQueue 刷新书籍信息
+func (s *sBook) RefreshBookInfoWithQueue(ctx context.Context, books []entity.Book) error {
+	if books == nil || len(books) == 0 {
+		return nil
+	}
+	sourceIds := helper.Filter[entity.Book, uint64](books, func(index int, t entity.Book) bool {
+		return t.DownloadBookSourceId != 0
+	}, func(index int, t entity.Book) uint64 {
+		return t.LastBookSourceId
+	})
+
+	if sourceIds != nil {
+		sourceIds = helper.Unique[uint64, uint64](sourceIds, func(item uint64) uint64 {
+			return item
+		})
+		// 获取开启的站点ID
+		collectWeb, err := service.CollectWeb().GetShowCollectWebs(ctx)
+		if err != nil {
+			return gerror.Cause(err)
+		}
+		collectWebIds := helper.Iterate[entity.CollectWeb, uint](collectWeb, func(web entity.CollectWeb) uint {
+			return web.Id
+		})
+		var sources []entity.BookSource
+		err = dao.BookSource.Ctx(ctx).WhereIn("id", sourceIds).
+			Fields("id", "collect_web_id").
+			Scan(&sources)
+		if err != nil {
+			return gerror.Cause(err)
+		}
+		sourceIds = helper.Filter[entity.BookSource, uint64](sources, func(index int, t entity.BookSource) bool {
+			return slices.Contains(collectWebIds, t.CollectWebId)
+		}, func(index int, t entity.BookSource) uint64 {
+			return uint64(t.Id)
+		})
+	}
+
+	q := queue.NewQueue()
+	err := helper.MultiRun(books, 10, func(index int, t entity.Book) error {
+		sourceId := 0
+		if slices.Contains(sourceIds, t.LastBookSourceId) {
+			sourceId = int(t.LastBookSourceId)
+		}
+		return q.SendJob(ctx, update_book.UpdateBookJobName, update_book.UpdateBookPayload{
+			BookId:       t.Id,
+			BookSourceId: sourceId,
+		})
+	})
+
+	return gerror.Cause(err)
+}
+
+// DownloadBookChapterWithQueue 章节下载
+func (s *sBook) DownloadBookChapterWithQueue(ctx context.Context, books []entity.Book) error {
+	if books == nil || len(books) == 0 {
+		return nil
+	}
+	sourceIds := helper.Filter[entity.Book, uint64](books, func(index int, t entity.Book) bool {
+		return t.DownloadBookSourceId != 0
+	}, func(index int, t entity.Book) uint64 {
+		return t.LastBookSourceId
+	})
+
+	if sourceIds != nil {
+		sourceIds = helper.Unique[uint64, uint64](sourceIds, func(item uint64) uint64 {
+			return item
+		})
+		// 获取开启的站点ID
+		collectWeb, err := service.CollectWeb().GetShowCollectWebs(ctx)
+		if err != nil {
+			return gerror.Cause(err)
+		}
+		collectWebIds := helper.Iterate[entity.CollectWeb, uint](collectWeb, func(web entity.CollectWeb) uint {
+			return web.Id
+		})
+		var sources []entity.BookSource
+		err = dao.BookSource.Ctx(ctx).WhereIn("id", sourceIds).
+			Fields("id", "collect_web_id").
+			Scan(&sources)
+		if err != nil {
+			return gerror.Cause(err)
+		}
+		sourceIds = helper.Filter[entity.BookSource, uint64](sources, func(index int, t entity.BookSource) bool {
+			return slices.Contains(collectWebIds, t.CollectWebId)
+		}, func(index int, t entity.BookSource) uint64 {
+			return uint64(t.Id)
+		})
+	}
+
+	q := queue.NewQueue()
+
+	err := helper.MultiRun(books, 10, func(index int, t entity.Book) error {
+		sourceId := 0
+		if slices.Contains(sourceIds, t.LastBookSourceId) {
+			sourceId = t.DownloadBookSourceId
+		}
+		return q.SendJob(ctx, push_download_book_job.PushDownloadBookJobName, push_download_book_job.PushDownloadBookJobPayload{
+			BookId:       t.Id,
+			BookSourceId: sourceId,
+		})
+	})
+
+	return gerror.Cause(err)
 }

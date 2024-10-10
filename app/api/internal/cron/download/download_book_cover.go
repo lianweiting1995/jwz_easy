@@ -3,20 +3,12 @@ package download_book
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"github.com/gogf/gf/v2/frame/g"
-	"github.com/gogf/gf/v2/os/gfile"
-	"jwz_easy/app/api/internal/composer/queue"
-	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/cron"
 	"jwz_easy/app/api/internal/dao"
-	"jwz_easy/app/api/internal/job/download_pic"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
-	"net/url"
-	"slices"
-	"strings"
 	"sync"
 )
 
@@ -41,10 +33,6 @@ func (c *downloadBookCoverCron) Exec(ctx context.Context) (err error) {
 		return
 	}
 
-	// 获取存放的路径
-	savePath := g.Cfg().MustGet(ctx, "book.cover_path").String()
-	q := queue.NewQueue()
-
 	ch := make(chan int, 100)
 	wg := sync.WaitGroup{}
 
@@ -57,40 +45,11 @@ func (c *downloadBookCoverCron) Exec(ctx context.Context) (err error) {
 				<-*ch
 			}()
 
-			urlParse, err := url.Parse(book.Cover)
-			if err != nil {
-				return
-			}
-
-			fileName := "cover"
-			ext := gfile.Ext(book.Cover)
-			allowSuffix := []string{"jpg", "jpeg", "png", "webp"}
-			if slices.Contains[[]string, string](allowSuffix, strings.ToLower(ext)) {
-				fileName = fmt.Sprintf("cover.%s", ext)
-			}
-
-			// 重新格式化，处理域名
-			var collectWeb entity.CollectWeb
-			err = service.CollectWeb().FirstCacheWithDomain(ctx, urlParse.Host, &collectWeb)
-			if err != nil {
-				return
-			}
-			requestUrl, err := service.CollectWeb().FormatRequestUrl(ctx, model.FormatRequestInput{
-				Url:        book.Cover,
-				CollectWeb: &collectWeb,
+			err = service.Book().DownloadBookCoverWithQueue(ctx, model.DownloadCoverInput{
+				BookId: book.Id,
+				Cover:  book.Cover,
 			})
-			if err != nil {
-				return
-			}
 
-			err = q.SendJob(context.Background(), download_pic.DownloadPicJobName, download_pic.DownloadPicPayload{
-				SourcePic: requestUrl,
-				SavePath:  fmt.Sprintf("/%s/%08d", strings.Trim(savePath, "/"), book.Id),
-				FileName:  fileName,
-				Type:      download_pic.BookCover,
-				BookId:    book.Id,
-				IsProxy:   collectWeb.IsUseProxy == collect_web.IsUseProxyTrue,
-			})
 			if err != nil {
 				g.Log("cron").Errorf(ctx, "[download book cover] book [%d] send job failed!!%+v", book.Id, err)
 			}
