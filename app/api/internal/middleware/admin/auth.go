@@ -16,7 +16,7 @@ func MiddlewareAuth(r *ghttp.Request) {
 				Msg  string      `json:"msg"`
 				Data interface{} `json:"data"`
 			}{
-				Code: -1,
+				Code: -1000,
 				Msg:  err.Error(),
 			})
 			return
@@ -27,7 +27,7 @@ func MiddlewareAuth(r *ghttp.Request) {
 			Msg  string      `json:"msg"`
 			Data interface{} `json:"data"`
 		}{
-			Code: -1,
+			Code: -1000,
 			Msg:  "用户未登录",
 		})
 		return

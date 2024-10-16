@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"github.com/gogf/gf/v2/database/gredis"
 	err2 "jwz_easy/app/api/internal/err"
+	"strconv"
 	"time"
 
 	"github.com/gogf/gf/v2/errors/gerror"
@@ -40,7 +41,7 @@ func (c UserClaims) GetToken(ctx context.Context, uid int64) (string, error) {
 			NotBefore: jwt.NewNumericDate(time.Now()),
 			Issuer:    jwtCfg.Issuer,
 			Subject:   jwtCfg.Sub,
-			ID:        "0",
+			ID:        strconv.Itoa(int(uid)),
 			Audience:  []string{},
 		},
 	}

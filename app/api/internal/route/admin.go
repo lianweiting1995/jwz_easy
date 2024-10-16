@@ -21,7 +21,7 @@ func AdminGroup(s *ghttp.Server) {
 	s.Group("/admin_api/v1", func(group *ghttp.RouterGroup) {
 		group.Middleware(
 			middleware.MiddlewareCors,
-			//admin.MiddlewareAuth,
+			admin.MiddlewareAuth,
 			admin.MiddlewareHandlerResponse,
 		).Bind(book.NewV1(), collect_web.NewV1(), job.NewV1(), system.NewV1(), asynq.NewV1(), dashboard.NewV1())
 	})
