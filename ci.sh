@@ -26,5 +26,6 @@ docker run -d \
     -v "${DISK_MOUNT_SRC}:${DISK_MOUNT_DEST}" \
     -p "18010:8010" \
     -p "19876:9876" \
+    --restart on-failure \
     "${IMAGE_NAME}"
 echo "SUCCESS~"
