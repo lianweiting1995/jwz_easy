@@ -34,9 +34,9 @@ func (c *ControllerV1) File(ctx context.Context, req *v1.FileReq) (res *v1.FileR
 			return nil, gerror.New("invalid file type")
 		}
 		// 文件保存
-		fileName, err := f.Save(g.Cfg().MustGet(ctx, "file.path").String()+"/cover", true)
+		fileName, err := f.Save(g.Cfg().MustGet(ctx, "file.path").String()+"/image", true)
 		if err == nil {
-			releatePath = g.Cfg().MustGet(ctx, "file.domain").String() + "/cover/" + fileName
+			releatePath = g.Cfg().MustGet(ctx, "file.domain").String() + "/upload-file/image/" + fileName
 		}
 	default:
 		err = gerror.New("invalid type")

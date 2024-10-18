@@ -21,6 +21,8 @@ type Book struct {
 	CoverPath            string      `json:"cover_path"              ` // 下载的封面路径
 	IsFinish             int         `json:"is_finish"               ` // 是否完结：1=完结,2=连载中,3=已断更
 	IsDownload           uint        `json:"is_download"             ` // 下载状态：1=等待下载,2=下载完成
+	IsRecommend          int         `json:"is_recommend"            ` // 是否推荐：0=待推荐，1=推荐
+	IsShow               int         `json:"is_show"                 ` // 是否展示：0=关闭展示,1=展示
 	DownloadChapters     string      `json:"download_chapters"       ` // 下载的章节数据：[{index: 索引值, title: 标题, path: 下载相对路径}]
 	DownloadBookSourceId int         `json:"download_book_source_id" ` // 下载的源ID
 	AddAt                *gtime.Time `json:"add_at"                  ` // 加入时间

@@ -11,6 +11,10 @@ import (
 // Iterate 迭代器，用户返回列表中的数据
 func Iterate[T any, R any](list []T, handle func(T) R) []R {
 	var result []R
+
+	if list == nil {
+		return result
+	}
 	for _, val := range list {
 		result = append(result, handle(val))
 	}

@@ -3,20 +3,24 @@ package v1
 import "github.com/gogf/gf/v2/frame/g"
 
 type BookListReq struct {
-	g.Meta       `path:"/book" tags:"Admin,Book" method:"get" summary:"书籍列表"`
-	Keyword      string `p:"keyword" description:"检索内容"`
-	KeywordType  string `p:"keyword_type" v:"in:title,author,id" description:"检索类型"`
-	Page         int    `p:"page" v:"required"`
-	PageSize     int    `p:"page_size" v:"required|max:100"`
-	Match        int    `p:"match" description:"匹配模式：0=前缀匹配,1=全局匹配"`
-	CollectWebId int    `p:"collect_web_id" description:"站点ID"`
-	CategoryId   int    `p:"category_id" description:"分类ID"`
-	TagId        int    `p:"tag_id" description:"标签ID"`
-	SortField    string `p:"sort_field" v:"in:id,updated_at,created_at"`
-	SortOrder    string `p:"sort_order" v:"in:descend,ascend"`
-	AuthorId     int    `p:"author_id" description:"作者ID"`
-	ID           int    `p:"id" description:"指定的数据ID"`
-	IsRecommend  bool   `p:"is_recommend" description:"是否为推荐数据"`
+	g.Meta            `path:"/book" tags:"Admin,Book" method:"get" summary:"书籍列表"`
+	Keyword           string `p:"keyword" description:"检索内容"`
+	KeywordType       string `p:"keyword_type" v:"in:title,author,id" description:"检索类型"`
+	Page              int    `p:"page" v:"required"`
+	PageSize          int    `p:"page_size" v:"required|max:100"`
+	Match             int    `p:"match" description:"匹配模式：0=前缀匹配,1=全局匹配"`
+	CollectWebId      int    `p:"collect_web_id" description:"站点ID"`
+	CategoryId        int    `p:"category_id" description:"分类ID"`
+	TagId             int    `p:"tag_id" description:"标签ID"`
+	SortField         string `p:"sort_field" v:"in:id,updated_at,created_at"`
+	SortOrder         string `p:"sort_order" v:"in:descend,ascend"`
+	AuthorId          int    `p:"author_id" description:"作者ID"`
+	ID                int    `p:"id" description:"指定的数据ID"`
+	IsRecommend       bool   `p:"is_recommend" description:"是否为推荐数据"`
+	WaitUpdate        bool   `p:"wait_update" description:"等待更新"`
+	StartLastUpdateAt string `p:"start_last_update_at" description:"更新日期的起始检索位置"`
+	EndLastUpdateAt   string `p:"end_last_update_at" description:"更新日期的终止检索位置"`
+	IsShow            bool   `p:"is_show" description:"是否下架"`
 }
 
 type BookListRes struct {
@@ -32,7 +36,9 @@ type Book struct {
 	Author             string     `json:"author" description:"作者"`
 	AuthorId           uint       `json:"author_id"`
 	Cover              string     `json:"cover"`
-	IsFinish           int        `json:"is_finish"`
+	IsFinish           int        `json:"is_finish" description:"是否完结"`
+	IsShow             int        `json:"is_show" description:"是否展示"`
+	IsRecommend        int        `json:"is_recommend" description:"是否推荐"`
 	LastUpdateAt       string     `json:"last_update_at"`
 	CreateAt           string     `json:"created_at"`
 	UpdateAt           string     `json:"updated_at"`
@@ -69,15 +75,8 @@ type BookDetailReq struct {
 type BookDetailRes Book
 
 type BookCreateReq struct {
-	g.Meta      `path:"/book" tags:"Admin,Book" method:"post" summary:"创建书籍"`
-	Title       string   `p:"title" v:"required" description:"标题"`
-	Description string   `p:"description" description:"简介"`
-	Cover       string   `p:"cover" description:"封面"`
-	Author      string   `p:"author" v:"required" description:"作者"`
-	IsFinish    int      `p:"is_finish" v:"required|in:1,2" description:"书籍状态：1=已完结,2=连载中"`
-	Sources     []string `p:"sources" v:"required" description:"书籍源"`
-	Tags        []string `p:"tags" description:"书籍标签"`
-	CategoryId  int      `p:"categoryId" description:"书籍分类"`
+	g.Meta   `path:"/book" tags:"Admin,Book" method:"post" summary:"创建书籍"`
+	BookMeta // 书籍源信息
 }
 
 type BookCreateRes struct {
@@ -85,16 +84,29 @@ type BookCreateRes struct {
 	ID     int `json:"id"`
 }
 
+type BookMeta struct {
+	Title       string       `p:"title" v:"required" description:"标题"`
+	Description string       `p:"description" description:"简介"`
+	Cover       string       `p:"cover" description:"封面"`
+	Author      string       `p:"author" description:"作者"`
+	IsFinish    int          `p:"is_finish" v:"in:1,2" description:"书籍状态：1=已完结,2=连载中,3=已断更"`
+	Tags        []string     `p:"tags" description:"书籍标签"`
+	CategoryId  int          `p:"categoryId" v:"required" description:"书籍分类"`
+	Source      []BookSource `p:"source" description:"书籍来源"`
+	IsShow      int          `p:"is_show" v:"in:0,1" description:"是否上架"`
+	IsRecommend int          `p:"is_recommend" v:"in:0,1" description:"是否上架"`
+}
+
 type BookSaveReq struct {
-	g.Meta      `path:"/book/:id" tags:"Admin,Book" method:"put" summary:"更新书籍数据"`
-	ID          uint     `p:"id" v:"required"`
-	Title       string   `p:"title" v:"required" description:"标题"`
-	Description string   `p:"description" description:"简介"`
-	Cover       string   `p:"cover" description:"封面"`
-	Author      string   `p:"author" description:"作者"`
-	IsFinish    int      `p:"is_finish" v:"in:1,2" description:"书籍状态：1=已完结,2=连载中"`
-	Tags        []string `p:"tags" description:"书籍标签"`
-	CategoryId  int      `p:"categoryId" description:"书籍分类"`
+	g.Meta   `path:"/book/:id" tags:"Admin,Book" method:"put" summary:"更新书籍数据"`
+	BookMeta      // 书籍源信息
+	ID       uint `p:"id" v:"required"`
+}
+
+type BookSource struct {
+	Id           int    `p:"id" description:"源ID"`
+	Url          string `p:"url" v:"required" description:"采集的源站链接"`
+	CollectWebId int    `p:"collect_web_id" v:"required" description:"采集的源站地址"`
 }
 
 type BookSaveRes struct {
@@ -183,4 +195,10 @@ type RefreshBookReq struct {
 }
 
 type RefreshBookRes struct {
+}
+
+type RecommendBookRes struct {
+	g.Meta `path:"/book/recommend" method:"post" tags:"Admin,Book" summary:"书籍推荐"`
+	BookId []uint `p:"book_id" v:"required" description:"书籍ID"`
+	Status bool   `p:"status" description:"推荐状态：true=进入推荐,false=关闭推荐"`
 }

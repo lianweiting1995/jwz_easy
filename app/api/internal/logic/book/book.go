@@ -871,6 +871,18 @@ func (s *sBook) SaveBook(ctx context.Context, input model.SaveBookInput) (*model
 	// 获取要保存的分类信息
 	category := input.Category
 
+	// 是否展示
+	var isShow = book2.IsShowTrue
+	if input.IsShow != nil {
+		isShow = *input.IsShow
+	}
+
+	// 是否推荐
+	var isRecommend = book2.IsRecommendFalse
+	if input.IsRecommend != nil {
+		isRecommend = *input.IsRecommend
+	}
+
 	// 获取作者信息
 	var author entity.Author
 	err := dao.Author.Ctx(ctx).Where("name = ?", input.Author).Scan(&author)
@@ -1011,6 +1023,8 @@ func (s *sBook) SaveBook(ctx context.Context, input model.SaveBookInput) (*model
 				AddAt:            gtime.New(input.AddTime),
 				LastUpdateAt:     gtime.New(input.UpTime),
 				DownloadChapters: "[]",
+				IsShow:           isShow,
+				IsRecommend:      isRecommend,
 			}).Insert()
 			if err == nil {
 				bookId, err := bookResult.LastInsertId()
@@ -1034,6 +1048,8 @@ func (s *sBook) SaveBook(ctx context.Context, input model.SaveBookInput) (*model
 				IsFinish:      bookIsFinish,
 				CollectBookId: input.BookSourceId,
 				AuthorId:      author.Id,
+				IsShow:        isShow,
+				IsRecommend:   isRecommend,
 			})
 			if err != nil {
 				return err

@@ -206,6 +206,8 @@ type SaveBookInput struct {
 	AddTime      int64  // 添加时间
 	UpTime       string // 更新时间
 	BookAllVisit int    // 浏览量
+	IsShow       *int   // 是否展示
+	IsRecommend  *int   // 是否推荐
 }
 
 type BookSource struct {

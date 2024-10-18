@@ -23,6 +23,8 @@ type Book struct {
 	CoverPath            interface{} // 下载的封面路径
 	IsFinish             interface{} // 是否完结：1=完结,2=连载中,3=已断更
 	IsDownload           interface{} // 下载状态：1=等待下载,2=下载完成
+	IsRecommend          interface{} // 是否推荐：0=待推荐，1=推荐
+	IsShow               interface{} // 是否展示：0=关闭展示,1=展示
 	DownloadChapters     interface{} // 下载的章节数据：[{index: 索引值, title: 标题, path: 下载相对路径}]
 	DownloadBookSourceId interface{} // 下载的源ID
 	AddAt                *gtime.Time // 加入时间

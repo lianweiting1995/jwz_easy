@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/gogf/gf/v2/errors/gerror"
+	"jwz_easy/app/api/internal/const/book"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/helper"
@@ -40,6 +41,19 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 		)
 	}
 
+	// 检索等待更新的数据
+	if req.WaitUpdate {
+		d = d.WhereNull("last_update_at")
+	} else {
+		// 筛选指定区间的数据
+		if req.StartLastUpdateAt != "" {
+			d = d.WhereGTE("last_update_at", fmt.Sprintf("%s 00:00:00", req.StartLastUpdateAt))
+		}
+		if req.EndLastUpdateAt != "" {
+			d = d.WhereLTE("last_update_at", fmt.Sprintf("%s 23:59:59", req.EndLastUpdateAt))
+		}
+	}
+
 	if req.SortField != "" {
 		if req.SortOrder == "ascend" {
 			d = d.OrderAsc(req.SortField)
@@ -73,7 +87,11 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 	}
 
 	if req.IsRecommend {
-		d = d.WhereIn("id", dao.BookRecommend.Ctx(ctx).Fields("book_id"))
+		d = d.Where("is_recommend = ?", book.IsRecommendTrue)
+	}
+
+	if req.IsShow {
+		d = d.Where("is_show = ?", book.IsShowTrue)
 	}
 
 	count, err := d.Count()
@@ -141,12 +159,13 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 
 func formatBook(ctx context.Context, book bookDetail) v1.Book {
 	return v1.Book{
-		ID:                 book.Id,
-		Title:              book.Title,
-		Desc:               book.Description,
-		AuthorId:           book.AuthorId,
-		Cover:              service.Book().GetCover(ctx, book.Book),
-		IsFinish:           book.IsFinish,
+		ID:       book.Id,
+		Title:    book.Title,
+		Desc:     book.Description,
+		AuthorId: book.AuthorId,
+		Cover:    service.Book().GetCover(ctx, book.Book),
+		IsFinish: book.IsFinish,
+
 		LastUpdateAt:       book.LastUpdateAt.String(),
 		CreateAt:           book.CreatedAt.String(),
 		UpdateAt:           book.UpdatedAt.String(),

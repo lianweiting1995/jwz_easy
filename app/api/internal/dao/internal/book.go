@@ -31,6 +31,8 @@ type BookColumns struct {
 	CoverPath            string // 下载的封面路径
 	IsFinish             string // 是否完结：1=完结,2=连载中,3=已断更
 	IsDownload           string // 下载状态：1=等待下载,2=下载完成
+	IsRecommend          string // 是否推荐：0=待推荐，1=推荐
+	IsShow               string // 是否展示：0=关闭展示,1=展示
 	DownloadChapters     string // 下载的章节数据：[{index: 索引值, title: 标题, path: 下载相对路径}]
 	DownloadBookSourceId string // 下载的源ID
 	AddAt                string // 加入时间
@@ -55,6 +57,8 @@ var bookColumns = BookColumns{
 	CoverPath:            "cover_path",
 	IsFinish:             "is_finish",
 	IsDownload:           "is_download",
+	IsRecommend:          "is_recommend",
+	IsShow:               "is_show",
 	DownloadChapters:     "download_chapters",
 	DownloadBookSourceId: "download_book_source_id",
 	AddAt:                "add_at",
