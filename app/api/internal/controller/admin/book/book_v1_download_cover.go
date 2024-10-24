@@ -22,7 +22,7 @@ func (c *ControllerV1) DownloadCover(ctx context.Context, req *v1.DownloadCoverR
 
 	err = helper.MultiRun(books, 10, func(index int, t entity.Book) error {
 		if t.Cover == "" {
-			return gerror.New("cover is empty")
+			return nil
 		}
 		err = service.Book().DownloadBookCoverWithQueue(ctx, model.DownloadCoverInput{
 			BookId: t.Id,
