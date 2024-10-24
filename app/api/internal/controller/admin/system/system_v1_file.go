@@ -36,7 +36,7 @@ func (c *ControllerV1) File(ctx context.Context, req *v1.FileReq) (res *v1.FileR
 		// 文件保存
 		fileName, err := f.Save(g.Cfg().MustGet(ctx, "file.path").String()+"/image", true)
 		if err == nil {
-			releatePath = g.Cfg().MustGet(ctx, "file.domain").String() + "/upload-file/image/" + fileName
+			releatePath = g.Cfg().MustGet(ctx, "file.domain").String() + "/image/" + fileName
 		}
 	default:
 		err = gerror.New("invalid type")

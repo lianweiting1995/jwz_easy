@@ -26,7 +26,7 @@ func (c *ControllerV1) RecentlyRead(ctx context.Context, req *v1.RecentlyReadReq
 	var books []entity.Book
 	err = dao.Book.Ctx(ctx).
 		WhereIn("id", bookLogDao.Fields("book_id")).
-		Fields("id", "title", "author_id", "cover", "cover_path", "last_update_at").
+		Fields("id", "title", "author_id", "cover", "cover_path", "last_update_at", "is_show", "is_recommend").
 		Scan(&books)
 	if err != nil {
 		return nil, gerror.Cause(err)

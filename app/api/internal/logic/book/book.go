@@ -1225,15 +1225,18 @@ func (s *sBook) DownloadBookCoverWithQueue(ctx context.Context, input model.Down
 	// 重新格式化，处理域名
 	var collectWeb entity.CollectWeb
 	err = service.CollectWeb().FirstCacheWithDomain(ctx, urlParse.Host, &collectWeb)
-	if err != nil {
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return gerror.Cause(err)
 	}
-	requestUrl, err := service.CollectWeb().FormatRequestUrl(ctx, model.FormatRequestInput{
-		Url:        input.Cover,
-		CollectWeb: &collectWeb,
-	})
-	if err != nil {
-		return gerror.Cause(err)
+	requestUrl := input.Cover
+	if collectWeb.Id != 0 {
+		requestUrl, err = service.CollectWeb().FormatRequestUrl(ctx, model.FormatRequestInput{
+			Url:        input.Cover,
+			CollectWeb: &collectWeb,
+		})
+		if err != nil {
+			return gerror.Cause(err)
+		}
 	}
 
 	err = q.SendJob(context.Background(), download_pic.DownloadPicJobName, download_pic.DownloadPicPayload{

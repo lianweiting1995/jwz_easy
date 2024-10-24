@@ -16,11 +16,11 @@ type BookListReq struct {
 	SortOrder         string `p:"sort_order" v:"in:descend,ascend"`
 	AuthorId          int    `p:"author_id" description:"作者ID"`
 	ID                int    `p:"id" description:"指定的数据ID"`
-	IsRecommend       bool   `p:"is_recommend" description:"是否为推荐数据"`
+	IsRecommend       *int   `p:"is_recommend" description:"nil=全部,0=未推荐,1=推荐"`
 	WaitUpdate        bool   `p:"wait_update" description:"等待更新"`
 	StartLastUpdateAt string `p:"start_last_update_at" description:"更新日期的起始检索位置"`
 	EndLastUpdateAt   string `p:"end_last_update_at" description:"更新日期的终止检索位置"`
-	IsShow            bool   `p:"is_show" description:"是否下架"`
+	IsShow            *int   `p:"is_show" description:"nil=全部,0=下架,1=上架"`
 }
 
 type BookListRes struct {
@@ -30,23 +30,23 @@ type BookListRes struct {
 }
 
 type Book struct {
-	ID                 uint       `json:"id" description:"ID"`
-	Title              string     `json:"title" description:"标题"`
-	Desc               string     `json:"desc" description:"简介"`
-	Author             string     `json:"author" description:"作者"`
-	AuthorId           uint       `json:"author_id"`
-	Cover              string     `json:"cover"`
-	IsFinish           int        `json:"is_finish" description:"是否完结"`
-	IsShow             int        `json:"is_show" description:"是否展示"`
-	IsRecommend        int        `json:"is_recommend" description:"是否推荐"`
-	LastUpdateAt       string     `json:"last_update_at"`
-	CreateAt           string     `json:"created_at"`
-	UpdateAt           string     `json:"updated_at"`
-	Sources            []Source   `json:"sources"`              // 源
-	Categories         []Category `json:"categories"`           // 分类
-	Tags               []Tag      `json:"tags"`                 // 标签
-	DownloadChapterLen int        `json:"download_chapter_len"` // 章节长度
-	DownloadSourceId   int        `json:"download_source_id"`   // 下载的源ID
+	ID                 uint     `json:"id" description:"ID"`
+	Title              string   `json:"title" description:"标题"`
+	Desc               string   `json:"desc" description:"简介"`
+	Author             string   `json:"author" description:"作者"`
+	AuthorId           uint     `json:"author_id"`
+	Cover              string   `json:"cover"`
+	IsFinish           int      `json:"is_finish" description:"是否完结"`
+	IsShow             int      `json:"is_show" description:"是否展示"`
+	IsRecommend        int      `json:"is_recommend" description:"是否推荐"`
+	LastUpdateAt       string   `json:"last_update_at"`
+	CreateAt           string   `json:"created_at"`
+	UpdateAt           string   `json:"updated_at"`
+	Sources            []Source `json:"sources"`              // 源
+	Category           Category `json:"category"`             // 分类
+	Tags               []Tag    `json:"tags"`                 // 标签
+	DownloadChapterLen int      `json:"download_chapter_len"` // 章节长度
+	DownloadSourceId   int      `json:"download_source_id"`   // 下载的源ID
 }
 
 type Category struct {
@@ -88,11 +88,11 @@ type BookMeta struct {
 	Title       string       `p:"title" v:"required" description:"标题"`
 	Description string       `p:"description" description:"简介"`
 	Cover       string       `p:"cover" description:"封面"`
-	Author      string       `p:"author" description:"作者"`
-	IsFinish    int          `p:"is_finish" v:"in:1,2" description:"书籍状态：1=已完结,2=连载中,3=已断更"`
+	Author      string       `p:"author" v:"required" description:"作者"`
+	IsFinish    int          `p:"is_finish" v:"required|in:1,2,3" description:"书籍状态：1=已完结,2=连载中,3=已断更"`
 	Tags        []string     `p:"tags" description:"书籍标签"`
-	CategoryId  int          `p:"categoryId" v:"required" description:"书籍分类"`
-	Source      []BookSource `p:"source" description:"书籍来源"`
+	CategoryId  int          `p:"category_id" v:"required" description:"书籍分类"`
+	Source      []BookSource `p:"source" v:"required" description:"书籍来源"`
 	IsShow      int          `p:"is_show" v:"in:0,1" description:"是否上架"`
 	IsRecommend int          `p:"is_recommend" v:"in:0,1" description:"是否上架"`
 }
@@ -197,8 +197,12 @@ type RefreshBookReq struct {
 type RefreshBookRes struct {
 }
 
-type RecommendBookRes struct {
-	g.Meta `path:"/book/recommend" method:"post" tags:"Admin,Book" summary:"书籍推荐"`
+type BookFieldUpdateReq struct {
+	g.Meta `path:"/book/field_update" method:"post" tags:"Admin,Book" summary:"书籍指定字段更新"`
 	BookId []uint `p:"book_id" v:"required" description:"书籍ID"`
-	Status bool   `p:"status" description:"推荐状态：true=进入推荐,false=关闭推荐"`
+	Value  int    `p:"value" v:"required" description:"值"`
+	Field  string `p:"field" v:"required|in:is_show,is_recommend,is_finish" description:"字段名"`
+}
+
+type BookFieldUpdateRes struct {
 }

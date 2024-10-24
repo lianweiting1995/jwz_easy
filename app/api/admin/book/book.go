@@ -23,6 +23,7 @@ type IBookV1 interface {
 	BookPv(ctx context.Context, req *v1.BookPvReq) (res *v1.BookPvRes, err error)
 	DownloadCover(ctx context.Context, req *v1.DownloadCoverReq) (res *v1.DownloadCoverRes, err error)
 	RefreshBook(ctx context.Context, req *v1.RefreshBookReq) (res *v1.RefreshBookRes, err error)
+	BookFieldUpdate(ctx context.Context, req *v1.BookFieldUpdateReq) (res *v1.BookFieldUpdateRes, err error)
 	BookDownload(ctx context.Context, req *v1.BookDownloadReq) (res *v1.BookDownloadRes, err error)
 	BookDownloadDel(ctx context.Context, req *v1.BookDownloadDelReq) (res *v1.BookDownloadDelRes, err error)
 	BookDownloadChapter(ctx context.Context, req *v1.BookDownloadChapterReq) (res *v1.BookDownloadChapterRes, err error)

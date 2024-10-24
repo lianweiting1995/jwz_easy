@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"github.com/gogf/gf/v2/errors/gerror"
-	"jwz_easy/app/api/internal/const/book"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/helper"
@@ -86,12 +85,12 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 		d = d.Where("author_id = ?", req.AuthorId)
 	}
 
-	if req.IsRecommend {
-		d = d.Where("is_recommend = ?", book.IsRecommendTrue)
+	if req.IsRecommend != nil {
+		d = d.Where("is_recommend = ?", req.IsRecommend)
 	}
 
-	if req.IsShow {
-		d = d.Where("is_show = ?", book.IsShowTrue)
+	if req.IsShow != nil {
+		d = d.Where("is_show = ?", req.IsShow)
 	}
 
 	count, err := d.Count()
@@ -105,7 +104,8 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 	}
 
 	err = d.Fields("id", "is_finish", "description", "title", "author_id", "cover", "cover_path",
-		"last_update_at", "created_at", "updated_at", "JSON_LENGTH(download_chapters) as chapter_len", "download_book_source_id").
+		"last_update_at", "created_at", "updated_at", "JSON_LENGTH(download_chapters) as chapter_len",
+		"download_book_source_id", "is_show", "is_recommend").
 		OrderDesc("id").Page(req.Page, req.PageSize).Scan(&bookList)
 	if err != nil {
 		return
@@ -159,12 +159,14 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 
 func formatBook(ctx context.Context, book bookDetail) v1.Book {
 	return v1.Book{
-		ID:       book.Id,
-		Title:    book.Title,
-		Desc:     book.Description,
-		AuthorId: book.AuthorId,
-		Cover:    service.Book().GetCover(ctx, book.Book),
-		IsFinish: book.IsFinish,
+		ID:          book.Id,
+		Title:       book.Title,
+		Desc:        book.Description,
+		AuthorId:    book.AuthorId,
+		Cover:       service.Book().GetCover(ctx, book.Book),
+		IsFinish:    book.IsFinish,
+		IsShow:      book.IsShow,
+		IsRecommend: book.IsRecommend,
 
 		LastUpdateAt:       book.LastUpdateAt.String(),
 		CreateAt:           book.CreatedAt.String(),
@@ -225,7 +227,7 @@ func getCategory(ctx context.Context, books []entity.Book, returnBook []*v1.Book
 
 	helper.Each[v1.Book](returnBook, func(v *v1.Book) {
 		if bookCategoryIds, ok := bookCategoryRelation[v.ID]; ok {
-			v.Categories = helper.Iterate[uint, v1.Category](bookCategoryIds, func(u uint) v1.Category {
+			var cates = helper.Iterate[uint, v1.Category](bookCategoryIds, func(u uint) v1.Category {
 				c := v1.Category{
 					ID: u,
 				}
@@ -234,6 +236,9 @@ func getCategory(ctx context.Context, books []entity.Book, returnBook []*v1.Book
 				}
 				return c
 			})
+			if len(cates) > 0 {
+				v.Category = cates[0]
+			}
 		}
 	})
 
@@ -312,7 +317,7 @@ func getSources(ctx context.Context, books []entity.Book, returnBook []*v1.Book)
 	})
 
 	helper.Each(returnBook, func(v *v1.Book) {
-		var sources []v1.Source
+		var sources = []v1.Source{}
 		if bookSources, ok := sourceMap[v.ID]; ok {
 			for _, bookSource := range bookSources {
 				if cw, ok := cwMap[bookSource.CollectWebId]; ok {

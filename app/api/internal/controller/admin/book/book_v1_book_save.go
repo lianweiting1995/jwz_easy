@@ -233,6 +233,7 @@ func (b *bookCon) initConBookData(ctx context.Context) error {
 			b.addBook.CoverPath = ""
 		}
 	} else {
+		b.newCover = b.Cover
 		b.addBook.DownloadChapters = "[]"
 	}
 

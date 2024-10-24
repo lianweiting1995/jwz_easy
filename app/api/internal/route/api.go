@@ -88,12 +88,8 @@ func ApiGroup(s *ghttp.Server) {
 	// 封面文件路由
 	FileFn := func(r *ghttp.Request) {
 		// 获取静态封面文件路径
-		coverPathVar, err := g.Cfg().Get(context.Background(), "file.path")
-		if err != nil {
-			panic(err)
-		}
-		coverPath := coverPathVar.String()
-		path := strings.TrimLeft(r.Request.RequestURI, "/upload-file/")
+		coverPath := g.Cfg().MustGet(context.Background(), "file.path").String()
+		path := strings.Replace(r.Request.RequestURI, "/upload-file/", "", 1)
 		r.Request.URL = &url.URL{
 			Path: path,
 		}
