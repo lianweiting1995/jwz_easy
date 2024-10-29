@@ -21,13 +21,17 @@ func (c *ControllerV1) ReadList(ctx context.Context, req *v1.ReadListReq) (res *
 	ids := helper.Iterate[*model.ReadLogRank, int](output.List, func(rank *model.ReadLogRank) int {
 		return rank.BookId
 	})
-	books, err := service.Book().List(ctx, model.BookListInput{
-		Ids: ids,
-	})
-	if err != nil {
-		return nil, gerror.Cause(err)
+	var books []model.Book
+	if len(ids) > 0 {
+		output, err := service.Book().List(ctx, model.BookListInput{
+			Ids: ids,
+		})
+		if err != nil {
+			return nil, gerror.Cause(err)
+		}
+		books = output.Books
 	}
-	bookMap := helper.Map[model.Book, uint, model.Book](books.Books, func(item model.Book, result map[uint]model.Book) {
+	bookMap := helper.Map[model.Book, uint, model.Book](books, func(item model.Book, result map[uint]model.Book) {
 		result[item.Id] = item
 	})
 
