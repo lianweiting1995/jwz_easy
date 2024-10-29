@@ -3,14 +3,12 @@ package book
 import (
 	"context"
 	"fmt"
-	"github.com/gogf/gf/v2/errors/gerror"
+	"jwz_easy/app/api/admin/book/v1"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
-
-	"jwz_easy/app/api/admin/book/v1"
 )
 
 type bookDetail struct {
@@ -95,7 +93,7 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 
 	count, err := d.Count()
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	if count == 0 {
 		return &v1.BookListRes{
@@ -128,25 +126,25 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 	// 获取作者信息
 	err = getAuthors(ctx, books, list)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	// 获取分类信息
 	err = getCategory(ctx, books, list)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	// 获取标签信息
 	err = getTags(ctx, books, list)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	err = getSources(ctx, books, list)
 
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	return &v1.BookListRes{
@@ -184,7 +182,7 @@ func getAuthors(ctx context.Context, books []entity.Book, returnBook []*v1.Book)
 	var authors []entity.Author
 	err := dao.Author.Ctx(ctx).WhereIn("id", authorIds).Scan(&authors)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	authorMap := helper.Map[entity.Author, uint, string](authors, func(item entity.Author, result map[uint]string) {
 		result[item.Id] = item.Name
@@ -207,7 +205,7 @@ func getCategory(ctx context.Context, books []entity.Book, returnBook []*v1.Book
 	var categoryRelation []entity.BookCategoryRelation
 	err := dao.BookCategoryRelation.Ctx(ctx).WhereIn("book_id", bookIds).Scan(&categoryRelation)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	bookCategoryRelation := helper.Map[entity.BookCategoryRelation, uint, []uint](categoryRelation, func(item entity.BookCategoryRelation, result map[uint][]uint) {
 		result[item.BookId] = append(result[item.BookId], item.CategoryId)
@@ -219,7 +217,7 @@ func getCategory(ctx context.Context, books []entity.Book, returnBook []*v1.Book
 	var categories []entity.Category
 	err = dao.Category.Ctx(ctx).WhereIn("id", categoryIds).Fields("id", "name").Scan(&categories)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	categoryMap := helper.Map[entity.Category, uint, string](categories, func(item entity.Category, result map[uint]string) {
 		result[item.Id] = item.Name
@@ -253,7 +251,7 @@ func getTags(ctx context.Context, books []entity.Book, returnBook []*v1.Book) er
 	var tagRelation []entity.BookTagRelation
 	err := dao.BookTagRelation.Ctx(ctx).WhereIn("book_id", bookIds).Scan(&tagRelation)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	bookTagMap := helper.Map[entity.BookTagRelation, uint, []uint](tagRelation, func(item entity.BookTagRelation, result map[uint][]uint) {
 		result[item.BookId] = append(result[item.BookId], item.TagId)
@@ -264,7 +262,7 @@ func getTags(ctx context.Context, books []entity.Book, returnBook []*v1.Book) er
 	var tags []entity.BookTag
 	err = dao.BookTag.Ctx(ctx).WhereIn("id", tagIds).Scan(&tags)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	tagMap := helper.Map[entity.BookTag, uint, string](tags, func(item entity.BookTag, result map[uint]string) {
 		result[item.Id] = item.Name
@@ -298,7 +296,7 @@ func getSources(ctx context.Context, books []entity.Book, returnBook []*v1.Book)
 		OrderDesc("updated_at").
 		Scan(&sources)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	sourceMap := helper.Map[entity.BookSource, uint, []entity.BookSource](sources, func(item entity.BookSource, result map[uint][]entity.BookSource) {
 		result[item.BookId] = append(result[item.BookId], item)
@@ -310,7 +308,7 @@ func getSources(ctx context.Context, books []entity.Book, returnBook []*v1.Book)
 	var cws []entity.CollectWeb
 	err = dao.CollectWeb.Ctx(ctx).WhereIn("id", cwIds).Scan(&cws)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	cwMap := helper.Map[entity.CollectWeb, uint, entity.CollectWeb](cws, func(item entity.CollectWeb, result map[uint]entity.CollectWeb) {
 		result[item.Id] = item

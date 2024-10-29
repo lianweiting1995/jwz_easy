@@ -20,7 +20,7 @@ func (c *ControllerV1) File(ctx context.Context, req *v1.FileReq) (res *v1.FileR
 	buffer := make([]byte, 52)
 	_, err = fp.Read(buffer)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	contentType := http.DetectContentType(buffer)
 
@@ -44,5 +44,5 @@ func (c *ControllerV1) File(ctx context.Context, req *v1.FileReq) (res *v1.FileR
 
 	return &v1.FileRes{
 		Path: releatePath,
-	}, gerror.Cause(err)
+	}, err
 }

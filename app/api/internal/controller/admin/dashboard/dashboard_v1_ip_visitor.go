@@ -2,12 +2,9 @@ package dashboard
 
 import (
 	"context"
+	"jwz_easy/app/api/admin/dashboard/v1"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
-
-	"github.com/gogf/gf/v2/errors/gerror"
-
-	"jwz_easy/app/api/admin/dashboard/v1"
 )
 
 func (c *ControllerV1) IPVisitor(ctx context.Context, req *v1.IPVisitorReq) (res *v1.IPVisitorRes, err error) {
@@ -15,7 +12,7 @@ func (c *ControllerV1) IPVisitor(ctx context.Context, req *v1.IPVisitorReq) (res
 		Day: 1,
 	})
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	result := make(map[string][]v1.IP)

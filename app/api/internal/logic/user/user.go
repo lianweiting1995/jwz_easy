@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/gogf/gf/v2/errors/gerror"
 	"golang.org/x/crypto/bcrypt"
 
 	"jwz_easy/app/api/internal/dao"
@@ -31,19 +30,19 @@ func (s *sUser) CreateWithEmail(ctx context.Context, input model.CreateInput) (*
 	// 判断账号是否存在
 	userRecord, err := dao.User.Ctx(ctx).Where("email = ?", input.Email).Fields("id").One()
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	if !userRecord.IsEmpty() {
-		return nil, gerror.Cause(errors.New("email is register"))
+		return nil, errors.New("email is register")
 	}
 	bytes, err := bcrypt.GenerateFromPassword([]byte(input.Password), bcrypt.DefaultCost)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	id, err := dao.User.Ctx(ctx).InsertAndGetId(do.User{Email: input.Email, Password: string(bytes)})
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	return &model.CreateOutput{
@@ -55,7 +54,7 @@ func (s *sUser) CreateWithEmail(ctx context.Context, input model.CreateInput) (*
 func (s *sUser) LoginWithEmail(ctx context.Context, input model.LoginInput) (*model.LoginOutput, error) {
 	userRecode, err := dao.User.Ctx(ctx).Where("email = ?", input.Email).One()
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	if userRecode.IsEmpty() {
 		return nil, err2.UserNotFoundErr
@@ -63,14 +62,14 @@ func (s *sUser) LoginWithEmail(ctx context.Context, input model.LoginInput) (*mo
 	var user entity.User
 	err = userRecode.Struct(&user)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(input.Password))
 
 	return &model.LoginOutput{
 		Uid: user.Id,
-	}, gerror.Cause(err)
+	}, err
 }
 
 func (s *sUser) GetUserWithId(ctx context.Context, input model.UserInput) (*model.UserOutput, error) {
@@ -80,7 +79,7 @@ func (s *sUser) GetUserWithId(ctx context.Context, input model.UserInput) (*mode
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, errors.New("用户不存在")
 		}
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	return &model.UserOutput{

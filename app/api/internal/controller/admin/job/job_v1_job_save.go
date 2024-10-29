@@ -2,11 +2,9 @@ package job
 
 import (
 	"context"
-	"github.com/gogf/gf/v2/errors/gerror"
+	"jwz_easy/app/api/admin/job/v1"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
-
-	"jwz_easy/app/api/admin/job/v1"
 )
 
 func (c *ControllerV1) JobSave(ctx context.Context, req *v1.JobSaveReq) (res *v1.JobSaveRes, err error) {
@@ -15,7 +13,7 @@ func (c *ControllerV1) JobSave(ctx context.Context, req *v1.JobSaveReq) (res *v1
 		Params:   []byte(req.Params),
 	})
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	_, err = service.Job().UpdateJob(ctx, model.UpdateJobInput{
@@ -27,5 +25,5 @@ func (c *ControllerV1) JobSave(ctx context.Context, req *v1.JobSaveReq) (res *v1
 		Params:  params,
 	})
 
-	return nil, gerror.Cause(err)
+	return nil, err
 }

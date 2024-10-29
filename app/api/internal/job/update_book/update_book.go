@@ -3,7 +3,6 @@ package update_book
 import (
 	"encoding/json"
 	"errors"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"golang.org/x/net/context"
 	err2 "jwz_easy/app/api/internal/err"
 	"jwz_easy/app/api/internal/job"
@@ -20,7 +19,7 @@ func (u UpdateBookJob) Exec(ctx context.Context, data []byte) error {
 	var payload UpdateBookPayload
 	err := json.Unmarshal(data, &payload)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	_, err = service.Collect().BookInfoWithId(ctx, model.BookDataInput{
@@ -32,10 +31,10 @@ func (u UpdateBookJob) Exec(ctx context.Context, data []byte) error {
 		if errors.Is(err, err2.SourceEmptyErr) {
 			return nil
 		}
-		return gerror.Cause(err)
+		return err
 	}
 
-	return gerror.Cause(err)
+	return err
 }
 
 func NewIUpdateBookJob() job.IHandle {

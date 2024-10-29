@@ -3,7 +3,6 @@ package category
 import (
 	"context"
 	"fmt"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/entity"
@@ -20,7 +19,7 @@ func (c *ControllerV1) Category(ctx context.Context, req *v1.CategoryReq) (res *
 			Sex: req.Sex,
 		})
 		if err != nil {
-			return nil, gerror.Cause(err)
+			return nil, err
 		}
 		var items []v1.Item
 
@@ -30,7 +29,7 @@ func (c *ControllerV1) Category(ctx context.Context, req *v1.CategoryReq) (res *
 				CategoryId: t.Id,
 			})
 			if err != nil {
-				return gerror.Cause(err)
+				return err
 			}
 			tags := helper.Iterate[model.CategoryTag, v1.Tag](tagOutput.Tags, func(tag model.CategoryTag) v1.Tag {
 				return v1.Tag{
@@ -53,7 +52,7 @@ func (c *ControllerV1) Category(ctx context.Context, req *v1.CategoryReq) (res *
 			return nil
 		})
 		if err != nil {
-			return nil, gerror.Cause(err)
+			return nil, err
 		}
 		slices.SortFunc(items, func(a, b v1.Item) int {
 			return int(a.Id) - int(b.Id)
@@ -64,5 +63,5 @@ func (c *ControllerV1) Category(ctx context.Context, req *v1.CategoryReq) (res *
 
 	return &v1.CategoryRes{
 		Items: items,
-	}, gerror.Cause(err)
+	}, err
 }

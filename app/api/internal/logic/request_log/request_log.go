@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/os/gmlock"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/dao"
@@ -51,12 +50,12 @@ func (s *sRequestLog) RequestLogSave(ctx context.Context, input model.RequestLog
 				Host:   input.Host,
 				Number: 1,
 			})
-			return nil, gerror.Cause(err)
+			return nil, err
 		}
 	}
 	_, err = dao.RequestLog.Ctx(ctx).Where("id = ?", requestLog.Id).Increment("number", 1)
 
-	return nil, gerror.Cause(err)
+	return nil, err
 }
 
 // AnalysisLastDayWithDomain 统计临近最后指定天数的访问数据
@@ -65,7 +64,7 @@ func (s *sRequestLog) AnalysisLastDayWithDomain(ctx context.Context, input model
 
 	return &model.AnalysisLastDayWithDomainOutput{
 		RequestAnalysis: countMap,
-	}, gerror.Cause(err)
+	}, err
 }
 
 // analysisLastDay
@@ -82,7 +81,7 @@ func analysisLastDay[T model.TIp | model.TDomain](ctx context.Context, flag stri
 		Group(fmt.Sprintf("%s, year, month, day", flag)).
 		Scan(&logs)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	countMap := map[T]map[model.TDate]int{}
@@ -110,7 +109,7 @@ func (s *sRequestLog) AnalysisLastDayWithIp(ctx context.Context, input model.Ana
 
 	return &model.AnalysisLastDayWithIpOutput{
 		RequestAnalysis: countMap,
-	}, gerror.Cause(err)
+	}, err
 }
 
 func (s *sRequestLog) AnalysisDomainCount(ctx context.Context, input model.AnalysisLastDayInput) (*model.AnalysisDomainCountOutput, error) {
@@ -126,7 +125,7 @@ func (s *sRequestLog) AnalysisDomainCount(ctx context.Context, input model.Analy
 		Group("host, year, month, day").
 		Scan(&domainCount)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	var domainIpCount []model.DomainIpCount
@@ -135,7 +134,7 @@ func (s *sRequestLog) AnalysisDomainCount(ctx context.Context, input model.Analy
 		Group("host, year, month, day").
 		Scan(&domainIpCount)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	domainIpCountMap := helper.Map[model.DomainIpCount, string, map[string]int](domainIpCount, func(item model.DomainIpCount, result map[string]map[string]int) {
 		if re, ok := result[item.Date]; ok {
@@ -185,5 +184,5 @@ func (s *sRequestLog) AnalysisGroup(ctx context.Context, input model.AnalysisLas
 
 	return &model.RequestLogAnalysisGroupOutput{
 		Group: data,
-	}, gerror.Cause(err)
+	}, err
 }

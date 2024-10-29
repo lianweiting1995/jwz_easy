@@ -13,7 +13,6 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 
 	"jwz_easy/app/api/internal/composer/storage"
@@ -38,10 +37,10 @@ func (s *sSource) Download(ctx context.Context, input model.DownloadInput) (*mod
 
 	resp, code, err := requestData(ctx, "GET", input.SourcePath, input.IsProxy, nil)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	if code != http.StatusOK {
-		return nil, gerror.Cause(err2.HttpRequestFailed)
+		return nil, err2.HttpRequestFailed
 	}
 
 	var fileName string
@@ -49,7 +48,7 @@ func (s *sSource) Download(ctx context.Context, input model.DownloadInput) (*mod
 		harsher := md5.New()
 		_, err = io.WriteString(harsher, string(resp))
 		if err != nil {
-			return nil, gerror.Cause(err)
+			return nil, err
 		}
 		hash := harsher.Sum(nil)
 		fileName = hex.EncodeToString(hash)
@@ -58,7 +57,7 @@ func (s *sSource) Download(ctx context.Context, input model.DownloadInput) (*mod
 	}
 	err = local.Save(ctx, bytes.NewBuffer(resp), fmt.Sprintf("%s/%s", input.SavePath, fileName))
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	return &model.DownloadOutput{
@@ -76,7 +75,7 @@ func requestData(ctx context.Context, method string, requestUrl string, isProxy 
 
 	parse, err := url.Parse(requestUrl)
 	if err != nil {
-		return nil, 0, gerror.Cause(err)
+		return nil, 0, err
 	}
 
 	transports := &http.Transport{

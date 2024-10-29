@@ -2,7 +2,6 @@ package download_book
 
 import (
 	"encoding/json"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/cron"
@@ -21,7 +20,7 @@ func (c *downloadBookCron) Exec(ctx context.Context) (err error) {
 	var data model.DownloadBookCron
 	err = json.Unmarshal([]byte(c.Params), &data)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	// 获取书籍列表
 	var books []entity.Book

@@ -29,7 +29,7 @@ type cfg struct {
 func (c UserClaims) GetToken(ctx context.Context, uid int64) (string, error) {
 	jwtCfg, err := getCfg(ctx)
 	if err != nil {
-		return "", gerror.Cause(err)
+		return "", err
 	}
 
 	claims := UserClaims{
@@ -54,17 +54,17 @@ func getCfg(ctx context.Context) (*cfg, error) {
 
 	jwtVar, err := g.Cfg().Get(ctx, "jwt")
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	err = jwtVar.Scan(&jwtCfg)
 
-	return &jwtCfg, gerror.Cause(err)
+	return &jwtCfg, err
 }
 
 func (c UserClaims) GetUid(ctx context.Context, tokenStr string) (int64, error) {
 	claim, err := c.Parse(ctx, tokenStr)
 	if err != nil {
-		return 0, gerror.Cause(err)
+		return 0, err
 	}
 
 	return claim.Uid, nil
@@ -73,19 +73,19 @@ func (c UserClaims) GetUid(ctx context.Context, tokenStr string) (int64, error) 
 func (c UserClaims) Parse(ctx context.Context, tokenStr string) (*UserClaims, error) {
 	jwtCfg, err := getCfg(ctx)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	token, err := jwt.ParseWithClaims(tokenStr, &UserClaims{}, func(token *jwt.Token) (interface{}, error) {
 		return []byte(jwtCfg.Key), nil
 	})
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	// 判断是否拉黑
 	key := c.key(tokenStr)
 	blackVar, err := g.Redis().Get(ctx, key)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	if !blackVar.IsEmpty() {
 		return nil, err2.JwtBlackErr
@@ -105,7 +105,7 @@ func (c UserClaims) Invalid(ctx context.Context, tokenStr string) error {
 	// 获取有效期
 	claim, err := c.Parse(ctx, tokenStr)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	expire := int64(claim.ExpiresAt.Sub(time.Now()).Seconds())
@@ -115,7 +115,7 @@ func (c UserClaims) Invalid(ctx context.Context, tokenStr string) error {
 		},
 	})
 
-	return gerror.Cause(err)
+	return err
 }
 
 func (c UserClaims) key(token string) string {

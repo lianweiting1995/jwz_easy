@@ -38,7 +38,7 @@ func (s *sJob) GetJobsWithCache(ctx context.Context) (*model.JobOutput, error) {
 	}).Where("state = ?", job.JobStateTrue).Scan(&jobs)
 
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	output := &model.JobOutput{
@@ -63,7 +63,7 @@ func (s *sJob) CreateJob(ctx context.Context, input model.CreateJobInput) error 
 	// 检测任务是否存在
 	count, err := dao.Job.Ctx(ctx).Where("name = ?", input.Name).Count()
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	if count > 0 {
 		return gerror.New("job is exists")
@@ -80,28 +80,28 @@ func (s *sJob) CreateJob(ctx context.Context, input model.CreateJobInput) error 
 	// 移除缓存
 	err = s.CleanCache(ctx)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	// 加入任务
 	if input.State == job.JobStateTrue {
 		params, err := input.Params.String()
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 		cronHandle := conf.Cron(input.Type).SetName(input.Name).SetParams(params)
 		// 添加任务
 		_, err = gcron.AddSingleton(context.Background(), input.Runtime, cronHandle.Handle, input.Name)
 	}
 
-	return gerror.Cause(err)
+	return err
 }
 
 // PushJob 投递任务直接运行
 func (s *sJob) PushJob(ctx context.Context, input model.PushJobInput) error {
 	params, err := input.Params.String()
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	conf.Cron(input.Type).SetName(input.Name).SetParams(params).Handle(ctx)
 
@@ -112,7 +112,7 @@ func (s *sJob) UpdateJob(ctx context.Context, input model.UpdateJobInput) (*mode
 	var c entity.Job
 	err := dao.Job.Ctx(ctx).Where("id = ?", input.Id).Scan(&c)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	var (
@@ -128,18 +128,18 @@ func (s *sJob) UpdateJob(ctx context.Context, input model.UpdateJobInput) (*mode
 		// 更新数据
 		params, err = input.Params.String()
 		if err != nil {
-			return nil, gerror.Cause(err)
+			return nil, err
 		}
 		updateJob.Params = params
 	}
 	_, err = dao.Job.Ctx(ctx).Where("id = ?", input.Id).Update(updateJob)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	err = s.CleanCache(ctx)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	cronHandle := conf.Cron(input.Type).SetName(c.Name).SetParams(params)
@@ -153,7 +153,7 @@ func (s *sJob) UpdateJob(ctx context.Context, input model.UpdateJobInput) (*mode
 		// 添加任务
 		_, err = gcron.AddSingleton(context.Background(), input.Runtime, cronHandle.Handle, c.Name)
 		if err != nil {
-			return nil, gerror.Cause(err)
+			return nil, err
 		}
 	}
 
@@ -191,7 +191,7 @@ func coverParams[T model.StringInterface](params []byte) (T, error) {
 	var c T
 	err := json.Unmarshal(params, &c)
 
-	return c, gerror.Cause(err)
+	return c, err
 }
 
 // CleanCache 清理缓存
@@ -203,7 +203,7 @@ func (s *sJob) CleanCache(ctx context.Context) error {
 		Duration: -1,
 	}).Where("state = ?", job.JobStateTrue).Scan(&jobs)
 
-	return gerror.Cause(err)
+	return err
 }
 
 // Detail 获取任务详情
@@ -211,7 +211,7 @@ func (s *sJob) Detail(ctx context.Context, input model.CronDetailInput) (*entity
 	var c entity.Job
 	err := dao.Job.Ctx(ctx).Where("id = ?", input.ID).Scan(&c)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	return &c, nil
@@ -222,17 +222,17 @@ func (s *sJob) Delete(ctx context.Context, input model.CronDelInput) error {
 	var c entity.Job
 	err := dao.Job.Ctx(ctx).Where("id = ?", input.ID).Scan(&c)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	_, err = dao.Job.Ctx(ctx).Where("id = ?", input.ID).Delete()
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	if gcron.Search(c.Name) != nil {
 		gcron.Remove(c.Name)
 	}
 
-	return gerror.Cause(s.CleanCache(ctx))
+	return s.CleanCache(ctx)
 }

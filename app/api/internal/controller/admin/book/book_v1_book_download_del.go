@@ -2,7 +2,6 @@ package book
 
 import (
 	"context"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"jwz_easy/app/api/admin/book/v1"
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model"
@@ -23,5 +22,5 @@ func (c *ControllerV1) BookDownloadDel(ctx context.Context, req *v1.BookDownload
 		})
 	}
 
-	return nil, gerror.Cause(err)
+	return nil, err
 }

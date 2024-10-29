@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/os/gtime"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/helper"
@@ -29,7 +28,7 @@ func (c *ControllerV1) RecentlyRead(ctx context.Context, req *v1.RecentlyReadReq
 		Fields("id", "title", "author_id", "cover", "cover_path", "last_update_at", "is_show", "is_recommend").
 		Scan(&books)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	bookIds := helper.Iterate[entity.Book, uint](books, func(book entity.Book) uint {
 		return book.Id
@@ -39,7 +38,7 @@ func (c *ControllerV1) RecentlyRead(ctx context.Context, req *v1.RecentlyReadReq
 	var bookLogs []bookLogStruct
 	err = bookLogDao.WhereIn("book_id", bookIds).Group("book_id").Fields("book_id", "sum(pv) as pv_count").Scan(&bookLogs)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	pvMap := helper.Map[bookLogStruct, uint, uint](bookLogs, func(item bookLogStruct, result map[uint]uint) {
 		result[item.BookId] = item.PvCount
@@ -57,7 +56,7 @@ func (c *ControllerV1) RecentlyRead(ctx context.Context, req *v1.RecentlyReadReq
 		Fields("book_id", "sum(pv) as pv_count").
 		Scan(&lastBookLog)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	lastPvMap := helper.Map[bookLogStruct, uint, uint](lastBookLog, func(item bookLogStruct, result map[uint]uint) {
 		result[item.BookId] = item.PvCount
@@ -70,7 +69,7 @@ func (c *ControllerV1) RecentlyRead(ctx context.Context, req *v1.RecentlyReadReq
 	})
 	err = getAuthors(ctx, books, list)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	var result []v1.RecentlyRead

@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"golang.org/x/net/context"
 	event2 "jwz_easy/app/api/internal/composer/event"
 	"jwz_easy/app/api/internal/const/collect_web"
@@ -27,12 +26,12 @@ func (c CoverSourceChapterJob) Exec(ctx context.Context, bytes []byte) error {
 	var payload CoverSourceChapterPayload
 	err := json.Unmarshal(bytes, &payload)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	var source entity.BookSource
 	err = dao.BookSource.Ctx(ctx).Where("id = ?", payload.SourceId).Scan(&source)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	if source.Content == nil || len(source.Content) == 0 {
 		return nil
@@ -48,7 +47,7 @@ func (c CoverSourceChapterJob) Exec(ctx context.Context, bytes []byte) error {
 			ChapterNumber:    0,
 		})
 
-		return gerror.Cause(err)
+		return err
 	}
 
 	var collectWeb entity.CollectWeb
@@ -57,21 +56,21 @@ func (c CoverSourceChapterJob) Exec(ctx context.Context, bytes []byte) error {
 		if errors.Is(err, sql.ErrNoRows) {
 			return emptyFn()
 		}
-		return gerror.Cause(err)
+		return err
 	}
 	uri, err := service.CollectWeb().FormatRequestUrl(ctx, model.FormatRequestInput{
 		Url:        source.Url,
 		CollectWeb: &collectWeb,
 	})
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	// 格式化章节数据
 	var chapters []model.Chapter
 	if source.Chapters != "" {
 		err = json.Unmarshal([]byte(source.Chapters), &chapters)
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 	}
 
@@ -87,7 +86,7 @@ func (c CoverSourceChapterJob) Exec(ctx context.Context, bytes []byte) error {
 	if err != nil {
 		// 解析失败，清空数据
 		err = emptyFn()
-		return gerror.Cause(err)
+		return err
 	}
 
 	chapters = service.BookSource().UniqueChapter(ctx, chapters, output.Chapters...)
@@ -102,7 +101,7 @@ func (c CoverSourceChapterJob) Exec(ctx context.Context, bytes []byte) error {
 		LastUpdateAt:  output.LastUpdate,
 	}, true)
 
-	return gerror.Cause(err)
+	return err
 }
 
 type CoverSourceChapterPayload struct {

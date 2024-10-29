@@ -2,7 +2,6 @@ package collect_web_analysis
 
 import (
 	"fmt"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/dao"
@@ -30,18 +29,18 @@ func (s *sCollectWebAnalysis) SaveRequestAnalysis(ctx context.Context, input mod
 	var collectWeb entity.CollectWeb
 	err := dao.CollectWeb.Ctx(ctx).Where("domain = ?", input.Domain).Scan(&collectWeb)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	cKey := s.cacheKey(input.Domain, input.Date)
 	failedKey := s.cacheFailedKey(input.Domain, input.Date)
 	countResult, err := g.Redis().Get(ctx, cKey)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	failedResult, err := g.Redis().Get(ctx, failedKey)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	count := countResult.Int()
@@ -50,7 +49,7 @@ func (s *sCollectWebAnalysis) SaveRequestAnalysis(ctx context.Context, input mod
 	value, err := dao.CollectWebAnalysis.Ctx(ctx).
 		Where("collect_web_id = ? and date = ?", collectWeb.Id, input.Date).Value("id")
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	if value.IsEmpty() {
@@ -72,7 +71,7 @@ func (s *sCollectWebAnalysis) SaveRequestAnalysis(ctx context.Context, input mod
 			})
 	}
 
-	return gerror.Cause(err)
+	return err
 }
 
 func (s *sCollectWebAnalysis) AnalysisRequestResultWithCache(ctx context.Context, input model.AnalysisRequestResultInput) error {
@@ -84,7 +83,7 @@ func (s *sCollectWebAnalysis) AnalysisRequestResultWithCache(ctx context.Context
 			_, err = g.Redis().ExpireAt(ctx, failedKey, time.Now().Add(48*time.Hour))
 		}
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 	}
 	_, err := g.Redis().Incr(ctx, cKey)
@@ -92,7 +91,7 @@ func (s *sCollectWebAnalysis) AnalysisRequestResultWithCache(ctx context.Context
 		_, err = g.Redis().ExpireAt(ctx, cKey, time.Now().Add(48*time.Hour))
 	}
 
-	return gerror.Cause(err)
+	return err
 }
 
 func (s *sCollectWebAnalysis) cacheKey(domain string, date string) string {
@@ -133,5 +132,5 @@ func (s *sCollectWebAnalysis) AnalysisCollectWebWithDay(ctx context.Context, inp
 
 	return &model.AnalysisCollectWebWithDayOutput{
 		Analysis: res,
-	}, gerror.Cause(err)
+	}, err
 }

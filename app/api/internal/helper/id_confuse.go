@@ -5,8 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
-
-	"github.com/gogf/gf/v2/errors/gerror"
 )
 
 type IDConfuse struct {
@@ -22,7 +20,7 @@ func NewIDConfuse(key []byte) IDConfuse {
 func (ic IDConfuse) Decode(encodeId string) (int64, error) {
 	confuseBytes, err := base64.URLEncoding.DecodeString(encodeId)
 	if err != nil {
-		return 0, gerror.Cause(err)
+		return 0, err
 	}
 
 	if len(confuseBytes)-len(ic.key)-1 < 0 {
@@ -34,7 +32,7 @@ func (ic IDConfuse) Decode(encodeId string) (int64, error) {
 
 	id, err := strconv.ParseInt(string(idBytes), 10, 64)
 	if err != nil {
-		return 0, gerror.Cause(err)
+		return 0, err
 	}
 	if byte(id%256) != lastBytes {
 		return 0, errors.New("last key is invalid")

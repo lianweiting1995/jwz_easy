@@ -2,12 +2,9 @@ package asynq
 
 import (
 	"context"
+	"jwz_easy/app/api/admin/asynq/v1"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
-
-	"github.com/gogf/gf/v2/errors/gerror"
-
-	"jwz_easy/app/api/admin/asynq/v1"
 )
 
 func (c *ControllerV1) TaskArchive(ctx context.Context, req *v1.TaskArchiveReq) (res *v1.TaskArchiveRes, err error) {
@@ -29,5 +26,5 @@ func (c *ControllerV1) TaskArchive(ctx context.Context, req *v1.TaskArchiveReq) 
 		})
 	}
 
-	return nil, gerror.Cause(err)
+	return nil, err
 }

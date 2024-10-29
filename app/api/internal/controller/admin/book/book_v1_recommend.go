@@ -2,7 +2,6 @@ package book
 
 import (
 	"context"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"jwz_easy/app/api/admin/book/v1"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/helper"
@@ -15,7 +14,7 @@ func (c *ControllerV1) Recommend(ctx context.Context, req *v1.RecommendReq) (res
 
 	count, err := d.Count()
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	var recommends []entity.BookRecommend
@@ -31,7 +30,7 @@ func (c *ControllerV1) Recommend(ctx context.Context, req *v1.RecommendReq) (res
 	var books []entity.Book
 	err = dao.Book.Ctx(ctx).WhereIn("id", bookIds).Scan(&books)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	list := helper.Iterate[entity.Book, *v1.Book](books, func(book entity.Book) *v1.Book {
@@ -51,25 +50,25 @@ func (c *ControllerV1) Recommend(ctx context.Context, req *v1.RecommendReq) (res
 	// 获取作者信息
 	err = getAuthors(ctx, books, list)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	// 获取分类信息
 	err = getCategory(ctx, books, list)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	// 获取标签信息
 	err = getTags(ctx, books, list)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	// 获取源数据
 	err = getSources(ctx, books, list)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	bookMap := helper.Map[*v1.Book, uint, *v1.Book](list, func(item *v1.Book, result map[uint]*v1.Book) {

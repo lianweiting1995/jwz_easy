@@ -2,7 +2,6 @@ package download_content
 
 import (
 	"encoding/json"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/job"
@@ -36,7 +35,7 @@ func (d DownloadContentJob) Exec(ctx context.Context, data []byte) error {
 	var cw entity.CollectWeb
 	err = service.CollectWeb().FirstCache(ctx, payload.CollectWebId, &cw)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	// 获取章节内容
@@ -50,7 +49,7 @@ func (d DownloadContentJob) Exec(ctx context.Context, data []byte) error {
 		ChapterName: payload.ChapterName,
 	})
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	_, err = service.BookChapter().CreateBookChapterContent(ctx, model.CreateBookChapterContentInput{
@@ -61,7 +60,7 @@ func (d DownloadContentJob) Exec(ctx context.Context, data []byte) error {
 		Index:       int(payload.Index),
 	})
 
-	return gerror.Cause(err)
+	return err
 }
 
 func NewIDownloadContentJob() job.IHandle {

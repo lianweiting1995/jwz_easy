@@ -2,7 +2,6 @@ package dashboard
 
 import (
 	"context"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"jwz_easy/app/api/admin/dashboard/v1"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
@@ -13,7 +12,7 @@ func (c *ControllerV1) Dashboard(ctx context.Context, req *v1.DashboardReq) (res
 		Day: 7,
 	})
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	var domain []v1.Data
 	for d, val := range domainOutput.RequestAnalysis {
@@ -30,7 +29,7 @@ func (c *ControllerV1) Dashboard(ctx context.Context, req *v1.DashboardReq) (res
 		Day: 7,
 	})
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	var ip []v1.Data
 	for i, val := range ipOutput.RequestAnalysis {
@@ -47,7 +46,7 @@ func (c *ControllerV1) Dashboard(ctx context.Context, req *v1.DashboardReq) (res
 		Day: 7,
 	})
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	var bookLogs []v1.Data
 	for bookName, val := range requestLogOutput.List {

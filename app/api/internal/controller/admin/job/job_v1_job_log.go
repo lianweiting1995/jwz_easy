@@ -2,13 +2,10 @@ package job
 
 import (
 	"context"
+	"jwz_easy/app/api/admin/job/v1"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model/entity"
-
-	"github.com/gogf/gf/v2/errors/gerror"
-
-	"jwz_easy/app/api/admin/job/v1"
 )
 
 func (c *ControllerV1) JobLog(ctx context.Context, req *v1.JobLogReq) (res *v1.JobLogRes, err error) {
@@ -20,13 +17,13 @@ func (c *ControllerV1) JobLog(ctx context.Context, req *v1.JobLogReq) (res *v1.J
 
 	count, err := d.Count()
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	var logs []entity.JobLog
 	err = d.Page(req.Page, req.PageSize).OrderDesc("id").Scan(&logs)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	return &v1.JobLogRes{

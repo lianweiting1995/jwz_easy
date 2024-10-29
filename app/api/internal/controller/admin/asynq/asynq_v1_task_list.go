@@ -3,13 +3,10 @@ package asynq
 import (
 	"context"
 	"github.com/hibiken/asynq"
+	"jwz_easy/app/api/admin/asynq/v1"
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
-
-	"github.com/gogf/gf/v2/errors/gerror"
-
-	"jwz_easy/app/api/admin/asynq/v1"
 )
 
 func (c *ControllerV1) TaskList(ctx context.Context, req *v1.TaskListReq) (res *v1.TaskListRes, err error) {
@@ -20,14 +17,14 @@ func (c *ControllerV1) TaskList(ctx context.Context, req *v1.TaskListReq) (res *
 		Queue:    req.Queue,
 	})
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	infoOutput, err := service.Asynq().QueueInfo(ctx, model.QueueInput{
 		Queue: req.Queue,
 	})
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	return &v1.TaskListRes{

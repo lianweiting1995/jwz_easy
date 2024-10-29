@@ -2,7 +2,6 @@ package book
 
 import (
 	"context"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
@@ -14,12 +13,12 @@ func (c *ControllerV1) RecommendDel(ctx context.Context, req *v1.RecommendDelReq
 	record, err := dao.BookRecommend.Ctx(ctx).WhereIn("id", req.IDs).Delete()
 
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	r, err := record.RowsAffected()
 	if err == nil && r > 0 {
 		_, err = service.Book().CacheRankWithRecommend(ctx, model.CacheRankInput{})
 	}
 
-	return nil, gerror.Cause(err)
+	return nil, err
 }

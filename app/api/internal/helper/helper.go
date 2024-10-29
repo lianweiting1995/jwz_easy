@@ -2,7 +2,6 @@ package helper
 
 import (
 	"cmp"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"golang.org/x/net/context"
 	"sync"
@@ -72,7 +71,7 @@ func Cache[T any](ctx context.Context, key string, fn func() (T, error), expire 
 	var t T
 	v, err := g.Redis().Get(ctx, key)
 	if err != nil {
-		return t, gerror.Cause(err)
+		return t, err
 	}
 	if v.IsEmpty() {
 		t, err = fn()
@@ -83,7 +82,7 @@ func Cache[T any](ctx context.Context, key string, fn func() (T, error), expire 
 		err = v.Scan(&t)
 	}
 
-	return t, gerror.Cause(err)
+	return t, err
 }
 
 // MultiRun 并发执行函数
@@ -111,7 +110,7 @@ func MultiRun[T any](list []T, count int, fn func(index int, t T) error) error {
 	}
 	wg.Wait()
 
-	return gerror.Cause(err)
+	return err
 }
 
 // Filter 元素筛选

@@ -2,7 +2,6 @@ package cache_data
 
 import (
 	"encoding/json"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/cron"
 	"jwz_easy/app/api/internal/model"
@@ -17,7 +16,7 @@ func (c CacheCategoryTagCron) Exec(ctx context.Context) (err error) {
 	var params model.CacheCategoryTagCron
 	err = json.Unmarshal([]byte(c.Params), &params)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	// 获取分类数据
@@ -25,7 +24,7 @@ func (c CacheCategoryTagCron) Exec(ctx context.Context) (err error) {
 		Sex: params.Sex,
 	})
 
-	return gerror.Cause(err)
+	return err
 }
 
 func NewICacheCategoryTagCron() cron.IHandle {

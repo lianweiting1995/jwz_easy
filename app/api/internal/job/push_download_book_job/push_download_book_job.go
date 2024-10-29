@@ -2,7 +2,6 @@ package push_download_book_job
 
 import (
 	"encoding/json"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/dao"
@@ -30,20 +29,20 @@ func (p PushDownloadBookJobJob) Exec(ctx context.Context, data []byte) error {
 	var payload PushDownloadBookJobPayload
 	err := json.Unmarshal(data, &payload)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	var book entity.Book
 	err = dao.Book.Ctx(ctx).Where("id = ?", payload.BookId).Scan(&book)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	//提取已下载的章节
 	var downloadChapters []model.BookChapter
 	err = json.Unmarshal([]byte(book.DownloadChapters), &downloadChapters)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	var dcList []string
 	if downloadChapters != nil {
@@ -63,7 +62,7 @@ func (p PushDownloadBookJobJob) Exec(ctx context.Context, data []byte) error {
 		BookSourceId: sourceId,
 	})
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	// 更新当前的下载源
@@ -73,7 +72,7 @@ func (p PushDownloadBookJobJob) Exec(ctx context.Context, data []byte) error {
 			NextDownloadSourceId: bookInfo.SourceId,
 		})
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 	}
 
@@ -100,7 +99,7 @@ func (p PushDownloadBookJobJob) Exec(ctx context.Context, data []byte) error {
 		}
 		err = q.SendJob(ctx, download_content.DownloadContentName, jobParams)
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 	}
 

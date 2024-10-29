@@ -2,7 +2,6 @@ package update_data
 
 import (
 	"fmt"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/cron"
@@ -30,7 +29,7 @@ func (a analysisCategoryCountCron) Exec(ctx context.Context) (err error) {
 		Group("category_id").
 		Scan(&analysis)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	update := []string{"CASE"}
 	var ids []string
@@ -42,7 +41,7 @@ func (a analysisCategoryCountCron) Exec(ctx context.Context) (err error) {
 
 	_, err = g.DB().Exec(ctx, fmt.Sprintf("update category set number=%s where id in (%s)", strings.Join(update, " "), strings.Join(ids, ",")))
 
-	return gerror.Cause(err)
+	return err
 }
 
 func NewIAnalysisCategoryCountCron() cron.IHandle {

@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/gogf/gf/v2/database/gdb"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"jwz_easy/app/api/internal/const/system_ui"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/model"
@@ -39,7 +38,7 @@ func (s *sSystemUi) GetConfig(ctx context.Context, input model.GetConfigInput) (
 		OrderDesc("weight").
 		Scan(&uis)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	var (
 		indexIcons []model.IndexIcon
@@ -53,21 +52,21 @@ func (s *sSystemUi) GetConfig(ctx context.Context, input model.GetConfigInput) (
 			var icon model.IndexIcon
 			err := json.Unmarshal([]byte(val.Config), &icon)
 			if err != nil {
-				return nil, gerror.Cause(err)
+				return nil, err
 			}
 			indexIcons = append(indexIcons, icon)
 		case system_ui.TypeLink:
 			var link model.Link
 			err := json.Unmarshal([]byte(val.Config), &link)
 			if err != nil {
-				return nil, gerror.Cause(err)
+				return nil, err
 			}
 			links = append(links, link)
 		case system_ui.TypeScript:
 			var script model.Script
 			err := json.Unmarshal([]byte(val.Config), &script)
 			if err != nil {
-				return nil, gerror.Cause(err)
+				return nil, err
 			}
 			scripts = append(scripts, script)
 		}

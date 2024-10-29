@@ -2,12 +2,10 @@ package dashboard
 
 import (
 	"context"
-	"github.com/gogf/gf/v2/errors/gerror"
+	"jwz_easy/app/api/admin/dashboard/v1"
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
-
-	"jwz_easy/app/api/admin/dashboard/v1"
 )
 
 func (c *ControllerV1) UpdateBook(ctx context.Context, req *v1.UpdateBookReq) (res *v1.UpdateBookRes, err error) {
@@ -15,7 +13,7 @@ func (c *ControllerV1) UpdateBook(ctx context.Context, req *v1.UpdateBookReq) (r
 		Day: 7,
 	})
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	result := helper.Iterate[model.UpdateBookAnalysis, v1.Data](output.Analysis, func(analysis model.UpdateBookAnalysis) v1.Data {

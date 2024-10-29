@@ -6,6 +6,7 @@ import (
 	"jwz_easy/app/api/internal/controller/admin/book"
 	"jwz_easy/app/api/internal/controller/admin/collect_web"
 	"jwz_easy/app/api/internal/controller/admin/dashboard"
+	"jwz_easy/app/api/internal/controller/admin/feedback"
 	"jwz_easy/app/api/internal/controller/admin/job"
 	"jwz_easy/app/api/internal/controller/admin/login"
 	"jwz_easy/app/api/internal/controller/admin/system"
@@ -23,7 +24,7 @@ func AdminGroup(s *ghttp.Server) {
 			middleware.MiddlewareCors,
 			admin.MiddlewareAuth,
 			admin.MiddlewareHandlerResponse,
-		).Bind(book.NewV1(), collect_web.NewV1(), job.NewV1(), system.NewV1(), asynq.NewV1(), dashboard.NewV1())
+		).Bind(book.NewV1(), collect_web.NewV1(), job.NewV1(), system.NewV1(), asynq.NewV1(), dashboard.NewV1(), feedback.NewV1())
 	})
 
 	s.Group("/admin_api/v1", func(group *ghttp.RouterGroup) {

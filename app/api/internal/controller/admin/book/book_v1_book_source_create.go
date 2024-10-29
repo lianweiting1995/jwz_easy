@@ -18,7 +18,7 @@ func (c *ControllerV1) BookSourceCreate(ctx context.Context, req *v1.BookSourceC
 	err = dao.BookSource.Ctx(ctx).Where("book_id = ? and collect_web_id = ?", req.BookId, req.CollectWebId).
 		Fields("id").Scan(&source)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	if source.Id != 0 {
 		return nil, gerror.New("当前站点已存在")
@@ -32,5 +32,5 @@ func (c *ControllerV1) BookSourceCreate(ctx context.Context, req *v1.BookSourceC
 		Weight:       req.Weight,
 	})
 
-	return nil, gerror.Cause(err)
+	return nil, err
 }

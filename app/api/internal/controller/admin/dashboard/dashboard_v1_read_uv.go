@@ -2,12 +2,9 @@ package dashboard
 
 import (
 	"context"
+	"jwz_easy/app/api/admin/dashboard/v1"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
-
-	"github.com/gogf/gf/v2/errors/gerror"
-
-	"jwz_easy/app/api/admin/dashboard/v1"
 )
 
 func (c *ControllerV1) ReadUv(ctx context.Context, req *v1.ReadUvReq) (res *v1.ReadUvRes, err error) {
@@ -15,7 +12,7 @@ func (c *ControllerV1) ReadUv(ctx context.Context, req *v1.ReadUvReq) (res *v1.R
 		Day: 7,
 	})
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	var result []v1.Data
 	for bookName, dateList := range output.List {

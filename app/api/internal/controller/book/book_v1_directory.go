@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gtime"
 	event2 "jwz_easy/app/api/internal/composer/event"
@@ -24,7 +23,7 @@ func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res
 	// 解析ID，判断ID是否异常
 	sourceId, err := global.IdConfuse.Decode(sourceEncodeId)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	//// 解析书籍ID
@@ -92,7 +91,7 @@ func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res
 			CollectWebId: int(sourceResult.CollectWebId),
 		})
 		if err != nil {
-			return nil, gerror.Cause(err)
+			return nil, err
 		}
 		contentResult, err := service.Collect().AnalysisBookData(ctx, model.AnalysisBookInput{
 			Url:           requestUrl,
@@ -102,7 +101,7 @@ func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res
 			LastPageIndex: sourceResult.LastPageIndex,
 		})
 		if err != nil {
-			return nil, gerror.Cause(err)
+			return nil, err
 		}
 
 		updatedAt = gtime.New(contentResult.LastUpdate)

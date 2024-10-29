@@ -20,7 +20,7 @@ func (c *ControllerV1) Login(ctx context.Context, req *v1.LoginReq) (res *v1.Log
 	token, err := jwt.NewUserClaim().GetToken(ctx, 10096)
 
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	return &v1.LoginRes{Token: token}, nil

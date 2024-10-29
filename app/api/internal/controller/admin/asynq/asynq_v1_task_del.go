@@ -2,12 +2,9 @@ package asynq
 
 import (
 	"context"
+	"jwz_easy/app/api/admin/asynq/v1"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
-
-	"github.com/gogf/gf/v2/errors/gerror"
-
-	"jwz_easy/app/api/admin/asynq/v1"
 )
 
 func (c *ControllerV1) TaskDel(ctx context.Context, req *v1.TaskDelReq) (res *v1.TaskDelRes, err error) {
@@ -29,5 +26,5 @@ func (c *ControllerV1) TaskDel(ctx context.Context, req *v1.TaskDelReq) (res *v1
 		})
 	}
 
-	return nil, gerror.Cause(err)
+	return nil, err
 }

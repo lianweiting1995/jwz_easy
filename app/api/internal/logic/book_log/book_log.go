@@ -1,7 +1,6 @@
 package book_log
 
 import (
-	"github.com/gogf/gf/v2/errors/gerror"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/const/book_log"
 	"jwz_easy/app/api/internal/dao"
@@ -37,7 +36,7 @@ func (s *sBookLog) AnalysisBookLog(ctx context.Context, input model.AnalysisBook
 		Group("book_id, date").
 		Scan(&bookLogAnalysis)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	if len(bookLogAnalysis) == 0 {
@@ -51,7 +50,7 @@ func (s *sBookLog) AnalysisBookLog(ctx context.Context, input model.AnalysisBook
 	err = dao.Book.Ctx(ctx).WhereIn("id", bookIds).Fields("id", "title").
 		Scan(&books)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	bookMap := helper.Map[entity.Book, uint, string](books, func(item entity.Book, result map[uint]string) {
 		result[item.Id] = item.Title
@@ -100,5 +99,5 @@ func (s *sBookLog) ReadRankListWithPv(ctx context.Context, input model.ReadRankL
 
 	return &model.ReadRankListOutput{
 		List: rankList,
-	}, gerror.Cause(err)
+	}, err
 }

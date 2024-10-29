@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/gogf/gf/v2/database/gredis"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 )
 
@@ -50,11 +49,11 @@ func (v Verify) GenerateCode(length int) string {
 func (v Verify) Put(ctx context.Context, key, code string) error {
 	err := v.rdb.HMSet(ctx, v.key(key), v.data(code, 0))
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	_, err = v.rdb.Expire(ctx, v.key(key), 5*60)
 
-	return gerror.Cause(err)
+	return err
 }
 
 func (v Verify) key(key string) string {
@@ -72,29 +71,29 @@ func (v Verify) data(code string, curTime int) map[string]interface{} {
 func (v Verify) Check(ctx context.Context, key, code string) error {
 	verifyVar, err := v.rdb.HGetAll(ctx, v.key(key))
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	result := verifyVar.Map()
 	if _, ok := result["code"]; !ok {
-		return gerror.Cause(VerifyNotExists)
+		return VerifyNotExists
 	}
 
 	if result["cur_time"] == result["max_time"] {
-		return gerror.Cause(VerifyOverTimeErr)
+		return VerifyOverTimeErr
 	}
 	if result["code"] != code {
 		n, err := strconv.Atoi(result["cur_time"].(string))
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 		result["cur_time"] = n + 1
 		err = v.rdb.HMSet(ctx, v.key(key), result)
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
-		return gerror.Cause(VerifyFailedErr)
+		return VerifyFailedErr
 	}
 	_, err = v.rdb.Del(ctx, v.key(key))
 
-	return gerror.Cause(err)
+	return err
 }

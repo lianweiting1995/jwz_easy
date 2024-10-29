@@ -3,7 +3,6 @@ package book_tag
 import (
 	"fmt"
 	"github.com/gogf/gf/v2/database/gdb"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/dao"
@@ -42,7 +41,7 @@ func (s *sBookTag) GetTagWithCache(ctx context.Context, input model.GetCacheTagI
 		Force:    true,
 	}).Scan(&tags)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	relationKey := "tag_book_count"
@@ -52,7 +51,7 @@ func (s *sBookTag) GetTagWithCache(ctx context.Context, input model.GetCacheTagI
 			Sex: input.Sex,
 		})
 		if err != nil {
-			return nil, gerror.Cause(err)
+			return nil, err
 		}
 		cateIds := helper.Iterate[entity.Category, uint](categories, func(category entity.Category) uint {
 			return category.Id
@@ -69,7 +68,7 @@ func (s *sBookTag) GetTagWithCache(ctx context.Context, input model.GetCacheTagI
 	}).Fields("tag_id").FieldCount("book_id", "c").
 		Group("tag_id").Scan(&relation)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	relationMap := helper.Map[tagRelation, uint, int](relation, func(item tagRelation, result map[uint]int) {
 		result[item.TagId] = item.Count
@@ -99,7 +98,7 @@ func (s *sBookTag) CleanCache(ctx context.Context, input model.TagCleanCacheInpu
 	}
 	_, err := g.Redis().Del(ctx, tagKey, tagRelationKey)
 
-	return gerror.Cause(err)
+	return err
 }
 
 func (s *sBookTag) TagBookKey(tagId uint, sex int) string {

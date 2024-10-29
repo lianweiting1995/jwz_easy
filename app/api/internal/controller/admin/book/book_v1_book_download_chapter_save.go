@@ -16,7 +16,7 @@ func (c *ControllerV1) BookDownloadChapterSave(ctx context.Context, req *v1.Book
 		Index:  req.Index,
 	})
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	return nil, gerror.NewCode(gcode.CodeNotImplemented)

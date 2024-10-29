@@ -3,13 +3,11 @@ package collect_web
 import (
 	"context"
 	"encoding/json"
-	"github.com/gogf/gf/v2/errors/gerror"
+	"jwz_easy/app/api/admin/collect_web/v1"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/entity"
-
-	"jwz_easy/app/api/admin/collect_web/v1"
 )
 
 func (c *ControllerV1) CollectWeb(ctx context.Context, req *v1.CollectWebReq) (res *v1.CollectWebRes, err error) {
@@ -32,12 +30,12 @@ func (c *ControllerV1) CollectWeb(ctx context.Context, req *v1.CollectWebReq) (r
 	}
 	err = d.Page(req.Page, req.PageSize).OrderDesc("id").Scan(&collectWebs)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	count, err := d.Count()
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	return &v1.CollectWebRes{

@@ -15,12 +15,12 @@ func (c *ControllerV1) CollectWebSave(ctx context.Context, req *v1.CollectWebSav
 	var cw entity.CollectWeb
 	err = dao.CollectWeb.Ctx(ctx).Where("id = ?", req.ID).Scan(&cw)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	// 判断域名是否存在
 	record, err := dao.CollectWeb.Ctx(ctx).Where("id <> ? and domain = ?", req.ID, req.Domain).One()
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	if !record.IsEmpty() {
 		return nil, gerror.New("站点已存在")
@@ -44,5 +44,5 @@ func (c *ControllerV1) CollectWebSave(ctx context.Context, req *v1.CollectWebSav
 		})
 	}
 
-	return nil, gerror.Cause(err)
+	return nil, err
 }

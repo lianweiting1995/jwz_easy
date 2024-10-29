@@ -5,8 +5,6 @@ import (
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
 
-	"github.com/gogf/gf/v2/errors/gerror"
-
 	"jwz_easy/app/api/admin/asynq/v1"
 )
 
@@ -16,5 +14,5 @@ func (c *ControllerV1) QueuePause(ctx context.Context, req *v1.QueuePauseReq) (r
 		Con:   model.QueuePause,
 	})
 
-	return nil, gerror.Cause(err)
+	return nil, err
 }

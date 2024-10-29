@@ -1,7 +1,6 @@
 package book
 
 import (
-	"github.com/gogf/gf/v2/errors/gerror"
 	"golang.org/x/net/context"
 	v1 "jwz_easy/app/api/api/book/v1"
 	"jwz_easy/app/api/internal/global"
@@ -40,7 +39,7 @@ func modelBookListFormat(ctx context.Context, books []model.Book) ([]v1.BookList
 
 		id, err := confuse.Encode(int64(val.Id))
 		if err != nil {
-			return nil, gerror.Cause(err)
+			return nil, err
 		}
 		items = append(items, v1.BookListDetail{
 			ID:           id,

@@ -2,7 +2,6 @@ package listener
 
 import (
 	"encoding/json"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/event"
 	"jwz_easy/app/api/internal/model"
@@ -18,12 +17,12 @@ func (r RequestCollectWebListener) Handle(ctx context.Context, e event.Event) er
 	var payload event.RequestCollectWebPayload
 	err := json.Unmarshal(e.Payload, &payload)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	urlParse, err := url.Parse(payload.Url)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	domain := urlParse.Hostname()
 
@@ -34,7 +33,7 @@ func (r RequestCollectWebListener) Handle(ctx context.Context, e event.Event) er
 		Failed: payload.FailedMessage,
 	})
 
-	return gerror.Cause(err)
+	return err
 }
 
 func (r RequestCollectWebListener) Listener() []event.EventType {

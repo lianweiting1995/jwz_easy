@@ -2,7 +2,6 @@ package listener
 
 import (
 	"encoding/json"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/event"
@@ -21,14 +20,14 @@ func (g GoFundCacheListener) Handle(ctx context.Context, e event.Event) error {
 		var payload event.BookSavePayload
 		err := json.Unmarshal(e.Payload, &payload)
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 		bookId = uint(payload.BookId)
 	case event.BookSourceEvent:
 		var payload event.BookSourcePayload
 		err := json.Unmarshal(e.Payload, &payload)
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 		bookId = payload.BookId
 	}
@@ -36,11 +35,11 @@ func (g GoFundCacheListener) Handle(ctx context.Context, e event.Event) error {
 	var book entity.Book
 	err := dao.Book.Ctx(ctx).Where("id = ?", bookId).Scan(&book)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	books, err := service.Book().FormatBooks(ctx, []entity.Book{book})
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	for _, val := range books {
 		err = service.Collect().PushGoFund(ctx, model.PushGofundInput{
@@ -60,7 +59,7 @@ func (g GoFundCacheListener) Handle(ctx context.Context, e event.Event) error {
 		}
 	}
 
-	return gerror.Cause(err)
+	return err
 }
 
 func (g GoFundCacheListener) Listener() []event.EventType {

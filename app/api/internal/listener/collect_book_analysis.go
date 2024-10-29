@@ -2,7 +2,6 @@ package listener
 
 import (
 	"encoding/json"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/event"
 	"jwz_easy/app/api/internal/model"
@@ -20,14 +19,14 @@ func (c CollectBookAnalysisListener) Handle(ctx context.Context, e event.Event) 
 		var payload event.BookSavePayload
 		err := json.Unmarshal(e.Payload, &payload)
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 		uri = payload.Uri
 	case event.BookSourceEvent:
 		var payload event.BookSourcePayload
 		err := json.Unmarshal(e.Payload, &payload)
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 		uri = payload.Uri
 	}
@@ -37,7 +36,7 @@ func (c CollectBookAnalysisListener) Handle(ctx context.Context, e event.Event) 
 		Url:  uri,
 	})
 
-	return gerror.Cause(err)
+	return err
 }
 
 func (c CollectBookAnalysisListener) Listener() []event.EventType {

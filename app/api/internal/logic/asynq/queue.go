@@ -1,7 +1,6 @@
 package asynq
 
 import (
-	"github.com/gogf/gf/v2/errors/gerror"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/model"
 	"slices"
@@ -11,14 +10,14 @@ import (
 func (s *sAsynq) Queues(ctx context.Context) ([]*model.QueueStateSnapshot, error) {
 	names, err := base(ctx).Queues()
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	snapshots := make([]*model.QueueStateSnapshot, len(names))
 	for i, qname := range names {
 		info, err := base(ctx).GetQueueInfo(qname)
 		if err != nil {
-			return nil, gerror.Cause(err)
+			return nil, err
 		}
 		snapshots[i] = toQueueStateSnapshot(info)
 	}
@@ -29,12 +28,12 @@ func (s *sAsynq) Queues(ctx context.Context) ([]*model.QueueStateSnapshot, error
 func (s *sAsynq) QueueInfo(ctx context.Context, input model.QueueInput) (*model.QueueInfoOutput, error) {
 	qinfo, err := base(ctx).GetQueueInfo(input.Queue)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	current := toQueueStateSnapshot(qinfo)
 	data, err := base(ctx).History(input.Queue, 10)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	var dailStats []*model.DailyStats
 	for _, s := range data {
@@ -59,14 +58,14 @@ func (s *sAsynq) QueueCon(ctx context.Context, input model.QueueInput) error {
 		err = base(ctx).UnpauseQueue(input.Queue)
 	}
 
-	return gerror.Cause(err)
+	return err
 }
 
 func (s *sAsynq) QueueStates(ctx context.Context, input model.QueueStateInput) (*model.QueueStateOutput, error) {
 	var states [][]*model.DailyStats
 	names, err := base(ctx).Queues()
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	// 指定队列
 	if input.Queue != "" {
@@ -77,7 +76,7 @@ func (s *sAsynq) QueueStates(ctx context.Context, input model.QueueStateInput) (
 	for _, qname := range names {
 		stats, err := base(ctx).History(qname, maydays)
 		if err != nil {
-			return nil, gerror.Cause(err)
+			return nil, err
 		}
 		list := toDailyStatsList(stats)
 		slices.Reverse(list)
@@ -86,17 +85,17 @@ func (s *sAsynq) QueueStates(ctx context.Context, input model.QueueStateInput) (
 		if input.StartDate != "" && input.EndDate != "" {
 			start, err := time.Parse(time.DateOnly, input.StartDate)
 			if err != nil {
-				return nil, gerror.Cause(err)
+				return nil, err
 			}
 			end, err := time.Parse(time.DateOnly, input.EndDate)
 			if err != nil {
-				return nil, gerror.Cause(err)
+				return nil, err
 			}
 			var returnList []*model.DailyStats
 			for _, val := range list {
 				curTime, err := time.Parse(time.DateOnly, val.Date)
 				if err != nil {
-					return nil, gerror.Cause(err)
+					return nil, err
 				}
 				if (curTime.After(start) || curTime.Equal(start)) && (curTime.Before(end) || curTime.Equal(end)) {
 					returnList = append(returnList, val)

@@ -2,7 +2,6 @@ package collect_web
 
 import (
 	"context"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"jwz_easy/app/api/admin/collect_web/v1"
 	"jwz_easy/app/api/internal/dao"
 )
@@ -22,5 +21,5 @@ func (c *ControllerV1) CollectWebSwitch(ctx context.Context, req *v1.CollectWebS
 		req.Field: value,
 	}).Update()
 
-	return nil, gerror.Cause(err)
+	return nil, err
 }

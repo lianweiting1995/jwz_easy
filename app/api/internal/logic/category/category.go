@@ -6,17 +6,15 @@ import (
 	"errors"
 	"fmt"
 	"github.com/gogf/gf/v2/database/gdb"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
-	"jwz_easy/app/api/internal/helper"
-	"strconv"
-	"time"
-
 	"jwz_easy/app/api/internal/dao"
+	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/do"
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
+	"strconv"
+	"time"
 )
 
 func init() {
@@ -37,7 +35,7 @@ func (s *sCategory) List(ctx context.Context, input model.CategoryListInput) (ma
 	outputs := map[uint]model.CategoryListOutput{}
 
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return outputs, gerror.Cause(err)
+		return outputs, err
 	}
 
 	for _, cVal := range categories {
@@ -115,7 +113,7 @@ func (s *sCategory) GetSexCateWithCache(ctx context.Context, input model.GetCate
 		Force:    true,
 	}).Scan(&category)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	// 获取父级下的分类ID
@@ -126,7 +124,7 @@ func (s *sCategory) GetSexCateWithCache(ctx context.Context, input model.GetCate
 		Force:    true,
 	}).Where("pid = ?", category.Id).Scan(&categories)
 
-	return categories, gerror.Cause(err)
+	return categories, err
 }
 
 // CacheCategoryTags 缓存分类标签
@@ -136,7 +134,7 @@ func (s *sCategory) CacheCategoryTags(ctx context.Context, input model.CacheCate
 		Sex: input.Sex,
 	})
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	cacheData := map[string]interface{}{}
@@ -153,14 +151,14 @@ func (s *sCategory) CacheCategoryTags(ctx context.Context, input model.CacheCate
 					Fields("tag_id"),
 			).Scan(&tags)
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 		cacheData[strconv.Itoa(int(category.Id))] = tags
 	}
 	key := s.cacheCategoryTagsKey(input.Sex)
 	_, err = g.Redis().HSet(ctx, key, cacheData)
 
-	return gerror.Cause(err)
+	return err
 }
 
 func (s *sCategory) cacheCategoryTagsKey(sex int) string {
@@ -177,7 +175,7 @@ func (s *sCategory) getCategoryTags(ctx context.Context, input model.GetCategory
 				Fields("tag_id"),
 		).Scan(&tags)
 
-	return tags, gerror.Cause(err)
+	return tags, err
 }
 
 // GetCategoryTagsWithCache 从缓存里捞出分类下的标签
@@ -185,20 +183,20 @@ func (s *sCategory) GetCategoryTagsWithCache(ctx context.Context, input model.Ge
 	key := s.cacheCategoryTagsKey(input.Sex)
 	v, err := g.Redis().HGet(ctx, key, strconv.Itoa(int(input.CategoryId)))
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	var tags []entity.BookTag
 	err = v.Scan(&tags)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	tagOutput, err := service.BookTag().GetTagWithCache(ctx, model.GetCacheTagInput{
 		Sex: input.Sex,
 	})
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	countWithTag := helper.Map[model.Tag, uint, int](tagOutput.Tags, func(item model.Tag, result map[uint]int) {
 		result[item.ID] = item.BookCount

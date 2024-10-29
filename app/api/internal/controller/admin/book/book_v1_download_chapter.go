@@ -25,12 +25,12 @@ func (c *ControllerV1) DownloadChapter(ctx context.Context, req *v1.DownloadChap
 		Fields("id", "title", "download_book_source_id").
 		Scan(&book)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	// 获取章节
 	collectWebId, _, chapters, err := getChapters(ctx, req.SourceId, 0)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	if len(chapters) == 0 {
 		return nil, gerror.New("章节为空")
@@ -45,11 +45,11 @@ func (c *ControllerV1) DownloadChapter(ctx context.Context, req *v1.DownloadChap
 		CollectWebId: int(collectWebId),
 	})
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	err = download_content.NewIDownloadContentJob().Exec(ctx, payload)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	// 判断之前下载的源是否一致
 	if book.DownloadBookSourceId != req.SourceId {
@@ -58,7 +58,7 @@ func (c *ControllerV1) DownloadChapter(ctx context.Context, req *v1.DownloadChap
 			DownloadChapters:     "[]",
 		})
 		if err != nil {
-			err = gerror.Cause(err)
+			err = err
 			return
 		}
 	}
@@ -75,7 +75,7 @@ func (c *ControllerV1) DownloadChapter(ctx context.Context, req *v1.DownloadChap
 		})
 	})
 
-	return nil, gerror.Cause(err)
+	return nil, err
 }
 
 func getChapters(ctx context.Context, sourceId int, isForce int) (collectWebId uint, lastUpdate string, chapters []model.Chapter, err error) {
@@ -83,7 +83,7 @@ func getChapters(ctx context.Context, sourceId int, isForce int) (collectWebId u
 		BookSourceId: sourceId,
 	})
 	if err != nil {
-		err = gerror.Cause(err)
+		err = err
 		return
 	}
 	lastUpdate = sourceResult.LastUpdate.String()
@@ -106,7 +106,7 @@ func getChapters(ctx context.Context, sourceId int, isForce int) (collectWebId u
 			CollectWebId: int(sourceResult.CollectWebId),
 		})
 		if err != nil {
-			err = gerror.Cause(err)
+			err = err
 			return
 		}
 		var contentResult *model.AnalysisBookOutput
@@ -118,7 +118,7 @@ func getChapters(ctx context.Context, sourceId int, isForce int) (collectWebId u
 			LastPageIndex: sourceResult.LastPageIndex,
 		})
 		if err != nil {
-			err = gerror.Cause(err)
+			err = err
 			return
 		}
 
@@ -134,7 +134,7 @@ func getChapters(ctx context.Context, sourceId int, isForce int) (collectWebId u
 			LastUpdateAt:  contentResult.LastUpdate,
 		})
 		if err != nil {
-			err = gerror.Cause(err)
+			err = err
 			return
 		}
 	}

@@ -2,7 +2,6 @@ package dashboard
 
 import (
 	"context"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"jwz_easy/app/api/admin/dashboard/v1"
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model"
@@ -15,7 +14,7 @@ func (c *ControllerV1) ReadList(ctx context.Context, req *v1.ReadListReq) (res *
 		Limit: 10,
 	})
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	ids := helper.Iterate[*model.ReadLogRank, int](output.List, func(rank *model.ReadLogRank) int {
@@ -27,7 +26,7 @@ func (c *ControllerV1) ReadList(ctx context.Context, req *v1.ReadListReq) (res *
 			Ids: ids,
 		})
 		if err != nil {
-			return nil, gerror.Cause(err)
+			return nil, err
 		}
 		books = output.Books
 	}

@@ -2,14 +2,11 @@ package dashboard
 
 import (
 	"context"
+	"jwz_easy/app/api/admin/dashboard/v1"
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
-
-	"github.com/gogf/gf/v2/errors/gerror"
-
-	"jwz_easy/app/api/admin/dashboard/v1"
 )
 
 func (c *ControllerV1) CollectWebAnalysis(ctx context.Context, req *v1.CollectWebAnalysisReq) (res *v1.CollectWebAnalysisRes, err error) {
@@ -19,12 +16,12 @@ func (c *ControllerV1) CollectWebAnalysis(ctx context.Context, req *v1.CollectWe
 			Day: 7,
 		})
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	collectWebs, err := service.CollectWeb().GetShowCollectWebs(ctx)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	collectWebMap := helper.Map[entity.CollectWeb, int, string](collectWebs, func(item entity.CollectWeb, result map[int]string) {
 		result[int(item.Id)] = item.Name

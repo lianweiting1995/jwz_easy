@@ -2,7 +2,6 @@ package book
 
 import (
 	"context"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"jwz_easy/app/api/admin/book/v1"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
@@ -13,7 +12,7 @@ func (c *ControllerV1) BookSourceDetail(ctx context.Context, req *v1.BookSourceD
 		ID: req.ID,
 	})
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	return &v1.BookSourceDetailRes{

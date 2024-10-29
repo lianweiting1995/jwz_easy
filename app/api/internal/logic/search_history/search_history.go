@@ -3,7 +3,6 @@ package search_history
 import (
 	"database/sql"
 	"errors"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/os/gmlock"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/dao"
@@ -40,13 +39,13 @@ func (s *sSearchHistory) Push(ctx context.Context, input model.SearchInput) erro
 				Uid:     input.Uid,
 				Number:  1,
 			}).Insert()
-			return gerror.Cause(err)
+			return err
 		} else {
-			return gerror.Cause(err)
+			return err
 		}
 	}
 
 	_, err = dao.SearchHistory.Ctx(ctx).Where("id = ?", search.Id).Increment("number", 1)
 
-	return gerror.Cause(err)
+	return err
 }

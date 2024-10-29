@@ -3,12 +3,9 @@ package collect_web
 import (
 	"context"
 	"encoding/json"
+	"jwz_easy/app/api/admin/collect_web/v1"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
-
-	"github.com/gogf/gf/v2/errors/gerror"
-
-	"jwz_easy/app/api/admin/collect_web/v1"
 )
 
 func (c *ControllerV1) TestContentRule(ctx context.Context, req *v1.TestContentRuleReq) (res *v1.TestContentRuleRes, err error) {
@@ -22,7 +19,7 @@ func (c *ControllerV1) TestContentRule(ctx context.Context, req *v1.TestContentR
 		Proxy:       req.Proxy,
 	})
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	data := string(result)
 

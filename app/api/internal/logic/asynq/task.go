@@ -1,7 +1,6 @@
 package asynq
 
 import (
-	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/hibiken/asynq"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/model"
@@ -32,11 +31,11 @@ func (s *sAsynq) TaskList(ctx context.Context, input model.TaskListInput) (*mode
 
 	return &model.TaskListOutput{
 		Tasks: tasks,
-	}, gerror.Cause(err)
+	}, err
 }
 
 func (s *sAsynq) TaskDelete(ctx context.Context, input model.TaskInput) error {
-	return gerror.Cause(base(ctx).DeleteTask(input.Queue, input.TaskId))
+	return base(ctx).DeleteTask(input.Queue, input.TaskId)
 }
 
 func (s *sAsynq) TaskDeleteAll(ctx context.Context, input model.TaskInput) error {
@@ -56,7 +55,7 @@ func (s *sAsynq) TaskDeleteAll(ctx context.Context, input model.TaskInput) error
 		_, err = base(ctx).DeleteAllScheduledTasks(input.Queue)
 	}
 
-	return gerror.Cause(err)
+	return err
 }
 
 func (s *sAsynq) TaskBatchDelete(ctx context.Context, input model.TaskBatchInput) error {
@@ -68,7 +67,7 @@ func (s *sAsynq) TaskBatchDelete(ctx context.Context, input model.TaskBatchInput
 			State:  input.State,
 		})
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 	}
 
@@ -76,7 +75,7 @@ func (s *sAsynq) TaskBatchDelete(ctx context.Context, input model.TaskBatchInput
 }
 
 func (s *sAsynq) TaskRun(ctx context.Context, input model.TaskInput) error {
-	return gerror.Cause(base(ctx).RunTask(input.Queue, input.TaskId))
+	return base(ctx).RunTask(input.Queue, input.TaskId)
 }
 
 func (s *sAsynq) TaskRunAll(ctx context.Context, input model.TaskInput) error {
@@ -92,7 +91,7 @@ func (s *sAsynq) TaskRunAll(ctx context.Context, input model.TaskInput) error {
 		_, err = base(ctx).RunAllScheduledTasks(input.Queue)
 	}
 
-	return gerror.Cause(err)
+	return err
 }
 
 func (s *sAsynq) TaskBatchRun(ctx context.Context, input model.TaskBatchInput) error {
@@ -104,7 +103,7 @@ func (s *sAsynq) TaskBatchRun(ctx context.Context, input model.TaskBatchInput) e
 			State:  input.State,
 		})
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 	}
 
@@ -112,7 +111,7 @@ func (s *sAsynq) TaskBatchRun(ctx context.Context, input model.TaskBatchInput) e
 }
 
 func (s *sAsynq) TaskArchive(ctx context.Context, input model.TaskInput) error {
-	return gerror.Cause(base(ctx).ArchiveTask(input.Queue, input.TaskId))
+	return base(ctx).ArchiveTask(input.Queue, input.TaskId)
 }
 
 func (s *sAsynq) TaskArchiveAll(ctx context.Context, input model.TaskInput) error {
@@ -128,7 +127,7 @@ func (s *sAsynq) TaskArchiveAll(ctx context.Context, input model.TaskInput) erro
 		_, err = base(ctx).ArchiveAllScheduledTasks(input.Queue)
 	}
 
-	return gerror.Cause(err)
+	return err
 }
 
 func (s *sAsynq) TaskBatchArchive(ctx context.Context, input model.TaskBatchInput) error {
@@ -140,7 +139,7 @@ func (s *sAsynq) TaskBatchArchive(ctx context.Context, input model.TaskBatchInpu
 			State:  input.State,
 		})
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 	}
 
@@ -148,7 +147,7 @@ func (s *sAsynq) TaskBatchArchive(ctx context.Context, input model.TaskBatchInpu
 }
 
 func (s *sAsynq) TaskCancel(ctx context.Context, input model.TaskInput) error {
-	return gerror.Cause(base(ctx).CancelProcessing(input.TaskId))
+	return base(ctx).CancelProcessing(input.TaskId)
 }
 
 func (s *sAsynq) TaskCancelAll(ctx context.Context, input model.TaskInput) error {
@@ -161,7 +160,7 @@ func (s *sAsynq) TaskCancelAll(ctx context.Context, input model.TaskInput) error
 			PageSize: pageSize,
 		})
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 
 		wg := sync.WaitGroup{}
@@ -181,7 +180,7 @@ func (s *sAsynq) TaskCancelAll(ctx context.Context, input model.TaskInput) error
 		wg.Wait()
 
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 
 		if len(output.Tasks) < pageSize {
@@ -201,7 +200,7 @@ func (s *sAsynq) TaskBatchCancel(ctx context.Context, input model.TaskBatchInput
 			TaskId: taskId,
 		})
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 	}
 

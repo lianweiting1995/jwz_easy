@@ -2,7 +2,6 @@ package migrate
 
 import (
 	"encoding/json"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/job"
@@ -22,12 +21,12 @@ func (m MigrateJob) Exec(ctx context.Context, bytes []byte) error {
 	var payload MigratePayload
 	err := json.Unmarshal(bytes, &payload)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	result, err := g.DB().Ctx(ctx).Query(ctx, payload.Sql)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	if result.Len() == 0 {
 		return nil
@@ -35,7 +34,7 @@ func (m MigrateJob) Exec(ctx context.Context, bytes []byte) error {
 
 	_, err = g.DB("migrate").Ctx(ctx).Insert(ctx, payload.Table, result.List(), result.Len())
 
-	return gerror.Cause(err)
+	return err
 }
 
 func NewIMigrateJob() job.IHandle {

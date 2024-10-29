@@ -29,7 +29,7 @@ type loginLimit struct {
 func (c *ControllerV1) Login(ctx context.Context, req *v1.LoginReq) (res *v1.LoginRes, err error) {
 	err = requestLimit(ctx, req.Account)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	result, err := service.User().LoginWithEmail(ctx, model.LoginInput{
@@ -76,7 +76,7 @@ func requestLimit(ctx context.Context, account string) error {
 	if result != nil {
 		err := json.Unmarshal(result.([]byte), &ll)
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 		if ll.Time.Sub(time.Now()) < time.Second {
 			if ll.Number >= 3 {
@@ -96,7 +96,7 @@ func requestLimit(ctx context.Context, account string) error {
 	}
 	data, err := json.Marshal(ll)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	loginMap.Set(ip, data)
 

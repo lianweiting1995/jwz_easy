@@ -16,7 +16,7 @@ import (
 func (c *ControllerV1) RecommendCreate(ctx context.Context, req *v1.RecommendCreateReq) (res *v1.RecommendCreateRes, err error) {
 	count, err := dao.BookRecommend.Ctx(ctx).Where("book_id = ?", req.BookId).Count()
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	if count > 0 {
 		return nil, gerror.New("当前推荐书籍已存在")
@@ -27,7 +27,7 @@ func (c *ControllerV1) RecommendCreate(ctx context.Context, req *v1.RecommendCre
 		Weight: req.Weight,
 	}).Insert()
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	// 重新生成推荐缓存
 	_, err = service.Book().CacheRankWithRecommend(ctx, model.CacheRankInput{})

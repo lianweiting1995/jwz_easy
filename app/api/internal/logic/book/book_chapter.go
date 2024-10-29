@@ -37,7 +37,7 @@ func (s *sBookChapter) ChapterListWithBook(ctx context.Context, input model.Chap
 	if input.Book == nil {
 		err := dao.Book.Ctx(ctx).Where("id = ?", input.BookId).Scan(&input.Book)
 		if err != nil {
-			return nil, gerror.Cause(err)
+			return nil, err
 		}
 	}
 
@@ -49,7 +49,7 @@ func (s *sBookChapter) ChapterListWithBook(ctx context.Context, input model.Chap
 		return a.Index - b.Index
 	})
 
-	return chapters, gerror.Cause(err)
+	return chapters, err
 }
 
 // CreateBookChapterContent 新增章节数据
@@ -69,7 +69,7 @@ func (s *sBookChapter) CreateBookChapterContent(ctx context.Context, input model
 	local := storage.NewStorage(storage.NewILocal())
 	err := local.Save(ctx, bytes.NewReader(input.Data), fmt.Sprintf("%s/%s", path, relatePath))
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	err = s.SaveBookChapters(ctx, model.SaveBookChapterInput{
@@ -81,7 +81,7 @@ func (s *sBookChapter) CreateBookChapterContent(ctx context.Context, input model
 
 	return &model.SaveBookToDiskOutput{
 		RelatePath: relatePath,
-	}, gerror.Cause(err)
+	}, err
 }
 
 // 格式化章节名称
@@ -102,12 +102,12 @@ func (s *sBookChapter) GetBookChapterContent(ctx context.Context, input model.Ge
 	var book entity.Book
 	err := dao.Book.Ctx(ctx).Where("id = ?", input.BookId).Scan(&book)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	var chapters []model.BookChapter
 	err = json.Unmarshal([]byte(book.DownloadChapters), &chapters)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	chapter := helper.Search(chapters, func(chapter model.BookChapter) bool {
 		return chapter.Index == input.Index
@@ -121,14 +121,14 @@ func (s *sBookChapter) GetBookChapterContent(ctx context.Context, input model.Ge
 	fullPath := fmt.Sprintf("%s/%s", path, chapter.Path)
 	fp, err := os.Stat(fullPath)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	if fp.IsDir() {
 		return nil, gerror.New("current path is dir")
 	}
 	data, err := os.ReadFile(fullPath)
 
-	return data, gerror.Cause(err)
+	return data, err
 }
 
 // GetBookChapterContentWithPath 根据路径获取章节内容
@@ -138,14 +138,14 @@ func (s *sBookChapter) GetBookChapterContentWithPath(ctx context.Context, input 
 	fullPath := fmt.Sprintf("%s/%s", path, input.Path)
 	fp, err := os.Stat(fullPath)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	if fp.IsDir() {
 		return nil, gerror.New("current path is dir")
 	}
 	data, err := os.ReadFile(fullPath)
 
-	return data, gerror.Cause(err)
+	return data, err
 }
 
 // SaveBookChapters 保存书籍下载章节位置
@@ -154,7 +154,7 @@ func (s *sBookChapter) SaveBookChapters(ctx context.Context, input model.SaveBoo
 		fmt.Sprintf("download_chapters = JSON_ARRAY_APPEND(download_chapters, '$', JSON_OBJECT('index', %d, 'title', '%s', 'path', '%s'))", input.Index, input.ChapterName, input.Path),
 		fmt.Sprintf("id = %d", input.BookId))
 
-	return gerror.Cause(err)
+	return err
 }
 
 // SaveBookChapterContent 更新本地章节内容
@@ -164,7 +164,7 @@ func (s *sBookChapter) SaveBookChapterContent(ctx context.Context, input model.S
 		Fields("id", "title").
 		Scan(&book)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	input.ChapterName = formatChapterName(input.ChapterName)
 	path := g.Cfg().MustGet(ctx, "book.download_path").String()
@@ -188,12 +188,12 @@ func (s *sBookChapter) DelBookChapterContent(ctx context.Context, input model.De
 	var book entity.Book
 	err := dao.Book.Ctx(ctx).Where("id = ?", input.BookId).Scan(&book)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	var chapters []model.BookChapter
 	err = json.Unmarshal([]byte(book.DownloadChapters), &chapters)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	chapter := helper.Search(chapters, func(chapter model.BookChapter) bool {
 		return chapter.Index == input.Index
@@ -209,7 +209,7 @@ func (s *sBookChapter) DelBookChapterContent(ctx context.Context, input model.De
 	})
 	err = os.Remove(fmt.Sprintf("%s/%s", path, relatePath))
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	// 移除某个节点
@@ -223,7 +223,7 @@ func (s *sBookChapter) DelBookChapterContent(ctx context.Context, input model.De
 		})
 	}
 
-	return gerror.Cause(err)
+	return err
 }
 
 // CleanBookChapterContent 删除书籍下的所有的章节
@@ -233,7 +233,7 @@ func (s *sBookChapter) CleanBookChapterContent(ctx context.Context, input model.
 		Fields("id", "title").
 		Scan(&book)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	path := g.Cfg().MustGet(ctx, "book.download_path").String()
 	path = strings.TrimRight(path, "/")
@@ -247,12 +247,12 @@ func (s *sBookChapter) CleanBookChapterContent(ctx context.Context, input model.
 	bookDir := filepath.Dir(fmt.Sprintf("%s/%s", path, relatePath))
 	fp, err := os.Stat(bookDir)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	if fp.IsDir() {
 		err = os.RemoveAll(bookDir)
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 	} else {
 		return gerror.New("save path is not dir")
@@ -263,5 +263,5 @@ func (s *sBookChapter) CleanBookChapterContent(ctx context.Context, input model.
 		DownloadBookSourceId: input.NextDownloadSourceId,
 	})
 
-	return gerror.Cause(err)
+	return err
 }

@@ -5,41 +5,35 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gfile"
+	"github.com/gogf/gf/v2/os/gtime"
+	model2 "github.com/sea-team/gofound/searcher/model"
+	"golang.org/x/net/context"
 	event2 "jwz_easy/app/api/internal/composer/event"
+	"jwz_easy/app/api/internal/composer/gofund"
 	"jwz_easy/app/api/internal/composer/queue"
+	book2 "jwz_easy/app/api/internal/const/book"
+	"jwz_easy/app/api/internal/const/book_log"
+	"jwz_easy/app/api/internal/const/collect_web"
+	"jwz_easy/app/api/internal/dao"
+	err2 "jwz_easy/app/api/internal/err"
 	"jwz_easy/app/api/internal/event"
+	"jwz_easy/app/api/internal/global"
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/job/download_pic"
 	"jwz_easy/app/api/internal/job/push_download_book_job"
 	"jwz_easy/app/api/internal/job/update_book"
+	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/do"
+	"jwz_easy/app/api/internal/model/entity"
+	"jwz_easy/app/api/internal/service"
 	"net/url"
 	"reflect"
 	"slices"
 	"strings"
 	"time"
-
-	"github.com/gogf/gf/v2/database/gdb"
-	"github.com/gogf/gf/v2/os/gtime"
-
-	"github.com/gogf/gf/v2/errors/gerror"
-	"github.com/gogf/gf/v2/frame/g"
-	model2 "github.com/sea-team/gofound/searcher/model"
-	"golang.org/x/net/context"
-
-	book2 "jwz_easy/app/api/internal/const/book"
-	"jwz_easy/app/api/internal/const/book_log"
-	"jwz_easy/app/api/internal/const/collect_web"
-
-	"jwz_easy/app/api/internal/composer/gofund"
-	err2 "jwz_easy/app/api/internal/err"
-	"jwz_easy/app/api/internal/global"
-
-	"jwz_easy/app/api/internal/dao"
-	"jwz_easy/app/api/internal/model"
-	"jwz_easy/app/api/internal/model/entity"
-	"jwz_easy/app/api/internal/service"
 )
 
 func init() {
@@ -91,7 +85,7 @@ func (s *sBook) List(ctx context.Context, input model.BookListInput) (*model.Boo
 func (s *sBook) listWithBookSource(ctx context.Context, fn ...func(g *gdb.Model) *gdb.Model) (*gdb.Model, error) {
 	//collectIds, err := service.CollectWeb().GetShowCollectWebIds(ctx)
 	//if err != nil {
-	//	return nil, gerror.Cause(err)
+	//	return nil, err
 	//}
 	//m := dao.Book.Ctx(ctx).WhereIn("id", dao.BookSource.Ctx(ctx).Fields("book_id").WhereIn("collect_web_id", collectIds))
 	m := dao.Book.Ctx(ctx)
@@ -143,20 +137,20 @@ func (s *sBook) listWithRecommend(ctx context.Context, input model.BookListInput
 	var books []entity.Book
 	err = m.Limit(input.PageSize).Scan(&books)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	reBooks, err := s.FormatBooks(ctx, books)
 
 	return &model.BookListOutput{
 		Books: reBooks,
-	}, gerror.Cause(err)
+	}, err
 }
 
 // listWithNew 获取新书列表
 func (s *sBook) listWithNew(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
 	m, err := s.listWithBookSource(ctx, withCategory(ctx, input.Sex), withFields())
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	if input.AddAt != "" {
 		m = m.Where("add_at < ?", input.AddAt)
@@ -164,7 +158,7 @@ func (s *sBook) listWithNew(ctx context.Context, input model.BookListInput) (*mo
 	var books []entity.Book
 	err = m.OrderDesc("add_at").Limit(input.PageSize).Scan(&books)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	var reBooks []model.Book
@@ -174,14 +168,14 @@ func (s *sBook) listWithNew(ctx context.Context, input model.BookListInput) (*mo
 
 	return &model.BookListOutput{
 		Books: reBooks,
-	}, gerror.Cause(err)
+	}, err
 }
 
 // listWithUpdate 更新列表
 func (s *sBook) listWithUpdate(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
 	m, err := s.listWithBookSource(ctx, withCategory(ctx, input.Sex), withFields())
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	if input.LastUpdateAt != "" {
 		m = m.Where("last_update_at < ?", input.LastUpdateAt)
@@ -191,7 +185,7 @@ func (s *sBook) listWithUpdate(ctx context.Context, input model.BookListInput) (
 		Limit(input.PageSize).
 		Scan(&books)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	var reBooks []model.Book
@@ -200,14 +194,14 @@ func (s *sBook) listWithUpdate(ctx context.Context, input model.BookListInput) (
 	}
 	return &model.BookListOutput{
 		Books: reBooks,
-	}, gerror.Cause(err)
+	}, err
 }
 
 // listWithFinish 获取完结书籍
 func (s *sBook) listWithFinish(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
 	m, err := s.listWithBookSource(ctx, withCategory(ctx, input.Sex), withFields())
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	if input.LastUpdateAt != "" {
 		m = m.WhereLT("last_update_at", input.LastUpdateAt)
@@ -218,7 +212,7 @@ func (s *sBook) listWithFinish(ctx context.Context, input model.BookListInput) (
 		OrderDesc("last_update_at").
 		Scan(&books)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	var reBooks []model.Book
 	if len(books) > 0 {
@@ -227,7 +221,7 @@ func (s *sBook) listWithFinish(ctx context.Context, input model.BookListInput) (
 
 	return &model.BookListOutput{
 		Books: reBooks,
-	}, gerror.Cause(err)
+	}, err
 }
 
 func (s *sBook) searchWithKeyWord(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
@@ -256,13 +250,13 @@ func (s *sBook) searchWithKeyWord(ctx context.Context, input model.BookListInput
 		var tags []model.BookTag
 		err := json.Unmarshal([]byte(tagByte), &tags)
 		if err != nil {
-			return nil, gerror.Cause(err)
+			return nil, err
 		}
 		cateByte := val.Document["cates"].(string)
 		var cates []model.BookCate
 		err = json.Unmarshal([]byte(cateByte), &cates)
 		if err != nil {
-			return nil, gerror.Cause(err)
+			return nil, err
 		}
 
 		books = append(books, model.Book{
@@ -321,20 +315,20 @@ func (s *sBook) search(ctx context.Context, input model.BookListInput) (*model.B
 		return g
 	}, withFields())
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	var books []model.Book
 	var eBooks []entity.Book
 	err = m.Scan(&eBooks)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	books, err = s.FormatBooks(ctx, eBooks)
 
 	return &model.BookListOutput{
 		Books: books,
-	}, gerror.Cause(err)
+	}, err
 }
 
 func (s *sBook) FormatBooks(ctx context.Context, eBooks []entity.Book) ([]model.Book, error) {
@@ -355,7 +349,7 @@ func (s *sBook) FormatBooks(ctx context.Context, eBooks []entity.Book) ([]model.
 	// 获取标签数据
 	err := dao.BookTagRelation.Ctx(ctx).WhereIn("book_id", bookIds).Scan(&tagsRelation)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	bookTagMap := map[uint][]entity.BookTag{}
 	if len(tagsRelation) > 0 {
@@ -367,7 +361,7 @@ func (s *sBook) FormatBooks(ctx context.Context, eBooks []entity.Book) ([]model.
 		var tags []entity.BookTag
 		err = dao.BookTag.Ctx(ctx).WhereIn("id", tagIds).Scan(&tags)
 		if err != nil && !errors.Is(err, sql.ErrNoRows) {
-			return nil, gerror.Cause(err)
+			return nil, err
 		}
 
 		if len(tags) > 0 {
@@ -388,7 +382,7 @@ func (s *sBook) FormatBooks(ctx context.Context, eBooks []entity.Book) ([]model.
 	cateRelation := []entity.BookCategoryRelation{}
 	err = dao.BookCategoryRelation.Ctx(ctx).WhereIn("book_id", bookIds).Scan(&cateRelation)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	bookCateMap := map[uint][]entity.Category{}
 	if len(cateRelation) > 0 {
@@ -399,7 +393,7 @@ func (s *sBook) FormatBooks(ctx context.Context, eBooks []entity.Book) ([]model.
 		var categorys []entity.Category
 		err = dao.Category.Ctx(ctx).WhereIn("id", cateIds).Scan(&categorys)
 		if err != nil && !errors.Is(err, sql.ErrNoRows) {
-			return nil, gerror.Cause(err)
+			return nil, err
 		}
 		if len(categorys) > 0 {
 			cateMap := map[uint]entity.Category{}
@@ -415,7 +409,7 @@ func (s *sBook) FormatBooks(ctx context.Context, eBooks []entity.Book) ([]model.
 	}
 
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	var author []entity.Author
@@ -580,7 +574,7 @@ func (s *sBook) DetailWithCache(ctx context.Context, input model.BookDetailInput
 	} else {
 		result, err := rCache.Get(ctx, key)
 		if err != nil {
-			return nil, gerror.Cause(err)
+			return nil, err
 		}
 		if result.IsEmpty() {
 			bookOutput, err = s.Detail(ctx, input)
@@ -593,7 +587,7 @@ func (s *sBook) DetailWithCache(ctx context.Context, input model.BookDetailInput
 		}
 	}
 
-	return bookOutput, gerror.Cause(err)
+	return bookOutput, err
 }
 
 // ChaptersSource 获取章节目录
@@ -603,26 +597,26 @@ func (s *sBook) ChaptersSource(ctx context.Context, input model.BookChapterSourc
 	var bookSource entity.BookSource
 	err := dao.BookSource.Ctx(ctx).Where("id = ?", sourceId).Scan(&bookSource)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	var book entity.Book
 	err = dao.Book.Ctx(ctx).Where("id = ?", bookSource.BookId).Scan(&book)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	var webCollect entity.CollectWeb
 	err = service.CollectWeb().FirstCache(ctx, int(bookSource.CollectWebId), &webCollect)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	var chapters []model.Chapter
 	if bookSource.Chapters != "" {
 		err = json.Unmarshal([]byte(bookSource.Chapters), &chapters)
 		if err != nil {
-			return nil, gerror.Cause(err)
+			return nil, err
 		}
 	}
 	if len(chapters) == 0 {
@@ -655,7 +649,7 @@ func (s *sBook) UpdateWithId(ctx context.Context, input model.BookUpdateInput) e
 	}
 	_, err := dao.Book.Ctx(ctx).Where("id = ?", input.Id).Update(up)
 
-	return gerror.Cause(err)
+	return err
 }
 
 func (s *sBook) Delete(ctx context.Context, input model.BookDelInput) error {
@@ -684,14 +678,14 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 				Name: input.Author,
 			})
 			if err != nil {
-				return gerror.Cause(err)
+				return err
 			}
 			author = entity.Author{
 				Id: uint(authorId),
 			}
 		}
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 
 		// 保存书籍
@@ -713,7 +707,7 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 				DownloadChapters: "[]",
 			})
 			if err != nil {
-				return gerror.Cause(err)
+				return err
 			}
 			book = entity.Book{
 				Id: uint(bookId),
@@ -729,7 +723,7 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 			})
 		}
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 		saveBookId = int(book.Id)
 
@@ -748,14 +742,14 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 					Name: cateVal,
 				})
 				if err != nil {
-					return gerror.Cause(err)
+					return err
 				}
 				category = entity.Category{
 					Id: uint(categoryId),
 				}
 			}
 			if err != nil {
-				return gerror.Cause(err)
+				return err
 			}
 			cateMap[category.Id] = cateVal
 			cateIds = append(cateIds, category.Id)
@@ -766,7 +760,7 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 			var categoryRelation []entity.BookCategoryRelation
 			err = dao.BookCategoryRelation.Ctx(ctx).Where("book_id = ?", book.Id).Scan(&categoryRelation)
 			if err != nil {
-				return gerror.Cause(err)
+				return err
 			}
 
 			var alreadyRelationIds []uint
@@ -789,7 +783,7 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 			if len(insertCategoryRelation) > 0 {
 				_, err = dao.BookCategoryRelation.Ctx(ctx).Insert(insertCategoryRelation)
 				if err != nil {
-					return gerror.Cause(err)
+					return err
 				}
 			}
 		}
@@ -805,7 +799,7 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 			)
 			chaptersData, err = json.Marshal(input.Chapters)
 			if err != nil {
-				return gerror.Cause(err)
+				return err
 			}
 			input.Chapters = service.BookSource().UniqueChapter(ctx, input.Chapters)
 			bookSourceId, err = dao.BookSource.Ctx(ctx).InsertAndGetId(do.BookSource{
@@ -821,7 +815,7 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 				LastIndex:        chapterLen - 1,
 			})
 			if err != nil {
-				return gerror.Cause(err)
+				return err
 			}
 			bookSource = entity.BookSource{
 				Id: uint(bookSourceId),
@@ -832,12 +826,12 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 				var existsChapters []model.Chapter
 				err = json.Unmarshal([]byte(bookSource.Chapters), &existsChapters)
 				if err != nil {
-					return gerror.Cause(err)
+					return err
 				}
 				input.Chapters = service.BookSource().UniqueChapter(ctx, existsChapters, input.Chapters...)
 				chaptersData, err = json.Marshal(input.Chapters)
 				if err != nil {
-					return gerror.Cause(err)
+					return err
 				}
 			}
 
@@ -853,7 +847,7 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 			})
 		}
 
-		return gerror.Cause(err)
+		return err
 	})
 
 	if err == nil {
@@ -863,7 +857,7 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 		}, false)
 	}
 
-	return gerror.Cause(err)
+	return err
 }
 
 // SaveBook 保存书籍信息
@@ -887,7 +881,7 @@ func (s *sBook) SaveBook(ctx context.Context, input model.SaveBookInput) (*model
 	var author entity.Author
 	err := dao.Author.Ctx(ctx).Where("name = ?", input.Author).Scan(&author)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	// 获取书籍信息
@@ -897,7 +891,7 @@ func (s *sBook) SaveBook(ctx context.Context, input model.SaveBookInput) (*model
 			Where("id = ?", input.ID).
 			Scan(&book)
 		if err != nil && !errors.Is(err, sql.ErrNoRows) {
-			return nil, gerror.Cause(err)
+			return nil, err
 		}
 	} else if author.Id != 0 {
 		err = dao.Book.Ctx(ctx).
@@ -905,7 +899,7 @@ func (s *sBook) SaveBook(ctx context.Context, input model.SaveBookInput) (*model
 			Where("author_id", author.Id).
 			Scan(&book)
 		if err != nil && !errors.Is(err, sql.ErrNoRows) {
-			return nil, gerror.Cause(err)
+			return nil, err
 		}
 	}
 
@@ -920,7 +914,7 @@ func (s *sBook) SaveBook(ctx context.Context, input model.SaveBookInput) (*model
 		err = collectWebRecord.Structs(&collectWebs)
 	}
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	collectWebMap := map[string]uint{}
 	var webSourceIds []uint
@@ -940,7 +934,7 @@ func (s *sBook) SaveBook(ctx context.Context, input model.SaveBookInput) (*model
 			err = logRecord.Struct(&bookLog)
 		}
 		if err != nil {
-			return nil, gerror.Cause(err)
+			return nil, err
 		}
 	}
 
@@ -1190,7 +1184,7 @@ func (s *sBook) SaveBook(ctx context.Context, input model.SaveBookInput) (*model
 		Uri:    input.CollectSourceUrl,
 	}, false)
 
-	return nil, gerror.Cause(err)
+	return nil, err
 }
 
 // IsFinish 判断是否完结
@@ -1212,7 +1206,7 @@ func (s *sBook) DownloadBookCoverWithQueue(ctx context.Context, input model.Down
 
 	urlParse, err := url.Parse(input.Cover)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	fileName := "cover"
@@ -1226,7 +1220,7 @@ func (s *sBook) DownloadBookCoverWithQueue(ctx context.Context, input model.Down
 	var collectWeb entity.CollectWeb
 	err = service.CollectWeb().FirstCacheWithDomain(ctx, urlParse.Host, &collectWeb)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return gerror.Cause(err)
+		return err
 	}
 	requestUrl := input.Cover
 	if collectWeb.Id != 0 {
@@ -1235,7 +1229,7 @@ func (s *sBook) DownloadBookCoverWithQueue(ctx context.Context, input model.Down
 			CollectWeb: &collectWeb,
 		})
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 	}
 
@@ -1248,7 +1242,7 @@ func (s *sBook) DownloadBookCoverWithQueue(ctx context.Context, input model.Down
 		IsProxy:   collectWeb.IsUseProxy == collect_web.IsUseProxyTrue,
 	})
 
-	return gerror.Cause(err)
+	return err
 }
 
 // RefreshBookInfoWithQueue 刷新书籍信息
@@ -1269,7 +1263,7 @@ func (s *sBook) RefreshBookInfoWithQueue(ctx context.Context, books []entity.Boo
 		// 获取开启的站点ID
 		collectWeb, err := service.CollectWeb().GetShowCollectWebs(ctx)
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 		collectWebIds := helper.Iterate[entity.CollectWeb, uint](collectWeb, func(web entity.CollectWeb) uint {
 			return web.Id
@@ -1279,7 +1273,7 @@ func (s *sBook) RefreshBookInfoWithQueue(ctx context.Context, books []entity.Boo
 			Fields("id", "collect_web_id").
 			Scan(&sources)
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 		sourceIds = helper.Filter[entity.BookSource, uint64](sources, func(index int, t entity.BookSource) bool {
 			return slices.Contains(collectWebIds, t.CollectWebId)
@@ -1300,7 +1294,7 @@ func (s *sBook) RefreshBookInfoWithQueue(ctx context.Context, books []entity.Boo
 		})
 	})
 
-	return gerror.Cause(err)
+	return err
 }
 
 // DownloadBookChapterWithQueue 章节下载
@@ -1321,7 +1315,7 @@ func (s *sBook) DownloadBookChapterWithQueue(ctx context.Context, books []entity
 		// 获取开启的站点ID
 		collectWeb, err := service.CollectWeb().GetShowCollectWebs(ctx)
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 		collectWebIds := helper.Iterate[entity.CollectWeb, uint](collectWeb, func(web entity.CollectWeb) uint {
 			return web.Id
@@ -1331,7 +1325,7 @@ func (s *sBook) DownloadBookChapterWithQueue(ctx context.Context, books []entity
 			Fields("id", "collect_web_id").
 			Scan(&sources)
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 		sourceIds = helper.Filter[entity.BookSource, uint64](sources, func(index int, t entity.BookSource) bool {
 			return slices.Contains(collectWebIds, t.CollectWebId)
@@ -1353,5 +1347,5 @@ func (s *sBook) DownloadBookChapterWithQueue(ctx context.Context, books []entity
 		})
 	})
 
-	return gerror.Cause(err)
+	return err
 }

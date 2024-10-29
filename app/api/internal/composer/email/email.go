@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/tls"
 
-	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"gopkg.in/gomail.v2"
 )
@@ -34,12 +33,12 @@ func New() Email {
 func (e Email) Send(ctx context.Context, payload EmailPayload) error {
 	emailVar, err := g.Cfg().Get(ctx, "email")
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	var c cfg
 	err = emailVar.Scan(&c)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	if payload.ContentType == "" {
 		payload.ContentType = "text/plain"
@@ -54,5 +53,5 @@ func (e Email) Send(ctx context.Context, payload EmailPayload) error {
 
 	err = d.DialAndSend(m)
 
-	return gerror.Cause(err)
+	return err
 }

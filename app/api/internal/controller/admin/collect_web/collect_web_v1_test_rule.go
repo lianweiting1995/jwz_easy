@@ -2,12 +2,9 @@ package collect_web
 
 import (
 	"context"
+	"jwz_easy/app/api/admin/collect_web/v1"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
-
-	"github.com/gogf/gf/v2/errors/gerror"
-
-	"jwz_easy/app/api/admin/collect_web/v1"
 )
 
 func (c *ControllerV1) TestRule(ctx context.Context, req *v1.TestRuleReq) (res *v1.TestRuleRes, err error) {
@@ -21,7 +18,7 @@ func (c *ControllerV1) TestRule(ctx context.Context, req *v1.TestRuleReq) (res *
 	})
 
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	return &v1.TestRuleRes{

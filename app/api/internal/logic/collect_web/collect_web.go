@@ -34,7 +34,7 @@ func (s *sCollectWeb) DetailWithDomain(ctx context.Context, input model.CollectW
 	err := dao.CollectWeb.Ctx(ctx).Where("domain = ?", input.Domain).Scan(&collectWeb)
 
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	if collectWeb.Status == collect_web.StatusFalse {
@@ -44,7 +44,7 @@ func (s *sCollectWeb) DetailWithDomain(ctx context.Context, input model.CollectW
 	return &model.CollectWebDetailOutput{
 		Rules:      collectWeb.Rule,
 		CustomRule: collectWeb.CustomRules,
-	}, gerror.Cause(err)
+	}, err
 }
 
 func (s *sCollectWeb) FirstCache(ctx context.Context, id int, data *entity.CollectWeb) (err error) {
@@ -57,7 +57,7 @@ func (s *sCollectWeb) FirstCache(ctx context.Context, id int, data *entity.Colle
 		Where("id = ?", id).
 		Scan(&data)
 
-	return gerror.Cause(err)
+	return err
 }
 
 // FirstCacheWithDomain 根据域名生成缓存
@@ -72,12 +72,12 @@ func (s *sCollectWeb) FirstCacheWithDomain(ctx context.Context, domain string, d
 		Where("domain = ?", domain).
 		One()
 	if err != nil {
-		err = gerror.Cause(err)
+		err = err
 		return
 	}
 	err = cwRecord.Struct(&data)
 
-	return gerror.Cause(err)
+	return err
 }
 
 // CleanCache 清理缓存
@@ -86,7 +86,7 @@ func (s *sCollectWeb) CleanCache(ctx context.Context, input model.CleanCacheInpu
 		fmt.Sprintf("SelectCache:collect_web_domain:%s", input.Domain),
 		fmt.Sprintf("SelectCache:collect_web:%d", input.ID))
 
-	return gerror.Cause(err)
+	return err
 }
 
 // GetShowCollectWebs 获取要展示的站点ID
@@ -99,7 +99,7 @@ func (s *sCollectWeb) GetShowCollectWebs(ctx context.Context) ([]entity.CollectW
 		Where("status = ?", collect_web.StatusTrue).
 		Scan(&collectWeb)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	return collectWeb, nil
@@ -110,7 +110,7 @@ func (s *sCollectWeb) FormatRequestUrl(ctx context.Context, input model.FormatRe
 	if input.CollectWeb == nil {
 		err := s.FirstCache(ctx, input.CollectWebId, &collectWeb)
 		if err != nil {
-			return "", gerror.Cause(err)
+			return "", err
 		}
 	} else {
 		collectWeb = *input.CollectWeb

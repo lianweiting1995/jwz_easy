@@ -5,7 +5,6 @@ import (
 	"crypto/tls"
 	"encoding/json"
 	"errors"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"golang.org/x/net/context"
 	"io"
@@ -98,7 +97,7 @@ func clientRequest(ctx context.Context, method string, requestUrl string, params
 	// 获取代理
 	cfg, err := g.Cfg().Get(ctx, "proxy.url")
 	if err != nil {
-		return nil, 0, gerror.Cause(err)
+		return nil, 0, err
 	}
 	proxyUrl := cfg.String()
 	if params.Proxy != "" {
@@ -126,7 +125,7 @@ func clientRequest(ctx context.Context, method string, requestUrl string, params
 	}
 
 	if err != nil {
-		return nil, 0, gerror.Cause(err)
+		return nil, 0, err
 	}
 	if params.Headers != nil {
 		transports.ProxyConnectHeader = http.Header{}
@@ -149,7 +148,7 @@ func clientRequest(ctx context.Context, method string, requestUrl string, params
 		if errors.Is(err, io.EOF) {
 			err = err2.ProxyErr
 		}
-		return nil, 0, gerror.Cause(err)
+		return nil, 0, err
 	}
 
 	// 添加请求统计事件
@@ -164,7 +163,7 @@ func clientRequest(ctx context.Context, method string, requestUrl string, params
 
 	data, err := io.ReadAll(resp.Body)
 
-	return data, resp.StatusCode, gerror.Cause(err)
+	return data, resp.StatusCode, err
 }
 
 func flarRequest(ctx context.Context, method string, requestUrl string, params *requestParams) ([]byte, int, error) {
@@ -186,7 +185,7 @@ func flarRequest(ctx context.Context, method string, requestUrl string, params *
 	// 获取代理
 	cfg, err := g.Cfg().Get(ctx, "proxy.url")
 	if err != nil {
-		return nil, 0, gerror.Cause(err)
+		return nil, 0, err
 	}
 	proxyUrl := cfg.String()
 	if params.Proxy != "" {
@@ -200,12 +199,12 @@ func flarRequest(ctx context.Context, method string, requestUrl string, params *
 
 	postParamsByte, err := json.Marshal(postParams)
 	if err != nil {
-		return nil, 0, gerror.Cause(err)
+		return nil, 0, err
 	}
 
 	request, err := http.NewRequest("POST", flarCfg.Url, bytes.NewBuffer(postParamsByte))
 	if err != nil {
-		return nil, 0, gerror.Cause(err)
+		return nil, 0, err
 	}
 	request.Header.Set("Content-Type", "application/json")
 
@@ -215,7 +214,7 @@ func flarRequest(ctx context.Context, method string, requestUrl string, params *
 
 	resp, err := client.Do(request)
 	if err != nil {
-		return nil, 0, gerror.Cause(err)
+		return nil, 0, err
 	}
 	defer func() {
 		_ = resp.Body.Close()
@@ -223,7 +222,7 @@ func flarRequest(ctx context.Context, method string, requestUrl string, params *
 
 	result, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return nil, 0, gerror.Cause(err)
+		return nil, 0, err
 	}
 
 	type flarStruct struct {
@@ -252,7 +251,7 @@ func flarRequest(ctx context.Context, method string, requestUrl string, params *
 
 	err = json.Unmarshal(result, &fs)
 	if err != nil {
-		return nil, 0, gerror.Cause(err)
+		return nil, 0, err
 	}
 
 	return []byte(fs.Solution.Response), 200, nil
@@ -264,7 +263,7 @@ func toRequestWeb(ctx context.Context, customRule model.CollectWebCustomRule, Is
 	if customRule.IsFlar {
 		flarVar, err := g.Cfg().Get(ctx, "flar_url")
 		if err != nil {
-			return nil, 0, gerror.Cause(err)
+			return nil, 0, err
 		}
 		flarCfg.Url = flarVar.String()
 	}
@@ -279,7 +278,7 @@ func toRequestWeb(ctx context.Context, customRule model.CollectWebCustomRule, Is
 
 	parse, err := url.Parse(requestUrl)
 	if err != nil {
-		return nil, 0, gerror.Cause(err)
+		return nil, 0, err
 	}
 
 	return requestData(ctx, http.MethodGet, requestUrl, &requestParams{

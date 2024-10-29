@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/event"
@@ -19,7 +18,7 @@ func (b BookLogListener) Handle(ctx context.Context, e event.Event) error {
 	var payload event.BookLogPayload
 	err := json.Unmarshal(e.Payload, &payload)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	var bookLog entity.BookLog
 	err = dao.BookLog.Ctx(ctx).Where("book_id = ?", payload.BookId).
@@ -28,7 +27,7 @@ func (b BookLogListener) Handle(ctx context.Context, e event.Event) error {
 		Where("source = ?", payload.FromAnalysis).
 		Scan(&bookLog)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return gerror.Cause(err)
+		return err
 	}
 	if bookLog.Id > 0 {
 		_, err = dao.BookLog.Ctx(ctx).Where("id = ?", bookLog.Id).Increment("pv", 1)
@@ -42,7 +41,7 @@ func (b BookLogListener) Handle(ctx context.Context, e event.Event) error {
 		}).Insert()
 	}
 
-	return gerror.Cause(err)
+	return err
 }
 
 func (b BookLogListener) Listener() []event.EventType {

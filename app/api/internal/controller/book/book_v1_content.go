@@ -126,13 +126,13 @@ func getResultWithBook(ctx context.Context, bookId uint, index int) (*v1.Content
 		Force:    true,
 	}).Where("id = ?", bookId).Scan(&book)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	chapters, err := service.BookChapter().ChapterListWithBook(ctx, model.ChapterListWithBookInput{
 		Book: &book,
 	})
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	chaptersMap := helper.Map[model.BookChapter, int, *model.BookChapter](chapters, func(item model.BookChapter, result map[int]*model.BookChapter) {
@@ -150,7 +150,7 @@ func getResultWithBook(ctx context.Context, bookId uint, index int) (*v1.Content
 		Path: chapter.Path,
 	})
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	var lastChapter, nextChapter *v1.Chapter
 	if c, ok := chaptersMap[index-1]; ok {
@@ -168,7 +168,7 @@ func getResultWithBook(ctx context.Context, bookId uint, index int) (*v1.Content
 
 	encodeBookId, err := global.IdConfuse.Encode(int64(bookId))
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	contentLine := handleContent(string(content))
 	if len(contentLine) < 10 {

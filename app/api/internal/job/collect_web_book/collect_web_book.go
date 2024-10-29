@@ -2,7 +2,6 @@ package collect_web_book
 
 import (
 	"encoding/json"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/job"
@@ -20,12 +19,12 @@ func (c CollectWebBookJob) Exec(ctx context.Context, data []byte) error {
 	var payload CollectWebBookPayload
 	err := json.Unmarshal(data, &payload)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	var collectWeb entity.CollectWeb
 	err = service.CollectWeb().FirstCache(ctx, payload.CollectWebId, &collectWeb)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	requestUrl, err := service.CollectWeb().FormatRequestUrl(ctx, model.FormatRequestInput{
 		Url:          payload.Url,
@@ -40,7 +39,7 @@ func (c CollectWebBookJob) Exec(ctx context.Context, data []byte) error {
 		LastPageIndex: payload.LastPageIndex,
 	})
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	var categories []string
 	for _, val := range output.Category {
@@ -61,7 +60,7 @@ func (c CollectWebBookJob) Exec(ctx context.Context, data []byte) error {
 		Chapters:      output.Chapters,
 	})
 
-	return gerror.Cause(err)
+	return err
 }
 
 type CollectWebBookPayload struct {

@@ -3,7 +3,6 @@ package cache_data
 import (
 	"encoding/json"
 	"github.com/gogf/gf/v2/database/gredis"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/cron"
@@ -24,13 +23,13 @@ func (c cacheTagBookCron) Exec(ctx context.Context) (err error) {
 	var params model.CacheTagBookCron
 	err = json.Unmarshal([]byte(c.Params), &params)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	var tags []entity.BookTag
 	err = dao.BookTag.Ctx(ctx).Scan(&tags)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	wg := sync.WaitGroup{}

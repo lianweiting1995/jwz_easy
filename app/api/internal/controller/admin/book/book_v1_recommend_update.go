@@ -17,7 +17,7 @@ func (c *ControllerV1) RecommendUpdate(ctx context.Context, req *v1.RecommendUpd
 		Where("book_id = ?", req.BookId).
 		Count()
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	} else if count > 0 {
 		return nil, gerror.New("当前书籍已在其他推荐位上")
 	}
@@ -26,9 +26,9 @@ func (c *ControllerV1) RecommendUpdate(ctx context.Context, req *v1.RecommendUpd
 		Weight: req.Weight,
 	})
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	_, err = service.Book().CacheRankWithRecommend(ctx, model.CacheRankInput{})
 
-	return nil, gerror.Cause(err)
+	return nil, err
 }

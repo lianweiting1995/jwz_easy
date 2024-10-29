@@ -9,7 +9,6 @@ import (
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
 
-	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/os/gtime"
 	"golang.org/x/net/context"
 )
@@ -21,7 +20,7 @@ func (b BookSourceListener) Handle(ctx context.Context, e event.Event) error {
 	var payload event.BookSourcePayload
 	err := json.Unmarshal(e.Payload, &payload)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	// 最后的章节位置
@@ -40,7 +39,7 @@ func (b BookSourceListener) Handle(ctx context.Context, e event.Event) error {
 		LastUpdateAt:  payload.LastUpdateAt,
 	})
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	var book entity.Book
@@ -48,7 +47,7 @@ func (b BookSourceListener) Handle(ctx context.Context, e event.Event) error {
 		Fields("id", "last_update_at", "cover", "chapter_number").
 		Scan(&book)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	// 更新时间小于已有的数据，不做更新
@@ -69,16 +68,16 @@ func (b BookSourceListener) Handle(ctx context.Context, e event.Event) error {
 	}
 	_, err = dao.Book.Ctx(ctx).Where("id = ?", payload.BookId).Update(bookData)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 	_, err = service.Book().DetailWithCache(ctx, model.BookDetailInput{
 		ID: int(payload.BookId),
 	}, true)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
-	return gerror.Cause(err)
+	return err
 }
 
 func (b BookSourceListener) Listener() []event.EventType {

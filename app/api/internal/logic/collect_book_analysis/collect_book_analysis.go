@@ -2,16 +2,14 @@ package collect_book_analysis
 
 import (
 	"fmt"
+	"github.com/gogf/gf/v2/frame/g"
+	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/do"
 	"jwz_easy/app/api/internal/service"
 	"net/url"
-
-	"github.com/gogf/gf/v2/errors/gerror"
-	"github.com/gogf/gf/v2/frame/g"
-	"golang.org/x/net/context"
 )
 
 // 收集书籍的请求更新记录
@@ -43,7 +41,7 @@ func (s *sCollectBookAnalysis) AnalysisWithCache(ctx context.Context, input mode
 		_, err = g.Redis().Expire(ctx, key, 3600*24*2)
 	}
 
-	return gerror.Cause(err)
+	return err
 }
 
 func (s *sCollectBookAnalysis) cacheKey(domain string, date string) string {
@@ -54,13 +52,13 @@ func (s *sCollectBookAnalysis) SaveBookAnalysis(ctx context.Context, input model
 	key := s.cacheKey(input.Domain, input.Date)
 	result, err := g.Redis().Get(ctx, key)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	v, err := dao.CollectBookAnalysis.Ctx(ctx).
 		Where("date = ? and collect_web_id = ?", input.Date, input.CollectWebId).Value("id")
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	if v.IsEmpty() {
@@ -80,7 +78,7 @@ func (s *sCollectBookAnalysis) SaveBookAnalysis(ctx context.Context, input model
 			})
 	}
 
-	return gerror.Cause(err)
+	return err
 }
 
 func (s *sCollectBookAnalysis) UpdateBookAnalysisWithDate(ctx context.Context, input model.UpdateBookAnalysisWithDateInput) (*model.UpdateBookAnalysisWithDateOutput, error) {
@@ -92,7 +90,7 @@ func (s *sCollectBookAnalysis) UpdateBookAnalysisWithDate(ctx context.Context, i
 
 	return &model.UpdateBookAnalysisWithDateOutput{
 		Analysis: result,
-	}, gerror.Cause(err)
+	}, err
 }
 
 func (s *sCollectBookAnalysis) UpdateBookAnalysisWithDay(ctx context.Context, input model.UpdateBookAnalysisWithDayInput) (*model.UpdateBookAnalysisWithDayOutput, error) {
@@ -106,5 +104,5 @@ func (s *sCollectBookAnalysis) UpdateBookAnalysisWithDay(ctx context.Context, in
 
 	return &model.UpdateBookAnalysisWithDayOutput{
 		Analysis: result,
-	}, gerror.Cause(err)
+	}, err
 }

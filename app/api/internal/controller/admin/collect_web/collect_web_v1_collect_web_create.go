@@ -12,7 +12,7 @@ import (
 func (c *ControllerV1) CollectWebCreate(ctx context.Context, req *v1.CollectWebCreateReq) (res *v1.CollectWebCreateRes, err error) {
 	record, err := dao.CollectWeb.Ctx(ctx).Where("domain = ?", req.Domain).Fields("id").One()
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	if !record.IsEmpty() {
 		return nil, gerror.New("站点已存在")
@@ -29,5 +29,5 @@ func (c *ControllerV1) CollectWebCreate(ctx context.Context, req *v1.CollectWebC
 		Weight:      req.Weight,
 	})
 
-	return nil, gerror.Cause(err)
+	return nil, err
 }

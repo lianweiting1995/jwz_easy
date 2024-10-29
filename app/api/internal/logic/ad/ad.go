@@ -6,8 +6,6 @@ import (
 	"errors"
 	"time"
 
-	"github.com/gogf/gf/v2/errors/gerror"
-
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/entity"
@@ -32,7 +30,7 @@ func (s *sAd) List(ctx context.Context, input model.AdInput) (*model.AdOutput, e
 		Limit(input.Limit).
 		Scan(&ads)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	var reAds []model.Ad
 	for _, val := range ads {

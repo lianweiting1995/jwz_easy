@@ -2,14 +2,11 @@ package book
 
 import (
 	"context"
+	"jwz_easy/app/api/admin/book/v1"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
-
-	"github.com/gogf/gf/v2/errors/gerror"
-
-	"jwz_easy/app/api/admin/book/v1"
 )
 
 func (c *ControllerV1) BookDownloadChapterCreate(ctx context.Context, req *v1.BookDownloadChapterCreateReq) (res *v1.BookDownloadChapterCreateRes, err error) {
@@ -18,7 +15,7 @@ func (c *ControllerV1) BookDownloadChapterCreate(ctx context.Context, req *v1.Bo
 		Fields("id", "title").
 		Scan(&book)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	_, err = service.BookChapter().CreateBookChapterContent(ctx, model.CreateBookChapterContentInput{
 		Data:        []byte(req.Content),
@@ -28,5 +25,5 @@ func (c *ControllerV1) BookDownloadChapterCreate(ctx context.Context, req *v1.Bo
 		Index:       req.Index,
 	})
 
-	return nil, gerror.Cause(err)
+	return nil, err
 }

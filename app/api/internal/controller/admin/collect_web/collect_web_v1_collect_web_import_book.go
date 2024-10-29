@@ -2,13 +2,10 @@ package collect_web
 
 import (
 	"context"
+	"jwz_easy/app/api/admin/collect_web/v1"
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/job/collect_web_book"
 	"time"
-
-	"github.com/gogf/gf/v2/errors/gerror"
-
-	"jwz_easy/app/api/admin/collect_web/v1"
 )
 
 func (c *ControllerV1) CollectWebImportBook(ctx context.Context, req *v1.CollectWebImportBookReq) (res *v1.CollectWebImportBookRes, err error) {
@@ -23,7 +20,7 @@ func (c *ControllerV1) CollectWebImportBook(ctx context.Context, req *v1.Collect
 			},
 			time.Duration(index)*time.Second)
 		if err != nil {
-			err = gerror.Cause(err)
+			err = err
 			return
 		}
 	}

@@ -2,7 +2,6 @@ package tag
 
 import (
 	"context"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"jwz_easy/app/api/api/tag/v1"
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model"
@@ -16,7 +15,7 @@ func (c *ControllerV1) Tags(ctx context.Context, req *v1.TagsReq) (res *v1.TagsR
 		Sex:           req.Sex,
 	})
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	rTags := helper.Iterate[model.Tag, v1.Tag](tagOutput.Tags, func(tag model.Tag) v1.Tag {
 		return v1.Tag{

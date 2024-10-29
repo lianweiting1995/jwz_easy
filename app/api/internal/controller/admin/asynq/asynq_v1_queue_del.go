@@ -2,7 +2,6 @@ package asynq
 
 import (
 	"context"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
 
@@ -15,5 +14,5 @@ func (c *ControllerV1) QueueDel(ctx context.Context, req *v1.QueueDelReq) (res *
 		Con:   model.QueueDel,
 	})
 
-	return nil, gerror.Cause(err)
+	return nil, err
 }

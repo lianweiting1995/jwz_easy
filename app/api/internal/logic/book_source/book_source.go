@@ -3,6 +3,8 @@ package book_source
 import (
 	"encoding/json"
 	"errors"
+	"github.com/gogf/gf/v2/os/gtime"
+	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/helper"
@@ -11,10 +13,6 @@ import (
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
 	"slices"
-
-	"github.com/gogf/gf/v2/errors/gerror"
-	"github.com/gogf/gf/v2/os/gtime"
-	"golang.org/x/net/context"
 )
 
 type sBookSource struct {
@@ -35,21 +33,21 @@ func (s *sBookSource) BookSourceDetail(ctx context.Context, input model.BookSour
 			"created_at", "updated_at").
 		Scan(&bookSource)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	var chapters []model.Chapter
 	if bookSource.Chapters != "" {
 		err = json.Unmarshal([]byte(bookSource.Chapters), &chapters)
 		if err != nil {
-			return nil, gerror.Cause(err)
+			return nil, err
 		}
 	}
 
 	var collectWeb entity.CollectWeb
 	err = dao.CollectWeb.Ctx(ctx).Where("id = ?", bookSource.CollectWebId).Scan(&collectWeb)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	return &model.BookSourceDetailOutput{
@@ -70,7 +68,7 @@ func (s *sBookSource) BookSourceDetail(ctx context.Context, input model.BookSour
 // UpdateWithId update content with id
 func (s *sBookSource) UpdateWithId(ctx context.Context, input model.BookSourceUpdateWithIdInput) error {
 	if input.Id == 0 {
-		return gerror.Cause(errors.New("id is empty"))
+		return errors.New("id is empty")
 	}
 
 	var bookSource do.BookSource
@@ -80,7 +78,7 @@ func (s *sBookSource) UpdateWithId(ctx context.Context, input model.BookSourceUp
 	if len(input.Chapter) > 0 {
 		chapterData, err := json.Marshal(input.Chapter)
 		if err != nil {
-			return gerror.Cause(err)
+			return err
 		}
 		bookSource.Chapters = string(chapterData)
 	}
@@ -106,7 +104,7 @@ func (s *sBookSource) UpdateWithId(ctx context.Context, input model.BookSourceUp
 
 	_, err := dao.BookSource.Ctx(ctx).Where("id = ?", input.Id).Update(bookSource)
 	if err != nil {
-		return gerror.Cause(err)
+		return err
 	}
 
 	return nil
@@ -129,7 +127,7 @@ func (s *sBookSource) GetCollectSources(ctx context.Context, input model.GetColl
 		err = records.Structs(&sources)
 	}
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	var collectWebIds []uint
@@ -143,7 +141,7 @@ func (s *sBookSource) GetCollectSources(ctx context.Context, input model.GetColl
 		err = collectWebRecord.Structs(&collectWeb)
 	}
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	webMap := map[uint]entity.CollectWeb{}
 	for _, val := range collectWeb {

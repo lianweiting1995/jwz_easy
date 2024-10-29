@@ -2,12 +2,10 @@ package book
 
 import (
 	"context"
-	"github.com/gogf/gf/v2/errors/gerror"
+	"jwz_easy/app/api/api/book/v1"
 	ctx2 "jwz_easy/app/api/internal/const/ctx"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/model/do"
-
-	"jwz_easy/app/api/api/book/v1"
 )
 
 func (c *ControllerV1) BookFeedback(ctx context.Context, req *v1.BookFeedbackReq) (res *v1.BookFeedbackRes, err error) {
@@ -18,5 +16,5 @@ func (c *ControllerV1) BookFeedback(ctx context.Context, req *v1.BookFeedbackReq
 		BookId:  req.BookId,
 	})
 
-	return nil, gerror.Cause(err)
+	return nil, err
 }

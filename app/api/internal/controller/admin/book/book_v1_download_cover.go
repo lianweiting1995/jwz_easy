@@ -2,7 +2,6 @@ package book
 
 import (
 	"context"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"jwz_easy/app/api/admin/book/v1"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/helper"
@@ -28,8 +27,8 @@ func (c *ControllerV1) DownloadCover(ctx context.Context, req *v1.DownloadCoverR
 			BookId: t.Id,
 			Cover:  t.Cover,
 		})
-		return gerror.Cause(err)
+		return err
 	})
 
-	return nil, gerror.Cause(err)
+	return nil, err
 }

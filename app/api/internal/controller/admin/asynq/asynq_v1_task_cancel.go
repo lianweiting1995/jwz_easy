@@ -2,11 +2,9 @@ package asynq
 
 import (
 	"context"
-	"github.com/gogf/gf/v2/errors/gerror"
+	"jwz_easy/app/api/admin/asynq/v1"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/service"
-
-	"jwz_easy/app/api/admin/asynq/v1"
 )
 
 func (c *ControllerV1) TaskCancel(ctx context.Context, req *v1.TaskCancelReq) (res *v1.TaskCancelRes, err error) {
@@ -28,5 +26,5 @@ func (c *ControllerV1) TaskCancel(ctx context.Context, req *v1.TaskCancelReq) (r
 		})
 	}
 
-	return nil, gerror.Cause(err)
+	return nil, err
 }

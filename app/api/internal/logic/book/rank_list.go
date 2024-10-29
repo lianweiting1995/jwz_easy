@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/database/gredis"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/pkg/errors"
 	"golang.org/x/net/context"
@@ -27,13 +26,13 @@ func (s *sBook) CacheRankWithNew(ctx context.Context, input model.CacheRankInput
 		return g
 	}, withCategory(ctx, input.Sex.Int()))
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	var books []entity.Book
 	err = m.Limit(200).OrderDesc("add_at").Scan(&books)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	bookIds := helper.Iterate[entity.Book, uint](books, func(book entity.Book) uint {
 		return book.Id
@@ -48,7 +47,7 @@ func (s *sBook) CacheRankWithNew(ctx context.Context, input model.CacheRankInput
 		OrderDesc("pv").
 		Scan(&bookLogs)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	return s.cacheRank(ctx, model.CacheRankInput{
@@ -66,12 +65,12 @@ func (s *sBook) CacheRankWithUpdate(ctx context.Context, input model.CacheRankIn
 		return g
 	}, withCategory(ctx, input.Sex.Int()))
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	var books []entity.Book
 	err = m.Limit(200).OrderDesc("last_update_at").Scan(&books)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	bookIds := helper.Iterate[entity.Book, uint](books, func(book entity.Book) uint {
 		return book.Id
@@ -83,7 +82,7 @@ func (s *sBook) CacheRankWithUpdate(ctx context.Context, input model.CacheRankIn
 		OrderDesc("pv").
 		Scan(&bookLogs)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	return s.cacheRank(ctx, model.CacheRankInput{
@@ -104,13 +103,13 @@ func (s *sBook) CacheRankWithRecommend(ctx context.Context, input model.CacheRan
 	// 清理缓存数据
 	_, err := g.Redis().Del(ctx, key)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	// 获取推荐数据
 	var recommends []*entity.BookRecommend
 	err = dao.BookRecommend.Ctx(ctx).Scan(&recommends)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	var bookIds []uint
@@ -125,12 +124,12 @@ func (s *sBook) CacheRankWithRecommend(ctx context.Context, input model.CacheRan
 		return g.WhereIn("id", bookIds).Fields("id")
 	}, withCategory(ctx, input.Sex.Int()))
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	var books []entity.Book
 	err = m.Scan(&books)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	bookLogs := helper.Iterate[entity.Book, entity.BookLog](books, func(book entity.Book) entity.BookLog {
@@ -158,12 +157,12 @@ func (s *sBook) CacheRankWithFinish(ctx context.Context, input model.CacheRankIn
 		return g.Where("is_finish = ?", book2.FinishEnd).Fields("id")
 	}, withCategory(ctx, input.Sex.Int()))
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	var books []entity.Book
 	err = m.Limit(200).OrderDesc("last_update_at").Scan(&books)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	bookIds := helper.Iterate[entity.Book, uint](books, func(book entity.Book) uint {
 		return book.Id
@@ -175,7 +174,7 @@ func (s *sBook) CacheRankWithFinish(ctx context.Context, input model.CacheRankIn
 		OrderDesc("pv").
 		Scan(&bookLogs)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	return s.cacheRank(ctx, model.CacheRankInput{
@@ -217,7 +216,7 @@ func (s *sBook) cacheRank(ctx context.Context, input model.CacheRankInput) (*mod
 	// 先删除数据
 	_, err := g.Redis().Del(ctx, key)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	if len(bookLogs) > 0 {
@@ -235,12 +234,12 @@ func (s *sBook) cacheRank(ctx context.Context, input model.CacheRankInput) (*mod
 		if len(members) > 1 {
 			_, err := g.Redis().ZAdd(ctx, key, &option, members[0], members[1:]...)
 			if err != nil {
-				return nil, gerror.Cause(err)
+				return nil, err
 			}
 		} else {
 			_, err := g.Redis().ZAdd(ctx, key, &option, members[0])
 			if err != nil {
-				return nil, gerror.Cause(err)
+				return nil, err
 			}
 		}
 
@@ -253,7 +252,7 @@ func (s *sBook) cacheRank(ctx context.Context, input model.CacheRankInput) (*mod
 func (s *sBook) RankList(ctx context.Context, input model.RankInput) (*model.RankOutput, error) {
 	bookIds, count, err := s.rankFromCache(ctx, input)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	if len(bookIds) == 0 {
@@ -272,11 +271,11 @@ func (s *sBook) RankList(ctx context.Context, input model.RankInput) (*model.Ran
 
 	record, err := g.DB().GetAll(ctx, sqlStr)
 	if err != nil {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 	err = record.Structs(&books)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, gerror.Cause(err)
+		return nil, err
 	}
 
 	reBooks, err := s.FormatBooks(ctx, books)
@@ -284,7 +283,7 @@ func (s *sBook) RankList(ctx context.Context, input model.RankInput) (*model.Ran
 	return &model.RankOutput{
 		Count: count,
 		Books: reBooks,
-	}, gerror.Cause(err)
+	}, err
 }
 
 func (s *sBook) rankFromCache(ctx context.Context, input model.RankInput) ([]int, int, error) {
@@ -295,13 +294,13 @@ func (s *sBook) rankFromCache(ctx context.Context, input model.RankInput) ([]int
 
 	gVar, err := g.Redis().ZRevRange(ctx, key, 0, -1)
 	if err != nil {
-		return nil, 0, gerror.Cause(err)
+		return nil, 0, err
 	}
 
 	var bookIds []int
 	err = gVar.Scan(&bookIds)
 	if err != nil {
-		return nil, 0, gerror.Cause(err)
+		return nil, 0, err
 	}
 
 	count := len(bookIds)
