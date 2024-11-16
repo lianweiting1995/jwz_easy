@@ -195,26 +195,39 @@ func (s *sBookChapter) DelBookChapterContent(ctx context.Context, input model.De
 	if err != nil {
 		return err
 	}
-	chapter := helper.Search(chapters, func(chapter model.BookChapter) bool {
-		return chapter.Index == input.Index
-	})
 
+	// 存放下载书籍的目录
 	path := g.Cfg().MustGet(ctx, "book.download_path").String()
 	path = strings.TrimRight(path, "/")
-	relatePath := s.DownloadBookPath(ctx, model.DownloadBookPath{
-		Id:          int(input.BookId),
-		Title:       book.Title,
-		ChapterName: chapter.Title,
-		Index:       input.Index,
+
+	// 获取要删除的章节列表
+	waitDelChapter := helper.Filter[model.BookChapter, model.BookChapter](chapters, func(index int, t model.BookChapter) bool {
+		return slices.Contains(input.Index, t.Index)
+	}, func(index int, t model.BookChapter) model.BookChapter {
+		return t
 	})
-	err = os.Remove(fmt.Sprintf("%s/%s", path, relatePath))
+
+	err = helper.MultiRun(waitDelChapter, 30, func(index int, t model.BookChapter) error {
+		relatePath := s.DownloadBookPath(ctx, model.DownloadBookPath{
+			Id:          int(input.BookId),
+			Title:       book.Title,
+			ChapterName: t.Title,
+			Index:       t.Index,
+		})
+		fullPath := fmt.Sprintf("%s/%s", path, relatePath)
+		_, err := os.Stat(fullPath)
+		if err != nil && !os.IsNotExist(err) {
+			return err
+		}
+		return os.Remove(fullPath)
+	})
 	if err != nil {
 		return err
 	}
 
-	// 移除某个节点
+	// 移除指定章节
 	chapters = slices.DeleteFunc(chapters, func(chapter model.BookChapter) bool {
-		return chapter.Index == input.Index
+		return slices.Contains(input.Index, chapter.Index)
 	})
 	data, err := json.Marshal(chapters)
 	if err == nil {
@@ -251,11 +264,9 @@ func (s *sBookChapter) CleanBookChapterContent(ctx context.Context, input model.
 	}
 	if fp.IsDir() {
 		err = os.RemoveAll(bookDir)
-		if err != nil {
+		if err != nil && !os.IsNotExist(err) {
 			return err
 		}
-	} else {
-		return gerror.New("save path is not dir")
 	}
 	_, err = dao.Book.Ctx(ctx).Where("id = ?", input.BookId).Update(do.Book{
 		DownloadChapters:     "[]",

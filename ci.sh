@@ -2,7 +2,7 @@
 
 # 定义容器名称和镜像
 CONTAINER_NAME="jwz_easy_service"
-IMAGE_NAME="10.0.1.242:5000/jwz_easy:latest"
+IMAGE_NAME="10.0.1.42:5000/jwz_easy:latest"
 MOUNT_SRC="/opt/jwz"
 MOUNT_DEST="/opt/jwz"
 DISK_MOUNT_SRC="/mnt/8T1"

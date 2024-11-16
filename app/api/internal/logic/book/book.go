@@ -640,6 +640,7 @@ func (s *sBook) ChaptersSource(ctx context.Context, input model.BookChapterSourc
 		LastUpdate:    bookSource.LastUpdateAt,
 		Chapters:      chapters,
 		LastPageIndex: bookSource.ChapterLastIndex,
+		Book:          book,
 	}, nil
 }
 
@@ -797,11 +798,11 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 				bookSourceId int64
 				chaptersData []byte
 			)
+			input.Chapters = service.BookSource().UniqueChapter(ctx, input.Chapters)
 			chaptersData, err = json.Marshal(input.Chapters)
 			if err != nil {
 				return err
 			}
-			input.Chapters = service.BookSource().UniqueChapter(ctx, input.Chapters)
 			bookSourceId, err = dao.BookSource.Ctx(ctx).InsertAndGetId(do.BookSource{
 				BookId:           book.Id,
 				CollectWebId:     input.CollectWebId,
@@ -829,10 +830,12 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 					return err
 				}
 				input.Chapters = service.BookSource().UniqueChapter(ctx, existsChapters, input.Chapters...)
-				chaptersData, err = json.Marshal(input.Chapters)
-				if err != nil {
-					return err
-				}
+			} else {
+				input.Chapters = service.BookSource().UniqueChapter(ctx, input.Chapters)
+			}
+			chaptersData, err = json.Marshal(input.Chapters)
+			if err != nil {
+				return err
 			}
 
 			_, err = dao.BookSource.Ctx(ctx).Where("book_id = ? and collect_web_id = ?", book.Id, input.CollectWebId).Update(do.BookSource{

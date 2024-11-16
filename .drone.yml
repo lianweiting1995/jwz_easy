@@ -4,14 +4,14 @@ name: build code
 
 steps:
   - name: clone repository
-    image: 10.0.1.242:5000/alpine/git:latest
+    image: 10.0.1.42:5000/alpine/git:latest
     commands:
       - git submodule update --init --recursive
     volumes:
       - name: git-cache
         path: /root/.cache/git
   - name: checkout front
-    image: 10.0.1.242:5000/alpine/git:latest
+    image: 10.0.1.42:5000/alpine/git:latest
     commands:
       - cd ./app/api/resource/front
       - git pull origin master
@@ -22,7 +22,7 @@ steps:
     depends_on:
       - clone repository
   - name: checkout admin
-    image: 10.0.1.242:5000/alpine/git:latest
+    image: 10.0.1.42:5000/alpine/git:latest
     commands:
       - cd ./app/api/resource/admin
       - git pull origin master
@@ -33,17 +33,17 @@ steps:
     depends_on:
       - clone repository
   - name: copy config
-    image: 10.0.1.242:5000/alpine/git:latest
+    image: 10.0.1.42:5000/alpine/git:latest
     commands:
       - cp ./app/api/manifest/config/config.yaml.example  ./app/api/manifest/config/config.yaml # 复制配置文件
       - cp ./app/api/hack/config.yaml.example  ./app/api/hack/config.yaml # 复制配置文件
     depends_on:
       - clone repository
 #  - name: front build
-#    image: 10.0.1.242:5000/node:18
+#    image: 10.0.1.42:5000/node:18
 #    commands:
 #      - cd ./app/api/resource/front
-#      - yarn config set proxy http://10.0.1.242:17890
+#      - yarn config set proxy http://10.0.1.42:17890
 #      - yarn install
 #      - yarn run build
 #    volumes:
@@ -52,10 +52,10 @@ steps:
 #    depends_on:
 #      - checkout front
 #  - name: admin build
-#    image: 10.0.1.242:5000/node:18
+#    image: 10.0.1.42:5000/node:18
 #    commands:
 #      - cd ./app/api/resource/admin
-#      - yarn config set proxy http://10.0.1.242:17890
+#      - yarn config set proxy http://10.0.1.42:17890
 #      - yarn install
 #      - yarn run build
 #    volumes:
@@ -65,9 +65,9 @@ steps:
 #      - checkout admin
 #      - front build
   - name: backed build
-    image: 10.0.1.242:5000/plugins/docker:latest
+    image: 10.0.1.42:5000/plugins/docker:latest
     settings:
-      repo: 10.0.1.242:5000/jwz_easy
+      repo: 10.0.1.42:5000/jwz_easy
       tags:
         - latest # 指定镜像名称和标签
       dockerfile: ./app/api/Dockerfile
@@ -103,10 +103,10 @@ clone:
 
 steps:
   - name: restart service
-    image: 10.0.1.242:5000/appleboy/drone-ssh
+    image: 10.0.1.42:5000/appleboy/drone-ssh
     settings:
       host:
-        - 10.0.1.242
+        - 10.0.1.42
       username:
         from_secret: CI_USER
       password:

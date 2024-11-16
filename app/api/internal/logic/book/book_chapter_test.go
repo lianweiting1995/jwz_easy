@@ -60,8 +60,8 @@ func TestSBookChapter_DelBookChapterContent(t *testing.T) {
 	b := book.NewBookChapter()
 	ctx := context.Background()
 	err := b.DelBookChapterContent(ctx, model.DelBookChapterContentInput{
-		BookId: 10086,
-		Index:  2,
+		BookId: 1098724,
+		Index:  []int{1},
 	})
 	if err != nil {
 		panic(err)

@@ -94,6 +94,7 @@ type BookChapterSourceOutput struct {
 	Title         string
 	Desc          string
 	Author        string
+	Book          entity.Book
 }
 
 type BookListTabInput struct {
@@ -241,7 +242,7 @@ type SaveBookChapterContentOutput struct {
 
 type DelBookChapterContentInput struct {
 	BookId uint
-	Index  int
+	Index  []int
 }
 
 type CleanBookChapterContentInput struct {

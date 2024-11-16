@@ -19,9 +19,8 @@ type Chapter struct {
 }
 
 type BookDownloadDelReq struct {
-	g.Meta  `path:"/book/download/:book_id" tags:"Admin,BookDownload" method:"delete" summary:"清空下载的书籍章节"`
-	BookId  uint   `p:"book_id" description:"书籍ID"`
-	BookIds []uint `p:"book_ids" description:"批量处理书籍ID"`
+	g.Meta  `path:"/book/download" tags:"Admin,BookDownload" method:"delete" summary:"清空下载的书籍章节"`
+	BookIds []uint `p:"book_ids" v:"required" description:"批量处理书籍ID"`
 }
 
 type BookDownloadDelRes struct {
@@ -35,14 +34,13 @@ type BookDownloadChapterReq struct {
 }
 
 type BookDownloadChapterRes struct {
-	g.Meta  `mime:"application/json"`
 	Content string `json:"content"`
 }
 
 type BookDownloadChapterDelReq struct {
-	g.Meta `path:"/book/download/:book_id/chapter/:index" tags:"Admin,BookDownload" method:"delete" summary:"删除下载的书籍章节"`
-	BookId uint `p:"book_id"`
-	Index  int  `p:"index"`
+	g.Meta `path:"/book/download/:book_id/chapter" tags:"Admin,BookDownload" method:"delete" summary:"删除下载的书籍章节"`
+	BookId uint  `p:"book_id"`
+	Index  []int `p:"index"`
 }
 
 type BookDownloadChapterDelRes struct {

@@ -9,15 +9,11 @@ import (
 )
 
 func (c *ControllerV1) BookDownloadDel(ctx context.Context, req *v1.BookDownloadDelReq) (res *v1.BookDownloadDelRes, err error) {
-	if req.BookId != 0 {
-		err = service.BookChapter().CleanBookChapterContent(ctx, model.CleanBookChapterContentInput{
-			BookId: req.BookId,
-		})
-	} else if len(req.BookIds) > 0 {
+	if len(req.BookIds) > 0 {
 		// 批量处理
 		err = helper.MultiRun(req.BookIds, 20, func(index int, t uint) error {
 			return service.BookChapter().CleanBookChapterContent(ctx, model.CleanBookChapterContentInput{
-				BookId: req.BookId,
+				BookId: t,
 			})
 		})
 	}

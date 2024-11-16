@@ -31,7 +31,12 @@ type RequestSourceReq struct {
 
 type RequestSourceRes struct {
 	LastUpdate string          `json:"last_update"`
-	Chapter    []model.Chapter `json:"chapter"`
+	Chapter    []SourceChapter `json:"chapter"`
+}
+
+type SourceChapter struct {
+	model.Chapter
+	IsDownload bool `json:"is_download"`
 }
 
 type UpdateBookSourceChaptersReq struct {
@@ -76,9 +81,9 @@ type BookSourceSaveRes struct {
 
 type DownloadChapterReq struct {
 	g.Meta   `path:"/book/source/chapter-download" tags:"Admin,BookSource" method:"post" summary:"书籍下载指定的源"`
-	BookId   int    `p:"book_id"`
-	SourceId int    `p:"source_id"`
-	BookIds  []uint `p:"book_ids"`
+	BookId   int             `p:"book_id" v:"required"`
+	SourceId int             `p:"source_id" v:"required" description:"指定源ID"`
+	Chapters []model.Chapter `p:"chapters" description:"指定的章节列表下载"`
 }
 
 type DownloadChapterRes struct {

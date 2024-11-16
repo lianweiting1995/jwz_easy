@@ -415,7 +415,9 @@ func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBoo
 				})
 			}
 		case "og:novel:update_time":
-			m.LastUpdate, _ = time.Parse(customRule.Meta.UpdateFormat, content)
+			if customRule.Meta.UpdateFormat != "" {
+				m.LastUpdate, _ = time.Parse(customRule.Meta.UpdateFormat, content)
+			}
 		case "og:image":
 			m.Cover = content
 		case "og:description":

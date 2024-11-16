@@ -29,6 +29,7 @@ type Config struct {
 	RedisAddr         string `json:"redis_addr"`
 	RedisDB           int    `json:"redis_db"`
 	RedisPassword     string `json:"redis_password"`
+	RedisUser         string `json:"redis_user"`
 	RedisTLS          string
 	RedisURL          string
 	RedisInsecureTLS  bool
@@ -63,6 +64,7 @@ func parseFlags(progname string, args []string) (cfg *Config, output string, err
 	flags.StringVar(&conf.RedisAddr, "redis-addr", getEnvDefaultString("REDIS_ADDR", "127.0.0.1:6379"), "address of redis server to connect to")
 	flags.IntVar(&conf.RedisDB, "redis-db", getEnvOrDefaultInt("REDIS_DB", 0), "redis database number")
 	flags.StringVar(&conf.RedisPassword, "redis-password", getEnvDefaultString("REDIS_PASSWORD", ""), "password to use when connecting to redis server")
+	flags.StringVar(&conf.RedisUser, "redis-user", getEnvDefaultString("REDIS_USER", ""), "user to use when connecting to redis server")
 	flags.StringVar(&conf.RedisTLS, "redis-tls", getEnvDefaultString("REDIS_TLS", ""), "server name for TLS validation used when connecting to redis server")
 	flags.StringVar(&conf.RedisURL, "redis-url", getEnvDefaultString("REDIS_URL", ""), "URL to redis server")
 	flags.BoolVar(&conf.RedisInsecureTLS, "redis-insecure-tls", getEnvOrDefaultBool("REDIS_INSECURE_TLS", false), "disable TLS certificate host checks")
@@ -97,6 +99,7 @@ func makeRedisConnOpt(cfg *Config) (asynq.RedisConnOpt, error) {
 		return asynq.RedisClusterClientOpt{
 			Addrs:     strings.Split(cfg.RedisClusterNodes, ","),
 			Password:  cfg.RedisPassword,
+			Username:  cfg.RedisUser,
 			TLSConfig: makeTLSConfig(cfg),
 		}, nil
 	}

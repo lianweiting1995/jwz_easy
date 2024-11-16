@@ -15,6 +15,7 @@ type AsynqCfg struct {
 	Address     string           `json:"address"`
 	Db          int              `json:"db"`
 	Pass        string           `json:"pass"`
+	Username    string           `json:"username"`
 	MaxRetry    int              `json:"max_retry"`
 	RetryTime   time.Duration    `json:"retry_time"`
 	Timeout     time.Duration    `json:"timeout"`
@@ -71,6 +72,7 @@ func (a *asynqQueue) Init(ctx context.Context, jobs map[string]any) error {
 		Addr:     cfg.Address,
 		DB:       cfg.Db,
 		Password: cfg.Pass,
+		Username: cfg.Username,
 	}
 
 	for _, val := range cfg.Jobs {
@@ -154,6 +156,7 @@ func (a *asynqQueue) client(ctx context.Context) (*asynq.Client, error) {
 		Addr:     cfg.Address,
 		DB:       cfg.Db,
 		Password: cfg.Pass,
+		Username: cfg.Username,
 	}
 
 	for _, val := range cfg.Jobs {
