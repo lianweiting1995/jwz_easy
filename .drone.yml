@@ -21,23 +21,20 @@ steps:
         - export https_proxy=http://10.0.1.42:7890
         - export http_proxy=http://10.0.1.42:7890
         - export all_proxy=socks5://10.0.1.42:7890
-        - echo "Proxy set and running commands..."
-        - curl https://www.google.com
-#        - export https_proxy=http://10.0.1.42:7890 http_proxy=http://10.0.1.42:7890 all_proxy=socks5://10.0.1.42:7890
-#        - cd /root/jwz_easy
-#        - git pull origin master
-#        - cd app/api/resource/admin
-#        - git pull origin master
-#        - yarn install
-#        - yarn build
-#        - cd app/api/resource/front
-#        - git pull origin master
-#        - yarn install
-#        - yarn build
-#        - cd ..
-#        - go build -o /opt/jwz ./app/api/...
-#        - mv /opt/jwz/api /usr/local/jwz
-#        - systemctl restart jwz
+        - cd /root/jwz_easy
+        - git pull origin master
+        - cd /root/jwz_easy/app/api/resource/admin
+        - git pull origin master
+        - yarn install
+        - yarn build
+        - cd /root/jwz_easy/app/api/resource/front
+        - git pull origin master
+        - yarn install
+        - yarn build
+        - cd /root/jwz_easy
+        - go build -o /opt/jwz ./app/api/...
+        - mv /opt/jwz/api /usr/local/jwz
+        - systemctl restart jwz
 
 trigger:
   branch:
