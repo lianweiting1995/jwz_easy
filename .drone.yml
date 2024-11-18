@@ -22,7 +22,7 @@ steps:
         - export http_proxy=http://10.0.1.42:7890
         - export all_proxy=socks5://10.0.1.42:7890
         - echo "Proxy set and running commands..."
-        - curl -I https://www.google.com
+        - curl https://www.google.com
 #        - export https_proxy=http://10.0.1.42:7890 http_proxy=http://10.0.1.42:7890 all_proxy=socks5://10.0.1.42:7890
 #        - cd /root/jwz_easy
 #        - git pull origin master
