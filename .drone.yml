@@ -3,118 +3,33 @@ kind: pipeline
 name: build code
 
 steps:
-  - name: clone repository
-    image: 10.0.1.42:5000/alpine/git:latest
-    commands:
-      - git submodule update --init --recursive
-    volumes:
-      - name: git-cache
-        path: /root/.cache/git
-  - name: checkout front
-    image: 10.0.1.42:5000/alpine/git:latest
-    commands:
-      - cd ./app/api/resource/front
-      - git pull origin master
-    #      - git checkout -b ${DRONE_BRANCH} origin/${DRONE_BRANCH}
-    volumes:
-      - name: git-cache
-        path: /root/.cache/git
-    depends_on:
-      - clone repository
-  - name: checkout admin
-    image: 10.0.1.42:5000/alpine/git:latest
-    commands:
-      - cd ./app/api/resource/admin
-      - git pull origin master
-    #      - git checkout -b ${DRONE_BRANCH} origin/${DRONE_BRANCH}
-    volumes:
-      - name: git-cache
-        path: /root/.cache/git
-    depends_on:
-      - clone repository
-  - name: copy config
-    image: 10.0.1.42:5000/alpine/git:latest
-    commands:
-      - cp ./app/api/manifest/config/config.yaml.example  ./app/api/manifest/config/config.yaml # 复制配置文件
-      - cp ./app/api/hack/config.yaml.example  ./app/api/hack/config.yaml # 复制配置文件
-    depends_on:
-      - clone repository
-#  - name: front build
-#    image: 10.0.1.42:5000/node:18
-#    commands:
-#      - cd ./app/api/resource/front
-#      - yarn config set proxy http://10.0.1.42:17890
-#      - yarn install
-#      - yarn run build
-#    volumes:
-#      - name: cache
-#        path: /root/.cache/yarn
-#    depends_on:
-#      - checkout front
-#  - name: admin build
-#    image: 10.0.1.42:5000/node:18
-#    commands:
-#      - cd ./app/api/resource/admin
-#      - yarn config set proxy http://10.0.1.42:17890
-#      - yarn install
-#      - yarn run build
-#    volumes:
-#      - name: cache
-#        path: /root/.cache/yarn
-#    depends_on:
-#      - checkout admin
-#      - front build
-  - name: backed build
-    image: 10.0.1.42:5000/plugins/docker:latest
-    settings:
-      repo: 10.0.1.42:5000/jwz_easy
-      tags:
-        - latest # 指定镜像名称和标签
-      dockerfile: ./app/api/Dockerfile
-      context: .
-    volumes:
-      - name: docker
-        path: /var/run/docker.sock
-    depends_on:
-      - checkout admin
-      - checkout front
-      - copy config
-
-cache:
-  paths:
-    - /root/.cache/git # 缓存仓库
-    - /root/.cache/yarn # 缓存 yarn 安装包
-volumes:
-  - name: docker
-    host:
-      path: /var/run/docker.sock
-
-trigger:
-  branch:
-    - master
-  event:
-    - push
----
-kind: pipeline
-name: restart service
-
-clone:
-  disable: true
-
-steps:
   - name: restart service
     image: 10.0.1.42:5000/appleboy/drone-ssh
     settings:
       host:
-        - 10.0.1.42
+        - 10.0.1.130
       username:
         from_secret: CI_USER
       password:
         from_secret: CI_PASSWORD
-      port: 12299
+      port: 22
       command_timeout: 2m
       script:
-        - /opt/jwz/ci.sh
+        - export https_proxy=http://10.0.1.42:7890 http_proxy=http://10.0.1.42:7890 all_proxy=socks5://10.0.1.42:7890
+        - cd /root/jwz_easy
+        - git pull origin master
+        - cd app/api/resource/admin
+        - git pull origin master
+        - yarn install
+        - yarn build
+        - cd app/api/resource/front
+        - git pull origin master
+        - yarn install
+        - yarn build
+        - cd ..
+        - go build -o /opt/jwz ./app/api/...
+        - mv /opt/jwz/api /usr/local/jwz
+        - systemctl restart jwz
 
 depends_on:
   - build code
