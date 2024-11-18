@@ -3,7 +3,7 @@ kind: pipeline
 name: build code
 
 steps:
-  - name: restart service
+  - name: build
     image: 10.0.1.42:5000/appleboy/drone-ssh
     settings:
       host:
@@ -30,9 +30,6 @@ steps:
         - go build -o /opt/jwz ./app/api/...
         - mv /opt/jwz/api /usr/local/jwz
         - systemctl restart jwz
-
-depends_on:
-  - build code
 
 trigger:
   branch:
