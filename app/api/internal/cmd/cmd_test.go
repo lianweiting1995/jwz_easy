@@ -5,6 +5,7 @@ import (
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/conf"
 	"testing"
+	"time"
 
 	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
 	_ "github.com/gogf/gf/contrib/nosql/redis/v2"
@@ -19,6 +20,8 @@ func TestAsynq(t *testing.T) {
 	if err := q.Init(ctx, conf.Jobs); err != nil {
 		panic(err)
 	}
+
+	time.Sleep(10 * time.Second)
 }
 
 func TestCron(t *testing.T) {
