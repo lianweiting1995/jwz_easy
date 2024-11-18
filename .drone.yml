@@ -2,6 +2,9 @@
 kind: pipeline
 name: build code
 
+clone:
+  disable: true
+
 steps:
   - name: build
     image: 10.0.1.42:5000/appleboy/drone-ssh
