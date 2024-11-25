@@ -664,7 +664,7 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 	chapterLen := len(input.Chapters)
 	lastChapterIndex := 0
 	lastChapterName := ""
-	if chapterLen == 0 {
+	if chapterLen != 0 {
 		lastChapterIndex = chapterLen - 1
 		lastChapterName = input.Chapters[chapterLen-1].Name
 	}
