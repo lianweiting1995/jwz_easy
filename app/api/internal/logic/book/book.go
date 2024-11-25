@@ -814,7 +814,7 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 				ChapterNumber:    chapterLen,
 				ChapterLastIndex: input.LastPageIndex,
 				LastChapterName:  lastChapterName,
-				LastIndex:        chapterLen - 1,
+				LastIndex:        lastChapterIndex,
 			})
 			if err != nil {
 				return err
