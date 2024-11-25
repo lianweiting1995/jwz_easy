@@ -2,8 +2,10 @@ package collect_web_book
 
 import (
 	"encoding/json"
+	"errors"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/const/collect_web"
+	err2 "jwz_easy/app/api/internal/err"
 	"jwz_easy/app/api/internal/job"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/entity"
@@ -39,6 +41,9 @@ func (c CollectWebBookJob) Exec(ctx context.Context, data []byte) error {
 		LastPageIndex: payload.LastPageIndex,
 	})
 	if err != nil {
+		if errors.Is(err, err2.CollectNotExistsErr) {
+			return nil
+		}
 		return err
 	}
 	var categories []string

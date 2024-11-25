@@ -485,7 +485,10 @@ type detailInput struct {
 
 func getDetail(ctx context.Context, input detailInput) (*string, error) {
 
-	body, _, err := toRequestWeb(ctx, input.CustomRules, input.IsProxy, input.Url, input.Proxy)
+	body, code, err := toRequestWeb(ctx, input.CustomRules, input.IsProxy, input.Url, input.Proxy)
+	if code == http.StatusNotFound {
+		return nil, err2.CollectNotExistsErr
+	}
 	if err != nil {
 		return nil, err
 	}

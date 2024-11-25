@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/os/gctx"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/job/collect_web_book"
 	"jwz_easy/app/api/internal/register"
@@ -49,6 +50,14 @@ func TestCollectWebBookJob_Handle(t *testing.T) {
 
 	fmt.Printf("wait gofund insert\n")
 	time.Sleep(7 * time.Second)
+}
+
+func TestCollectWebBookJob_Handle2(t *testing.T) {
+	data := `{"collect_web_id":72,"url":"http://www.xqishuta.net/du/1/12/","last_page_index":0}`
+	err := collect_web_book.NewICollectWebBookJob().Exec(gctx.GetInitCtx(), []byte(data))
+	if err != nil {
+		panic(err)
+	}
 }
 
 func TestCollectWebBookJob_Exec(t *testing.T) {
