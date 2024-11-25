@@ -7,7 +7,7 @@ import (
 )
 
 func (c *ControllerV1) BookDel(ctx context.Context, req *v1.BookDelReq) (res *v1.BookDelRes, err error) {
-	_, err = dao.Book.Ctx(ctx).Where("id = ?", req.ID).Delete()
+	_, err = dao.Book.Ctx(ctx).WhereIn("id", req.Ids).Delete()
 
 	return nil, err
 }

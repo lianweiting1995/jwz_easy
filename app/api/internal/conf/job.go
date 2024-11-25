@@ -2,6 +2,7 @@ package conf
 
 import (
 	"jwz_easy/app/api/internal/job"
+	"jwz_easy/app/api/internal/job/batch_update_book"
 	"jwz_easy/app/api/internal/job/collect_book_source"
 	"jwz_easy/app/api/internal/job/collect_web_book"
 	"jwz_easy/app/api/internal/job/cover_source_chapter"
@@ -26,4 +27,5 @@ var Jobs = map[string]any{
 	push_download_book_job.PushDownloadBookJobName: job.NewIJob().SetHandle(push_download_book_job.NewIPushDownloadBookJobJob()),
 	cover_source_chapter.CoverSourceChapterJobName: job.NewIJob().SetHandle(cover_source_chapter.NewICoverSourceChapterJob()),
 	migrate.DataMigrateJobName:                     job.NewIJob().SetHandle(migrate.NewIMigrateJob()),
+	batch_update_book.BatchUpdateBookJobName:       job.NewIJob().SetHandle(batch_update_book.NewIBatchUpdateBookJob()),
 }

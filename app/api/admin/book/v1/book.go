@@ -7,7 +7,7 @@ type BookListReq struct {
 	Keyword           string `p:"keyword" description:"检索内容"`
 	KeywordType       string `p:"keyword_type" v:"in:title,author,id" description:"检索类型"`
 	Page              int    `p:"page" v:"required"`
-	PageSize          int    `p:"page_size" v:"required|max:100"`
+	PageSize          int    `p:"page_size" v:"required|max:1000"`
 	Match             int    `p:"match" description:"匹配模式：0=前缀匹配,1=全局匹配"`
 	CollectWebId      int    `p:"collect_web_id" description:"站点ID"`
 	CategoryId        int    `p:"category_id" description:"分类ID"`
@@ -21,6 +21,7 @@ type BookListReq struct {
 	StartLastUpdateAt string `p:"start_last_update_at" description:"更新日期的起始检索位置"`
 	EndLastUpdateAt   string `p:"end_last_update_at" description:"更新日期的终止检索位置"`
 	IsShow            *int   `p:"is_show" description:"nil=全部,0=下架,1=上架"`
+	IsFinish          bool   `p:"is_finish" description:"是否完结"`
 }
 
 type BookListRes struct {
@@ -114,8 +115,8 @@ type BookSaveRes struct {
 }
 
 type BookDelReq struct {
-	g.Meta `path:"/book/:id" tags:"Admin,Book" method:"delete" summary:"删除书籍"`
-	ID     int `json:"id"`
+	g.Meta `path:"/book" tags:"Admin,Book" method:"delete" summary:"删除书籍"`
+	Ids    []int `json:"ids" p:"required"`
 }
 
 type BookDelRes struct {

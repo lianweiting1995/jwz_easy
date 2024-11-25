@@ -88,7 +88,7 @@ func (s *sBook) listWithBookSource(ctx context.Context, fn ...func(g *gdb.Model)
 	//	return nil, err
 	//}
 	//m := dao.Book.Ctx(ctx).WhereIn("id", dao.BookSource.Ctx(ctx).Fields("book_id").WhereIn("collect_web_id", collectIds))
-	m := dao.Book.Ctx(ctx)
+	m := dao.Book.Ctx(ctx).Where("is_show", book2.IsShowTrue)
 	for _, fnVal := range fn {
 		if fnVal != nil {
 			m = fnVal(m)
@@ -128,7 +128,8 @@ func withCategory(ctx context.Context, sex int) func(g *gdb.Model) *gdb.Model {
 // listWithRecommend 获取推荐的书籍列表
 func (s *sBook) listWithRecommend(ctx context.Context, input model.BookListInput) (*model.BookListOutput, error) {
 	m, err := s.listWithBookSource(ctx, func(g *gdb.Model) *gdb.Model {
-		g = g.WhereIn("id", dao.BookRecommend.Ctx(ctx).Fields("book_id"))
+		g = g.Where("is_recommend", book2.IsRecommendTrue)
+
 		return g
 	}, withCategory(ctx, input.Sex), withFields())
 	if input.LastUpdateAt != "" {

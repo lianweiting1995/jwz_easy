@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"jwz_easy/app/api/admin/book/v1"
+	"jwz_easy/app/api/internal/const/book"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/helper"
@@ -49,6 +50,10 @@ func (c *ControllerV1) BookList(ctx context.Context, req *v1.BookListReq) (res *
 		if req.EndLastUpdateAt != "" {
 			d = d.WhereLTE("last_update_at", fmt.Sprintf("%s 23:59:59", req.EndLastUpdateAt))
 		}
+	}
+
+	if req.IsFinish {
+		d = d.Where("is_finish = ?", book.FinishEnd)
 	}
 
 	if req.SortField != "" {

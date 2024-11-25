@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"github.com/gogf/gf/v2/frame/g"
 	"golang.org/x/net/context"
+	"jwz_easy/app/api/internal/const/book"
 	"jwz_easy/app/api/internal/cron"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/helper"
@@ -24,6 +25,7 @@ type categoryAnalysis struct {
 func (a analysisCategoryCountCron) Exec(ctx context.Context) (err error) {
 	var analysis []*categoryAnalysis
 	err = dao.BookCategoryRelation.Ctx(ctx).
+		WhereIn("book_id", dao.Book.Ctx(ctx).Where("is_show", book.IsShowTrue).Fields("id")).
 		Fields("category_id").
 		FieldCount("book_id", "c").
 		Group("category_id").
