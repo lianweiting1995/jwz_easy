@@ -145,64 +145,12 @@ func TestSCollect_Chapters(t *testing.T) {
 	s := collect.New()
 	ctx := context.TODO()
 	result, err := s.AnalysisBookData(ctx, model.AnalysisBookInput{
-		Rules: `{"encoded": "utf-8"}`,
-		CustomRules: `{
-  "info": {
-    "cover": {
-      "index": -1,
-      "split": "",
-      "element": "div.imgbox img",
-      "split_index": -1
-    },
-    "update": {
-      "index": 4,
-      "split": "：",
-      "element": "div.fix p",
-      "split_index": 1
-    },
-    "last_chapter": {
-      "index": 1,
-      "split": ":",
-      "element": "",
-      "split_index": 1
-    }
-  },
-  "index": {
-    "url": 1,
-    "title": 2
-  },
-  "chapter": {
-	"parent": {
-		"element": ".section-list",
-		"index": 1
-	},
-	"element": "li a",
-	"index": 1,
-    "replace": "",
-	"page": {
-		"element": "select#indexselect option"
-	}
-  },
-  "content": {
-    "rule": "#content",
-    "replace": [
-      {
-        "rule": " "
-      },
-      {
-        "rule": "<br/>\n",
-        "content": "\n"
-      }
-    ]
-  },
-  "is_flar": false,
-  "timeout": 7,
-  "is_all_prefix": false
-}`,
+		Rules:         `{"encoded": "utf-8"}`,
+		CustomRules:   `{"info":{"cover":{"index":-1,"split":"","element":"div.tupian a img","split_index":-1},"update":{"index":2,"split":"：","element":"div.info_des dl","split_index":1},"last_chapter":{"index":3,"split":"：","element":"div.info_des dl","split_index":1}},"meta":{"description":{"replace":[{"reg":"手机电子.*?内容简介：","value":""}]},"update_format":"2006-01-02 15:04:05"},"index":{"url":1,"title":2},"chapter":{"rule":"","element":".pc_list ul li a","replace":""},"content":{"rule":"#content1","replace":[{"rule":" "},{"rule":"<p class=\"sitetext\">.*?</p>"},{"rule":"<br/>\\n<br/>"}]},"is_flar":false,"timeout":30,"is_all_prefix":true}`,
 		IsProxy:       true,
-		Url:           "https://www.qushucheng.com/book_94913565/",
+		Url:           "http://www.xqishuta.net/du/1/34/",
 		LastPageIndex: 0,
-		Proxy:         "http://127.0.0.1:7890",
+		Proxy:         "http://192.168.0.1:7890",
 	})
 	if err != nil {
 		panic(err)

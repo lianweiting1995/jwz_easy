@@ -86,8 +86,18 @@ type CollectWebCustomRule struct {
 		Desc        CustomRuleInfo `json:"desc"`         // 简介
 	} `json:"info"` // 书籍内容
 	Meta struct {
-		UpdateFormat string `json:"update_format"`
-	} `json:"meta"`
+		UpdateFormat string          `json:"update_format"` // 更新时间解析规则
+		Description  MetaDescription `json:"description"`   // 详情解析
+	} `json:"meta"` // 源数据处理
+}
+
+type MetaDescription struct {
+	Replace []MetaReplace `json:"replace"`
+}
+
+type MetaReplace struct {
+	Reg   string `json:"reg"`   // 正则查找的值
+	Value string `json:"value"` // 替换的值
 }
 
 type CustomRuleInfo struct {

@@ -421,6 +421,15 @@ func (s *sCollect) AnalysisBookData(ctx context.Context, input model.AnalysisBoo
 		case "og:image":
 			m.Cover = content
 		case "og:description":
+			// 开始处理替换的值
+			if customRule.Meta.Description.Replace != nil && len(customRule.Meta.Description.Replace) > 0 {
+				// 正则替换
+				for _, rep := range customRule.Meta.Description.Replace {
+					contentReg := regexp.MustCompile(rep.Reg)
+					content = contentReg.ReplaceAllString(content, rep.Value)
+					fmt.Println(222)
+				}
+			}
 			m.Desc = content
 		}
 	})
