@@ -72,7 +72,10 @@ type CollectContentWithSourceOutput struct {
 }
 
 type AnalysisBookInput struct {
-	Url           string
+	Url           string      // 请求连接（简介+章节）
+	DescUrl       string      // 简介详情
+	ChapterUrl    string      // 章节详情
+	CollectType   CollectType // 采集方式
 	Rules         any
 	CustomRules   any
 	IsProxy       bool

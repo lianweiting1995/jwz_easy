@@ -29,12 +29,10 @@ type (
 		// Delete 删除任务
 		Delete(ctx context.Context, input model.CronDelInput) error
 	}
-	IJobLog interface{}
 )
 
 var (
-	localJob    IJob
-	localJobLog IJobLog
+	localJob IJob
 )
 
 func Job() IJob {
@@ -46,15 +44,4 @@ func Job() IJob {
 
 func RegisterJob(i IJob) {
 	localJob = i
-}
-
-func JobLog() IJobLog {
-	if localJobLog == nil {
-		panic("implement not found for interface IJobLog, forgot register?")
-	}
-	return localJobLog
-}
-
-func RegisterJobLog(i IJobLog) {
-	localJobLog = i
 }

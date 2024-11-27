@@ -92,20 +92,21 @@ type CollectWebCustomRule struct {
 }
 
 type MetaDescription struct {
-	Replace []MetaReplace `json:"replace"`
+	Replace []RegReplace `json:"replace"`
 }
 
-type MetaReplace struct {
+type RegReplace struct {
 	Reg   string `json:"reg"`   // 正则查找的值
 	Value string `json:"value"` // 替换的值
 }
 
 type CustomRuleInfo struct {
-	Index      int    `json:"index"`       // 节点索引
-	Element    string `json:"element"`     // 节点
-	Split      string `json:"split"`       // 切割标记
-	SplitIndex int    `json:"split_index"` // 切割下标
-	Replace    string `json:"replace"`     // 替换为空的数据
+	Index      int          `json:"index"`       // 节点索引
+	Element    string       `json:"element"`     // 节点
+	Split      string       `json:"split"`       // 切割标记
+	SplitIndex int          `json:"split_index"` // 切割下标
+	Replace    string       `json:"replace"`     // 替换为空的数据
+	RegReplace []RegReplace `json:"reg_replace"` // 正则替换
 }
 
 type FormatRequestInput struct {

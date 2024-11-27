@@ -6,6 +6,7 @@ import (
 	_ "github.com/gogf/gf/contrib/nosql/redis/v2"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gcache"
+	"github.com/gogf/gf/v2/os/gctx"
 	"golang.org/x/net/context"
 	_ "jwz_easy/app/api/internal/logic"
 	"jwz_easy/app/api/internal/logic/collect"
@@ -23,115 +24,11 @@ func TestSCollect_GetContent(t *testing.T) {
 
 	input := model.CollectContentInput{
 		//BookName: "诡异入侵，我反杀不过分吧？",
-		Rules: `{"encoded": "utf-8"}`,
-		CustomRules: `{
-  "chapter": {
-    "rule": "<dd><a href=\"(.*?)\"\\s*>(.*?)</a></dd>",
-    "page": {
-      "element": ""
-    },
-    "parent": {
-      "element": "",
-      "index": 0
-    },
-    "element": "",
-    "index": 0,
-    "replace": ""
-  },
-  "index": {
-    "url": 1,
-    "title": 2
-  },
-  "is_flar": false,
-  "is_all_prefix": false,
-  "timeout": 0,
-  "content": {
-    "rule": "div#content",
-    "replace": [
-      {
-        "rule": "\n<br/>\n",
-        "content": "\\n"
-      },
-      {
-        "rule": " ",
-        "content": ""
-      },
-      {
-        "rule": "<div id=\"content_tip\">(.*?)</div>",
-        "content": ""
-      },
-      {
-        "rule": "\\\\n\\\\n",
-        "content": "\\n"
-      },
-      {
-        "rule": "     <br/>.*"
-      }
-    ],
-    "page": {
-      "element": "",
-      "value": "",
-      "index": 0
-    }
-  },
-  "info": {
-    "update": {
-      "index": 2,
-      "element": "div#info p",
-      "split": "：",
-      "split_index": 1,
-      "replace": ""
-    },
-    "last_chapter": {
-      "index": -1,
-      "element": "",
-      "split": "",
-      "split_index": -1,
-      "replace": ""
-    },
-    "cover": {
-      "index": -1,
-      "element": "div#fmimg img",
-      "split": "",
-      "split_index": -1,
-      "replace": ""
-    },
-    "title": {
-      "index": 0,
-      "element": "div#info h1",
-      "split": "",
-      "split_index": 0,
-      "replace": ""
-    },
-    "author": {
-      "index": 0,
-      "element": "div#info p",
-      "split": "：",
-      "split_index": 1,
-      "replace": ""
-    },
-    "category": {
-      "index": 2,
-      "element": "div.con_top a",
-      "split": "",
-      "split_index": 0,
-      "replace": ""
-    },
-    "desc": {
-      "index": 0,
-      "element": "div#intro p",
-      "split": "<br/>",
-      "split_index": 0,
-      "replace": "占位符"
-    }
-  },
-  "meta": {
-    "update_format": ""
-  }
-}`,
-		IsProxy:      false,
-		Url:          "http://www.badaoge.net/book/127911/49914310.html",
-		ForceRefresh: true,
+		Rules:       `{"encoded": "gbk"}`,
+		CustomRules: `{"info":{"cover":{"index":4,"split":"","element":"div#content td img","split_index":-1},"update":{"element":"div#content td","index":7,"split":"：","split_index":1},"title":{"element":"div#content h1"},"author":{"element":"div#content td","index":4,"split":"：","split_index":1},"category":{"element":"div#content td","index":3,"split":"：","split_index":1},"desc":{"element":"div#content td","index":19,"split":"","split_index":-1,"reg_replace":[{"reg":"(?s)^.*?简介：","value":""}]}},"meta":{"description":{"replace":[]},"update_format":""},"index":{"url":1,"title":2},"chapter":{"rule":"","element":".centent li a","replace":""},"content":{"rule":"(?s)<br\\s*/><br\\s*/>(.*?)</div>","replace":[{"rule":"<br /><br />","content":"\n"},{"rule":"&nbsp;"},{"rule":"</div>"}]},"is_flar":false,"timeout":30,"is_all_prefix":true}`,
+		IsProxy:     true,
+		Url:         "https://www.piaotia.com/html/13/13866/11372827.html",
+		Proxy:       g.Cfg().MustGet(gctx.GetInitCtx(), "proxy.url").String(),
 	}
 
 	result, err := s.GetContent(ctx, input)
@@ -146,16 +43,35 @@ func TestSCollect_Chapters(t *testing.T) {
 	ctx := context.TODO()
 	result, err := s.AnalysisBookData(ctx, model.AnalysisBookInput{
 		Rules:         `{"encoded": "utf-8"}`,
-		CustomRules:   `{"info":{"cover":{"index":-1,"split":"","element":"div.tupian a img","split_index":-1},"update":{"index":2,"split":"：","element":"div.info_des dl","split_index":1},"last_chapter":{"index":3,"split":"：","element":"div.info_des dl","split_index":1}},"meta":{"description":{"replace":[{"reg":"手机电子.*?内容简介：","value":""}]},"update_format":"2006-01-02 15:04:05"},"index":{"url":1,"title":2},"chapter":{"rule":"","element":".pc_list ul li a","replace":""},"content":{"rule":"#content1","replace":[{"rule":" "},{"rule":"<p class=\"sitetext\">.*?</p>"},{"rule":"<br/>\\n<br/>"}]},"is_flar":false,"timeout":30,"is_all_prefix":true}`,
+		CustomRules:   `{"info":{"cover":{"index":-1,"split":"","element":"div.tupian a img","split_index":-1},"update":{"index":2,"split":"：","element":"div.info_des dl","split_index":1},"last_chapter":{"index":3,"split":"：","element":"div.info_des dl","split_index":1}},"meta":{"description":{"replace":[{"reg":"手机电子.*?内容简介：","value":""}]},"update_format":""},"index":{"url":1,"title":2},"chapter":{"rule":"","element":".pc_list ul li a","replace":""},"content":{"rule":"#content1","replace":[{"rule":" "},{"rule":"<p class=\"sitetext\">.*?</p>"},{"rule":"<br/>\\n<br/>"}]},"is_flar":false,"timeout":30,"is_all_prefix":true}`,
 		IsProxy:       true,
 		Url:           "http://www.xqishuta.net/du/1/34/",
 		LastPageIndex: 0,
-		Proxy:         "http://192.168.0.1:7890",
+		Proxy:         g.Cfg().MustGet(gctx.GetInitCtx(), "proxy.url").String(),
 	})
 	if err != nil {
 		panic(err)
 	}
-	fmt.Println(result.Chapters)
+	fmt.Println(result)
+}
+
+func TestSCollect_Chapters2(t *testing.T) {
+	s := collect.New()
+	ctx := context.TODO()
+	result, err := s.AnalysisBookData(ctx, model.AnalysisBookInput{
+		Rules:         `{"encoded": "gbk"}`,
+		CustomRules:   `{"info":{"cover":{"index":4,"split":"","element":"div#content td img","split_index":-1},"update":{"element":"div#content td","index":7,"split":"：","split_index":1},"title":{"element":"div#content h1"},"author":{"element":"div#content td","index":4,"split":"：","split_index":1},"category":{"element":"div#content td","index":3,"split":"：","split_index":1},"desc":{"element":"div#content td","index":19,"split":"","split_index":-1,"reg_replace":[{"reg":"(?s)^.*?简介：","value":""}]}},"meta":{"description":{"replace":[]},"update_format":""},"index":{"url":1,"title":2},"chapter":{"rule":"","element":".centent li a","replace":""},"content":{"rule":"(?s)<br\\s*/><br\\s*/>(.*?)</div>","replace":[{"rule":"<br /><br />","content":"\n"},{"rule":"&nbsp;"},{"rule":"</div>"}]},"is_flar":false,"timeout":30,"is_all_prefix":true}`,
+		IsProxy:       true,
+		DescUrl:       "https://www.piaotia.com/bookinfo/15/15303.html",
+		ChapterUrl:    "https://www.piaotia.com/html/15/15303/",
+		LastPageIndex: 0,
+		Proxy:         "http://192.168.0.1:7890",
+		CollectType:   model.CollectSeparation,
+	})
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(result)
 }
 
 func TestSCollect_ClientRequest(t *testing.T) {

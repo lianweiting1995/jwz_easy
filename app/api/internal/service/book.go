@@ -32,7 +32,7 @@ type (
 		SaveBook(ctx context.Context, input model.SaveBookInput) (*model.SaveBookOutput, error)
 		// IsFinish 判断是否完结
 		IsFinish(ctx context.Context, t time.Time) (int, bool)
-		// DownloadBookCover 封面下载
+		// DownloadBookCoverWithQueue 封面下载
 		DownloadBookCoverWithQueue(ctx context.Context, input model.DownloadCoverInput) error
 		// RefreshBookInfoWithQueue 刷新书籍信息
 		RefreshBookInfoWithQueue(ctx context.Context, books []entity.Book) error

@@ -15,6 +15,7 @@ type (
 	IBookLog interface {
 		Save(ctx context.Context, input model.BookLogInput) error
 		AnalysisBookLog(ctx context.Context, input model.AnalysisBookLogInput) (*model.AnalysisBookLogOutput, error)
+		// ReadRankListWithPv 根据阅读数排行
 		ReadRankListWithPv(ctx context.Context, input model.ReadRankListWithPvInput) (*model.ReadRankListOutput, error)
 	}
 )

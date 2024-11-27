@@ -13,6 +13,7 @@ import (
 
 type (
 	ISearchHistory interface {
+		// Push 投递检索
 		Push(ctx context.Context, input model.SearchInput) error
 	}
 )
