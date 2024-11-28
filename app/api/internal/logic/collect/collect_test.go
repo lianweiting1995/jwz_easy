@@ -43,9 +43,9 @@ func TestSCollect_Chapters(t *testing.T) {
 	ctx := context.TODO()
 	result, err := s.AnalysisBookData(ctx, model.AnalysisBookInput{
 		Rules:         `{"encoded": "utf-8"}`,
-		CustomRules:   `{"info":{"cover":{"index":-1,"split":"","element":"div.tupian a img","split_index":-1},"update":{"index":2,"split":"：","element":"div.info_des dl","split_index":1},"last_chapter":{"index":3,"split":"：","element":"div.info_des dl","split_index":1}},"meta":{"description":{"replace":[{"reg":"手机电子.*?内容简介：","value":""}]},"update_format":""},"index":{"url":1,"title":2},"chapter":{"rule":"","element":".pc_list ul li a","replace":""},"content":{"rule":"#content1","replace":[{"rule":" "},{"rule":"<p class=\"sitetext\">.*?</p>"},{"rule":"<br/>\\n<br/>"}]},"is_flar":false,"timeout":30,"is_all_prefix":true}`,
+		CustomRules:   `{"info": {"desc": {"index": 0, "split": "", "element": "", "replace": "", "split_index": 0}, "cover": {"index": -1, "split": ":", "element": "div#fmimg img", "replace": "", "split_index": -1}, "title": {"index": 0, "split": "", "element": "", "replace": "", "split_index": 0}, "author": {"index": 0, "split": "", "element": "", "replace": "", "split_index": 0}, "update": {"index": 1, "split": ":", "element": "div#info p", "replace": "", "split_index": 1}, "category": {"index": 0, "split": "", "element": "", "replace": "", "split_index": 0}, "last_chapter": {"index": 2, "split": ":", "element": "div#info p", "replace": "", "split_index": 1}}, "meta": {"update_format": "2006-01-02 15:04:05"}, "index": {"url": 1, "title": 2}, "chapter": {"page": {"element": ""}, "rule": "<dd><a href=\"(.*?)\" title=\".*?\">(.*?)</a></dd>", "index": 0, "parent": {"index": 0, "element": ""}, "element": "", "replace": ""}, "content": {"page": {"index": 0, "value": "", "element": ""}, "rule": "#content", "replace": [{"rule": "<p>.*?请把本站分享给你们的好友！</p>", "content": ""}, {"rule": "<p>.*?一秒记住、永不丢失！\\n</p>", "content": ""}, {"rule": "<p>.*?手机直接访问.*?</p>", "content": ""}]}, "is_flar": false, "timeout": 20, "is_all_prefix": false}`,
 		IsProxy:       true,
-		Url:           "http://www.xqishuta.net/du/1/34/",
+		Url:           "https://www.43kanshu.com/book/94165540/",
 		LastPageIndex: 0,
 		Proxy:         g.Cfg().MustGet(gctx.GetInitCtx(), "proxy.url").String(),
 	})

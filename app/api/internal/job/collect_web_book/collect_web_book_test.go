@@ -25,7 +25,7 @@ func TestCollectWebBookJob_Handle(t *testing.T) {
 	wg := sync.WaitGroup{}
 	ch := make(chan int, 10)
 
-	for i := 120; i < 300; i++ {
+	for i := 300; i < 400; i++ {
 		ch <- 1
 		wg.Add(1)
 		go func(i int, wg *sync.WaitGroup) {

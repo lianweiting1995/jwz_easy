@@ -65,7 +65,6 @@ func (g GoFundCacheListener) Handle(ctx context.Context, e event.Event) error {
 func (g GoFundCacheListener) Listener() []event.EventType {
 	return []event.EventType{
 		event.BookSaveEvent,
-		event.BookSourceEvent,
 	}
 }
 

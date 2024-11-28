@@ -1134,7 +1134,7 @@ func (s *sCollect) handle(ctx context.Context, source entity.BookSource) (output
 	// 排重
 	chapters = service.BookSource().UniqueChapter(ctx, chapters, chaptersOutput.Chapters...)
 
-	_ = event2.NewEvent().Process(event.BookSourceEvent, event.BookSourcePayload{
+	err = event2.NewEvent().Process(event.BookSourceEvent, event.BookSourcePayload{
 		SourceId:      int(source.Id),
 		Chapter:       chapters,
 		LastPageIndex: chaptersOutput.LastPageIndex,
@@ -1144,6 +1144,9 @@ func (s *sCollect) handle(ctx context.Context, source entity.BookSource) (output
 		LastUpdateAt:  chaptersOutput.LastUpdate,
 		Cover:         chaptersOutput.Cover,
 	}, false)
+	if err != nil {
+		return nil, err
+	}
 
 	chapterLen := len(chapters)
 	lastChapter := chapters[chapterLen-1].Name
