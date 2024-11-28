@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"os"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -317,6 +318,11 @@ func collectSeparation(ctx context.Context, input model.AnalysisBookInput) (outp
 	if err != nil {
 		return nil, err
 	}
+
+	if m.Author == "" || m.Title == "" {
+		return nil, err2.CollectRuleException
+	}
+
 	m, err = getChapters(ctx, getChaptersInput{
 		CustomRule: customRule,
 		Url:        input.ChapterUrl,
@@ -467,11 +473,29 @@ func getDesc(ctx context.Context, input getDescInput) (model.AnalysisBookOutput,
 		}
 	}
 
-	//r, _ := printHtmlNode(ctx, input.Body, customRule.Info.Desc.Element)
-	//for index, val := range r {
-	//	fmt.Printf("[%d]%s\n", index, val)
-	//	println("---------------------")
-	//}
+	// 获取书籍状态
+	bookStatus := findData(customRule.Info.Status.CustomRuleInfo, doc)
+	if bookStatus != "" {
+		statusMap := map[string]model.CollectBookStatusType{}
+		for _, val := range customRule.Info.Status.Enums {
+			statusMap[val.Content] = val.Status
+		}
+		if s, ok := statusMap[bookStatus]; ok {
+			m.Status = s
+		}
+	} else {
+		m.Status = model.CollectBookStatusLoading
+	}
+
+	// 获取书籍的字数
+	bookNum := findData(customRule.Info.FontSize, doc)
+	if bookNum != "" {
+		fontSize, err := strconv.Atoi(bookNum)
+		if err != nil {
+			return m, err
+		}
+		m.FontSize = fontSize
+	}
 
 	return m, nil
 }
@@ -536,16 +560,25 @@ func getChapters(ctx context.Context, input getChaptersInput) (model.AnalysisBoo
 			}
 			chapterDoc.Each(func(i int, selection *goquery.Selection) {
 				src, ok := selection.Attr("href")
+				content := selection.Text()
 				if ok {
-					src, err = handelUrl(customRule, uriParse, input.Url, src)
-					if err != nil {
-						return
+					if strings.Index(src, "encodeURIComponent") == -1 {
+						src, err = handelUrl(customRule, uriParse, input.Url, src)
+						if err != nil {
+							return
+						}
+						chapters = append(chapters, model.Chapter{
+							Url:   src,
+							Name:  content,
+							Index: uint(i),
+							Type:  model.CollectChapterTypeContent,
+						})
 					}
-					content := selection.Text()
+				} else {
 					chapters = append(chapters, model.Chapter{
-						Url:   src,
 						Name:  content,
 						Index: uint(i),
+						Type:  model.CollectChapterTypeTitle,
 					})
 				}
 			})
@@ -623,8 +656,24 @@ type detailInput struct {
 }
 
 func getDetail(ctx context.Context, input detailInput) ([]byte, error) {
-	g.Log("collect_url").Infof(ctx, `[collect_chapters] {"uri": %s}`, input.Url)
-	body, code, err := toRequestWeb(ctx, input.CustomRules, input.IsProxy, input.Url, input.Proxy)
+	var err error
+	defer func() {
+		if err != nil {
+			g.Log("collect_url").Errorf(ctx, `[collect_chapters] {"uri": %s} collect failed!! \n %+v`, input.Url, err)
+		} else {
+			g.Log("collect_url").Infof(ctx, `[collect_chapters] {"uri": %s} collect success!!`, input.Url)
+		}
+	}()
+	var (
+		body []byte
+		code int
+	)
+	body, code, err = toRequestWeb(ctx, reqParams{
+		CR:         input.CustomRules,
+		IsProxy:    input.IsProxy,
+		requestUrl: input.Url,
+		Proxy:      input.Proxy,
+	})
 	if code == http.StatusNotFound {
 		return nil, err2.CollectNotExistsErr
 	}
@@ -1070,10 +1119,13 @@ func (s *sCollect) handle(ctx context.Context, source entity.BookSource) (output
 	// 解析章节数据
 	chaptersOutput, err := s.AnalysisBookData(ctx, model.AnalysisBookInput{
 		Url:           source.Url,
+		DescUrl:       source.DescUrl,
+		ChapterUrl:    source.Url,
 		Rules:         rule,
 		CustomRules:   customRule,
 		IsProxy:       cw.IsUseProxy == collect_web.IsUseProxyTrue,
 		LastPageIndex: source.ChapterLastIndex,
+		CollectType:   model.CollectType(cw.CollectType),
 	})
 	if err != nil {
 		return nil, err

@@ -16,6 +16,7 @@ type BookSource struct {
 	BookId           interface{} // book.id
 	CollectWebId     interface{} // book_collect_web.id
 	Url              interface{} // 跳转链接
+	DescUrl          interface{} // 详情链接
 	ChapterNumber    interface{} // 章节数
 	LastChapterName  interface{} // 最后的章节名称
 	LastUpdateAt     *gtime.Time // 最后的更新时间

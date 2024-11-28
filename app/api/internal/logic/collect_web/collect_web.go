@@ -7,6 +7,7 @@ import (
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/os/gmlock"
 	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/dao"
@@ -49,13 +50,15 @@ func (s *sCollectWeb) DetailWithDomain(ctx context.Context, input model.CollectW
 
 func (s *sCollectWeb) FirstCache(ctx context.Context, id int, data *entity.CollectWeb) (err error) {
 	// 获取资源数据
-	err = dao.CollectWeb.Ctx(ctx).Cache(gdb.CacheOption{
-		Name:     fmt.Sprintf("collect_web:%d", id),
-		Duration: 10 * time.Minute,
-		Force:    false,
-	}).Where("status = ?", collect_web.StatusTrue).
-		Where("id = ?", id).
-		Scan(&data)
+	gmlock.LockFunc(fmt.Sprintf("collect_web_%d", id), func() {
+		err = dao.CollectWeb.Ctx(ctx).Cache(gdb.CacheOption{
+			Name:     fmt.Sprintf("collect_web:%d", id),
+			Duration: 10 * time.Minute,
+			Force:    false,
+		}).Where("status = ?", collect_web.StatusTrue).
+			Where("id = ?", id).
+			Scan(&data)
+	})
 
 	return err
 }

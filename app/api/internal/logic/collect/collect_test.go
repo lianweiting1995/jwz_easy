@@ -59,11 +59,11 @@ func TestSCollect_Chapters2(t *testing.T) {
 	s := collect.New()
 	ctx := context.TODO()
 	result, err := s.AnalysisBookData(ctx, model.AnalysisBookInput{
-		Rules:         `{"encoded": "gbk"}`,
-		CustomRules:   `{"info":{"cover":{"index":4,"split":"","element":"div#content td img","split_index":-1},"update":{"element":"div#content td","index":7,"split":"：","split_index":1},"title":{"element":"div#content h1"},"author":{"element":"div#content td","index":4,"split":"：","split_index":1},"category":{"element":"div#content td","index":3,"split":"：","split_index":1},"desc":{"element":"div#content td","index":19,"split":"","split_index":-1,"reg_replace":[{"reg":"(?s)^.*?简介：","value":""}]}},"meta":{"description":{"replace":[]},"update_format":""},"index":{"url":1,"title":2},"chapter":{"rule":"","element":".centent li a","replace":""},"content":{"rule":"(?s)<br\\s*/><br\\s*/>(.*?)</div>","replace":[{"rule":"<br /><br />","content":"\n"},{"rule":"&nbsp;"},{"rule":"</div>"}]},"is_flar":false,"timeout":30,"is_all_prefix":true}`,
+		Rules:         `{"encoded": "utf-8"}`,
+		CustomRules:   `{"browser":{"status":true,"element":"html"},"info":{"desc":{"index":19,"split":"","element":"div#content td","reg_replace":[{"reg":"(?s)^.*?简介：","value":""}],"split_index":-1},"cover":{"index":4,"split":"","element":"div#content td img","split_index":-1},"title":{"element":"div#content h1"},"author":{"index":4,"split":"：","element":"div#content td","split_index":1},"status":{"enums":[{"status":2,"content":"连载中"},{"status":1,"content":"已完成"}],"index":8,"split":"：","element":"div#content td","split_index":1},"update":{"index":7,"split":"：","element":"div#content td","split_index":1},"category":{"index":3,"split":"：","element":"div#content td","split_index":1},"font_size":{"index":6,"split":"：","element":"div#content td","replace":"字","split_index":1}},"meta":{"description":{"replace":[]},"update_format":""},"index":{"url":1,"title":2},"chapter":{"rule":"","element":".centent li a, .centent div.list","replace":""},"content":{"rule":"(?s)<br\\s*/><br\\s*/>(.*?)</div>","replace":[{"rule":"<br /><br />","content":"\n"},{"rule":"&nbsp;"},{"rule":"</div>"}]},"is_flar":false,"timeout":30,"is_all_prefix":true}`,
 		IsProxy:       true,
-		DescUrl:       "https://www.piaotia.com/bookinfo/15/15303.html",
-		ChapterUrl:    "https://www.piaotia.com/html/15/15303/",
+		DescUrl:       "https://www.piaotia.com/bookinfo/0/135.html",
+		ChapterUrl:    "https://www.piaotia.com/html/0/135/",
 		LastPageIndex: 0,
 		Proxy:         "http://192.168.0.1:7890",
 		CollectType:   model.CollectSeparation,

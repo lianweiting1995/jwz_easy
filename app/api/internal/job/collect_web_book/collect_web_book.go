@@ -28,17 +28,40 @@ func (c CollectWebBookJob) Exec(ctx context.Context, data []byte) error {
 	if err != nil {
 		return err
 	}
-	requestUrl, err := service.CollectWeb().FormatRequestUrl(ctx, model.FormatRequestInput{
-		Url:          payload.Url,
-		CollectWebId: payload.CollectWebId,
-		CollectWeb:   &collectWeb,
-	})
+	ct := model.CollectType(collectWeb.CollectType)
+
+	var requestUrl, descUrl, chapterUrl string
+	if payload.Url != "" {
+		requestUrl, err = service.CollectWeb().FormatRequestUrl(ctx, model.FormatRequestInput{
+			Url:          payload.Url,
+			CollectWebId: payload.CollectWebId,
+			CollectWeb:   &collectWeb,
+		})
+	}
+	if payload.DescUrl != "" {
+		descUrl, err = service.CollectWeb().FormatRequestUrl(ctx, model.FormatRequestInput{
+			Url:          payload.DescUrl,
+			CollectWebId: payload.CollectWebId,
+			CollectWeb:   &collectWeb,
+		})
+	}
+	if payload.ChapterUrl != "" {
+		chapterUrl, err = service.CollectWeb().FormatRequestUrl(ctx, model.FormatRequestInput{
+			Url:          payload.ChapterUrl,
+			CollectWebId: payload.CollectWebId,
+			CollectWeb:   &collectWeb,
+		})
+	}
+
 	output, err := service.Collect().AnalysisBookData(ctx, model.AnalysisBookInput{
 		CustomRules:   collectWeb.CustomRules,
 		Rules:         collectWeb.Rule,
 		Url:           requestUrl,
+		DescUrl:       descUrl,
+		ChapterUrl:    chapterUrl,
 		IsProxy:       collectWeb.IsUseProxy == collect_web.IsUseProxyTrue,
 		LastPageIndex: payload.LastPageIndex,
+		CollectType:   ct,
 	})
 	if err != nil {
 		if errors.Is(err, err2.CollectNotExistsErr) {
@@ -54,6 +77,7 @@ func (c CollectWebBookJob) Exec(ctx context.Context, data []byte) error {
 	err = service.Book().Save(ctx, model.BookSaveInput{
 		CollectWebId:  payload.CollectWebId,
 		CollectUrl:    output.LastRequestUri,
+		DescUrl:       descUrl,
 		Name:          output.Title,
 		Cover:         output.Cover,
 		Body:          output.Content,
@@ -63,15 +87,20 @@ func (c CollectWebBookJob) Exec(ctx context.Context, data []byte) error {
 		LastPageIndex: output.LastPageIndex,
 		Description:   output.Desc,
 		Chapters:      output.Chapters,
+		Status:        &output.Status,
+		FontSize:      output.FontSize,
 	})
 
 	return err
 }
 
 type CollectWebBookPayload struct {
-	CollectWebId  int    `json:"collect_web_id"`
-	Url           string `json:"url"`
-	LastPageIndex int    `json:"last_page_index"`
+	CollectWebId  int               `json:"collect_web_id"`
+	Url           string            `json:"url"`
+	LastPageIndex int               `json:"last_page_index"`
+	CollectType   model.CollectType `json:"collect_type"`
+	DescUrl       string            `json:"desc_url"`
+	ChapterUrl    string            `json:"chapter_url"`
 }
 
 func NewICollectWebBookJob() job.IHandle {

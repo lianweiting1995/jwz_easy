@@ -4,12 +4,12 @@ import (
 	"bytes"
 	"crypto/tls"
 	"encoding/json"
-	"errors"
+	"github.com/go-rod/rod"
+	"github.com/go-rod/rod/lib/launcher"
 	"github.com/gogf/gf/v2/frame/g"
 	"golang.org/x/net/context"
 	"io"
 	event2 "jwz_easy/app/api/internal/composer/event"
-	err2 "jwz_easy/app/api/internal/err"
 	"jwz_easy/app/api/internal/event"
 	"jwz_easy/app/api/internal/model"
 	"math/rand"
@@ -40,14 +40,22 @@ type FlarCfg struct {
 	Url string
 }
 
+// 浏览器请求参数
+type BrownerParams struct {
+	Element string // 获取的节点
+	Handle  func() // 自定义处理
+}
+
 type requestParams struct {
-	Body    []byte
-	Headers map[string]string
-	IsProxy bool
-	TimeOut time.Duration
-	IsFlar  bool // 是否启用五秒穿透盾
-	FlarCfg FlarCfg
-	Proxy   string // 代理地址
+	Body      []byte
+	Headers   map[string]string
+	IsProxy   bool
+	TimeOut   time.Duration
+	IsFlar    bool          // 是否启用五秒穿透盾
+	IsBrowser bool          // 是否使用浏览器请求
+	BP        BrownerParams //  浏览器请求处理参数
+	FlarCfg   FlarCfg
+	Proxy     string // 代理地址
 }
 
 // getUserHeaders 获取采集请求的头
@@ -78,6 +86,9 @@ func getUserHeaders() map[string]string {
 //
 // body 请求内容
 func requestData(ctx context.Context, method string, requestUrl string, params *requestParams) ([]byte, int, error) {
+	if params.IsBrowser {
+		return toBrowser(ctx, method, requestUrl, params)
+	}
 	if !params.IsFlar {
 		return clientRequest(ctx, method, requestUrl, params)
 	} else {
@@ -145,9 +156,9 @@ func clientRequest(ctx context.Context, method string, requestUrl string, params
 	resp, err := client.Do(request)
 
 	if err != nil {
-		if errors.Is(err, io.EOF) {
-			err = err2.ProxyErr
-		}
+		//if errors.Is(err, io.EOF) {
+		//	err = err2.ProxyErr
+		//}
 		return nil, 0, err
 	}
 
@@ -257,10 +268,17 @@ func flarRequest(ctx context.Context, method string, requestUrl string, params *
 	return []byte(fs.Solution.Response), 200, nil
 }
 
+type reqParams struct {
+	CR         model.CollectWebCustomRule
+	IsProxy    bool
+	requestUrl string
+	Proxy      string
+}
+
 // toRequestWeb 请求站点信息
-func toRequestWeb(ctx context.Context, customRule model.CollectWebCustomRule, IsProxy bool, requestUrl string, proxy string) ([]byte, int, error) {
+func toRequestWeb(ctx context.Context, p reqParams) ([]byte, int, error) {
 	var flarCfg FlarCfg
-	if customRule.IsFlar {
+	if p.CR.IsFlar {
 		flarVar, err := g.Cfg().Get(ctx, "flar_url")
 		if err != nil {
 			return nil, 0, err
@@ -270,27 +288,57 @@ func toRequestWeb(ctx context.Context, customRule model.CollectWebCustomRule, Is
 
 	// 设置超时时间
 	var timeout time.Duration
-	if customRule.Timeout > 0 {
-		timeout = customRule.Timeout * time.Second
+	if p.CR.Timeout > 0 {
+		timeout = p.CR.Timeout * time.Second
 	} else {
 		timeout = 5 * time.Second
 	}
 
-	parse, err := url.Parse(requestUrl)
+	parse, err := url.Parse(p.requestUrl)
 	if err != nil {
 		return nil, 0, err
 	}
 
-	return requestData(ctx, http.MethodGet, requestUrl, &requestParams{
+	return requestData(ctx, http.MethodGet, p.requestUrl, &requestParams{
 		Headers: map[string]string{
 			"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
 			"Host":       parse.Host,
 			"Accept":     "*/*",
 		},
-		IsProxy: IsProxy,
-		TimeOut: timeout,
-		IsFlar:  customRule.IsFlar,
-		FlarCfg: flarCfg,
-		Proxy:   proxy,
+		IsProxy:   p.IsProxy,
+		TimeOut:   timeout,
+		IsFlar:    p.CR.IsFlar,
+		FlarCfg:   flarCfg,
+		Proxy:     p.Proxy,
+		IsBrowser: p.CR.Browser.Status,
+		BP: BrownerParams{
+			Element: p.CR.Browser.Element,
+		},
 	})
+}
+
+func toBrowser(ctx context.Context, method string, requestUrl string, params *requestParams) (body []byte, code int, err error) {
+	code = http.StatusOK
+	la := launcher.New().NoSandbox(true).
+		Headless(true).
+		Delete("user-data-dir").           // 禁用用户数据目录
+		Set("disk-cache-dir", "/dev/null") // 禁用磁盘缓存
+	// 获取代理
+	proxyUrl := g.Cfg().MustGet(ctx, "proxy.url").String()
+	if params.Proxy != "" {
+		proxyUrl = params.Proxy
+	}
+	if proxyUrl != "" && params.IsProxy {
+		la = la.Proxy(proxyUrl)
+	}
+
+	// 配置浏览器启动选项
+	browser := rod.New().ControlURL(la.MustLaunch()).MustConnect()
+	// 关闭浏览器
+	defer browser.MustClose()
+	page := browser.MustPage(requestUrl).MustWaitLoad()
+
+	html := page.MustHTML()
+
+	return []byte(html), code, nil
 }

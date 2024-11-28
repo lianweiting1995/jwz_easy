@@ -29,6 +29,7 @@ type BookColumns struct {
 	Description          string // 简介
 	Cover                string // 封面
 	CoverPath            string // 下载的封面路径
+	FontSize             string // 总字数
 	IsFinish             string // 是否完结：1=完结,2=连载中,3=已断更
 	IsDownload           string // 下载状态：1=等待下载,2=下载完成
 	IsRecommend          string // 是否推荐：0=待推荐，1=推荐
@@ -55,6 +56,7 @@ var bookColumns = BookColumns{
 	Description:          "description",
 	Cover:                "cover",
 	CoverPath:            "cover_path",
+	FontSize:             "font_size",
 	IsFinish:             "is_finish",
 	IsDownload:           "is_download",
 	IsRecommend:          "is_recommend",

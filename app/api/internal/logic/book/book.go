@@ -8,6 +8,7 @@ import (
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gfile"
+	"github.com/gogf/gf/v2/os/gmlock"
 	"github.com/gogf/gf/v2/os/gtime"
 	model2 "github.com/sea-team/gofound/searcher/model"
 	"golang.org/x/net/context"
@@ -673,19 +674,25 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 	err := g.DB().Transaction(ctx, func(ctx context.Context, tx gdb.TX) error {
 		// 保存作者
 		var author entity.Author
-		err := dao.Author.Ctx(ctx).Where("name = ?", input.Author).Scan(&author)
-		if errors.Is(err, sql.ErrNoRows) {
-			var authorId int64
-			authorId, err = dao.Author.Ctx(ctx).InsertAndGetId(do.Author{
-				Name: input.Author,
-			})
-			if err != nil {
-				return err
+
+		var err error
+		// 加入锁，防止同一个作者出现并发读写，导致异常
+		gmlock.LockFunc(input.Author, func() {
+			err = dao.Author.Ctx(ctx).Where("name = ?", input.Author).Scan(&author)
+			if errors.Is(err, sql.ErrNoRows) || author.Id == 0 {
+				var authorId int64
+				authorId, err = dao.Author.Ctx(ctx).InsertAndGetId(do.Author{
+					Name: input.Author,
+				})
+				if err != nil {
+					return
+				}
+				author = entity.Author{
+					Id: uint(authorId),
+				}
 			}
-			author = entity.Author{
-				Id: uint(authorId),
-			}
-		}
+		})
+
 		if err != nil {
 			return err
 		}
@@ -693,7 +700,12 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 		// 保存书籍
 		var book entity.Book
 		err = dao.Book.Ctx(ctx).Where("title = ? and author_id = ?", input.Name, author.Id).Scan(&book)
-		_, isFinish := s.IsFinish(ctx, input.LastUpdated)
+		var isFinish int
+		if input.Status == nil {
+			isFinish, _ = s.IsFinish(ctx, input.LastUpdated)
+		} else {
+			isFinish = int(*input.Status)
+		}
 		if errors.Is(err, sql.ErrNoRows) {
 			var bookId int64
 			bookId, err = dao.Book.Ctx(ctx).InsertAndGetId(do.Book{
@@ -707,6 +719,7 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 				ChapterNumber:    chapterLen,
 				LastChapterName:  lastChapterName,
 				DownloadChapters: "[]",
+				FontSize:         input.FontSize,
 			})
 			if err != nil {
 				return err
@@ -722,6 +735,7 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 				LastChapterName: lastChapterName,
 				ChapterNumber:   chapterLen,
 				LastUpdateAt:    gtime.New(input.LastUpdated),
+				FontSize:        input.FontSize,
 			})
 		}
 		if err != nil {
@@ -734,11 +748,13 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 		var cateIds []uint
 		for _, cateVal := range input.Category {
 			var category entity.Category
-			err := dao.Category.Ctx(ctx).Cache(gdb.CacheOption{
-				Name:     fmt.Sprintf("category:%s", cateVal),
-				Duration: time.Hour * 3,
-			}).Where("name = ?", input.Category).Scan(&category)
-			if errors.Is(err, sql.ErrNoRows) {
+			gmlock.LockFunc(cateVal, func() {
+				err = dao.Category.Ctx(ctx).Cache(gdb.CacheOption{
+					Name:     cateVal,
+					Duration: time.Minute * 3,
+				}).Where("name = ?", input.Category).Scan(&category)
+			})
+			if errors.Is(err, sql.ErrNoRows) || category.Id == 0 {
 				var categoryId int64
 				categoryId, err = dao.Category.Ctx(ctx).InsertAndGetId(do.Category{
 					Name: cateVal,
@@ -808,6 +824,7 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 				BookId:           book.Id,
 				CollectWebId:     input.CollectWebId,
 				Url:              input.CollectUrl,
+				DescUrl:          input.DescUrl,
 				LastUpdateAt:     gtime.New(input.LastUpdated),
 				LastCollectAt:    gtime.Now(),
 				Chapters:         string(chaptersData),
@@ -841,6 +858,7 @@ func (s *sBook) Save(ctx context.Context, input model.BookSaveInput) error {
 
 			_, err = dao.BookSource.Ctx(ctx).Where("book_id = ? and collect_web_id = ?", book.Id, input.CollectWebId).Update(do.BookSource{
 				Url:              input.CollectUrl,
+				DescUrl:          input.DescUrl,
 				LastUpdateAt:     gtime.New(input.LastUpdated),
 				LastCollectAt:    gtime.Now(),
 				Chapters:         string(chaptersData),

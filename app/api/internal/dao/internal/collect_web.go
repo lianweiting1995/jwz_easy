@@ -32,6 +32,7 @@ type CollectWebColumns struct {
 	MaxNumber   string // 最大的ID数
 	IsShowList  string // 当前的站点数据是否展示在列表里：1=展示,2=不展示
 	DemoUrl     string // 测试链接
+	CollectType string // 采集类型：1=单页采集，2=拆分采集
 	CreatedAt   string //
 	UpdatedAt   string //
 	DeletedAt   string //
@@ -51,6 +52,7 @@ var collectWebColumns = CollectWebColumns{
 	MaxNumber:   "max_number",
 	IsShowList:  "is_show_list",
 	DemoUrl:     "demo_url",
+	CollectType: "collect_type",
 	CreatedAt:   "created_at",
 	UpdatedAt:   "updated_at",
 	DeletedAt:   "deleted_at",

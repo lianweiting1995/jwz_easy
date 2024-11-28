@@ -21,21 +21,24 @@ func TestCollectWebBookJob_Handle(t *testing.T) {
 	ctx := context.TODO()
 
 	register.GofundInit(ctx)
-	time.Sleep(9 * time.Second)
-
-	collectWebId := 72
+	collectWebId := 88
 	wg := sync.WaitGroup{}
+	ch := make(chan int, 10)
 
-	for i := 152513; i < 152514; i++ {
+	for i := 120; i < 300; i++ {
+		ch <- 1
 		wg.Add(1)
 		go func(i int, wg *sync.WaitGroup) {
 			defer func() {
 				wg.Done()
+				<-ch
 			}()
 			g.Log().Infof(ctx, "[start] index.%d start", i)
 			payload := collect_web_book.CollectWebBookPayload{
 				CollectWebId: collectWebId,
-				Url:          fmt.Sprintf("https://www.qishuta.org/du/1/%d/", i),
+				//Url:          fmt.Sprintf("https://www.qishuta.org/du/1/%d/", i),
+				DescUrl:    fmt.Sprintf("https://www.piaotia.com/bookinfo/0/%d.html", i),
+				ChapterUrl: fmt.Sprintf("https://www.piaotia.com/html/0/%d/", i),
 			}
 			data, _ := json.Marshal(payload)
 
@@ -47,13 +50,11 @@ func TestCollectWebBookJob_Handle(t *testing.T) {
 		}(i, &wg)
 	}
 	wg.Wait()
-
-	fmt.Printf("wait gofund insert\n")
-	time.Sleep(7 * time.Second)
 }
 
 func TestCollectWebBookJob_Handle2(t *testing.T) {
-	data := `{"collect_web_id":72,"url":"http://www.xqishuta.net/du/1/32/","last_page_index":0}`
+	//data := `{"collect_web_id":72,"url":"http://www.xqishuta.net/du/1/32/","last_page_index":0}`
+	data := `{"collect_web_id":88,"desc_url":"https://www.piaotia.com/bookinfo/1/1000.html","chapter_url":"https://www.piaotia.com/html/1/1000/","last_page_index":0}`
 	err := collect_web_book.NewICollectWebBookJob().Exec(gctx.GetInitCtx(), []byte(data))
 	if err != nil {
 		panic(err)

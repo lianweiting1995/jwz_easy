@@ -95,12 +95,15 @@ type AnalysisBookOutput struct {
 	Category       []Category
 	Author         string
 	Desc           string
+	Status         CollectBookStatusType // 书籍的状态
+	FontSize       int                   // 全书字数
 }
 
 type Chapter struct {
-	Url   string `json:"url"`
-	Name  string `json:"name"`
-	Index uint   `json:"index"` // 所在的位置
+	Url   string             `json:"url"`
+	Name  string             `json:"name"`
+	Index uint               `json:"index"` // 所在的位置
+	Type  CollectChapterType `json:"type"`  // 类型：0=章节，1=章节标题
 }
 
 type PushGofundInput struct {

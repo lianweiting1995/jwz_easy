@@ -193,7 +193,11 @@ func (s *sBookSource) UniqueChapter(ctx context.Context, chapters []model.Chapte
 	allChapters := append(chapters, appendChapter...)
 	slices.Reverse(allChapters)
 	allChapters = helper.Unique[model.Chapter, string](allChapters, func(item model.Chapter) string {
-		return item.Url
+		if item.Type == model.CollectChapterTypeContent {
+			return item.Name
+		} else {
+			return item.Url
+		}
 	})
 	slices.Reverse(allChapters)
 	for index, val := range allChapters {

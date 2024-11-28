@@ -24,6 +24,7 @@ type BookSourceColumns struct {
 	BookId           string // book.id
 	CollectWebId     string // book_collect_web.id
 	Url              string // 跳转链接
+	DescUrl          string // 详情链接
 	ChapterNumber    string // 章节数
 	LastChapterName  string // 最后的章节名称
 	LastUpdateAt     string // 最后的更新时间
@@ -44,6 +45,7 @@ var bookSourceColumns = BookSourceColumns{
 	BookId:           "book_id",
 	CollectWebId:     "collect_web_id",
 	Url:              "url",
+	DescUrl:          "desc_url",
 	ChapterNumber:    "chapter_number",
 	LastChapterName:  "last_chapter_name",
 	LastUpdateAt:     "last_update_at",

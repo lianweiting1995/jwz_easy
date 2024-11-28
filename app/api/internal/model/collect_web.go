@@ -84,11 +84,14 @@ type CollectWebCustomRule struct {
 		Author      CustomRuleInfo `json:"author"`       // 作者
 		Category    CustomRuleInfo `json:"category"`     // 分类
 		Desc        CustomRuleInfo `json:"desc"`         // 简介
+		Status      BookStatus     `json:"status"`       // 书籍状态（完本/连载/太监）
+		FontSize    CustomRuleInfo `json:"font_size"`    // 字数
 	} `json:"info"` // 书籍内容
 	Meta struct {
 		UpdateFormat string          `json:"update_format"` // 更新时间解析规则
 		Description  MetaDescription `json:"description"`   // 详情解析
 	} `json:"meta"` // 源数据处理
+	Browser BrowserParams `json:"browser"`
 }
 
 type MetaDescription struct {
@@ -107,6 +110,20 @@ type CustomRuleInfo struct {
 	SplitIndex int          `json:"split_index"` // 切割下标
 	Replace    string       `json:"replace"`     // 替换为空的数据
 	RegReplace []RegReplace `json:"reg_replace"` // 正则替换
+}
+
+// BookStatus 书籍状态
+type BookStatus struct {
+	CustomRuleInfo
+	Enums []struct {
+		Content string                `json:"content"` // 状态名称
+		Status  CollectBookStatusType `json:"status"`  // 状态值（完本/连载）
+	} `json:"enums"`
+}
+
+type BrowserParams struct {
+	Status  bool   `json:"status"`  // 是否启用
+	Element string `json:"element"` // 需要等待加载的节点
 }
 
 type FormatRequestInput struct {

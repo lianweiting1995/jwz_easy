@@ -141,7 +141,8 @@ type BookUpdateOutput struct {
 
 type BookSaveInput struct {
 	CollectWebId  int
-	CollectUrl    string
+	CollectUrl    string // 采集章节链接
+	DescUrl       string // 采集详情链接
 	Name          string
 	Cover         string
 	Author        string
@@ -151,7 +152,9 @@ type BookSaveInput struct {
 	Tags          []string
 	Body          []byte
 	Chapters      []Chapter
-	LastPageIndex int // 最后章节分页的位置
+	LastPageIndex int                    // 最后章节分页的位置
+	FontSize      int                    // 全本字数
+	Status        *CollectBookStatusType // 状态
 }
 
 // BookChapter 章节结构体

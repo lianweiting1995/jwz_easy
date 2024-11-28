@@ -21,6 +21,7 @@ type Book struct {
 	Description          interface{} // 简介
 	Cover                interface{} // 封面
 	CoverPath            interface{} // 下载的封面路径
+	FontSize             interface{} // 总字数
 	IsFinish             interface{} // 是否完结：1=完结,2=连载中,3=已断更
 	IsDownload           interface{} // 下载状态：1=等待下载,2=下载完成
 	IsRecommend          interface{} // 是否推荐：0=待推荐，1=推荐

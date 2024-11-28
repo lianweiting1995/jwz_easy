@@ -37,11 +37,11 @@ func TestUpdateBookJob_Handle(t *testing.T) {
 
 	register.GofundInit(ctx)
 
-	var bookId uint = 3325
+	var bookId uint = 8
 
 	payload := update_book.UpdateBookPayload{
 		BookId:       bookId,
-		CollectWebId: 66,
+		CollectWebId: 88,
 	}
 	data, _ := json.Marshal(payload)
 	job := update_book.NewIUpdateBookJob()
