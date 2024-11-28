@@ -54,7 +54,7 @@ func TestCollectWebBookJob_Handle(t *testing.T) {
 
 func TestCollectWebBookJob_Handle2(t *testing.T) {
 	//data := `{"collect_web_id":72,"url":"http://www.xqishuta.net/du/1/32/","last_page_index":0}`
-	data := `{"collect_web_id":88,"desc_url":"https://www.piaotia.com/bookinfo/1/1000.html","chapter_url":"https://www.piaotia.com/html/1/1000/","last_page_index":0}`
+	data := `{"collect_web_id":88,"url":"","last_page_index":0,"collect_type":2,"desc_url":"https://www.piaotia.com/bookinfo/0/602.html","chapter_url":"https://www.piaotia.com/html/0/602/"}`
 	err := collect_web_book.NewICollectWebBookJob().Exec(gctx.GetInitCtx(), []byte(data))
 	if err != nil {
 		panic(err)

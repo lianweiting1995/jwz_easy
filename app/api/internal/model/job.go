@@ -59,10 +59,13 @@ func (c CollectSourceBookCron) String() (string, error) {
 }
 
 type CollectWebBookCron struct {
-	CollectWebId int    `json:"collect_web_id"`
-	StartIndex   int    `json:"start_index"`
-	EndIndex     int    `json:"end_index"`
-	TemplateUrl  string `json:"template_url"`
+	CollectWebId   int         `json:"collect_web_id"`
+	StartIndex     int         `json:"start_index"`
+	EndIndex       int         `json:"end_index"`
+	TemplateUrl    string      `json:"template_url"`
+	DescUrl        string      `json:"desc_url"`
+	ChapterUrl     string      `json:"chapter_url"`
+	CollectWebType CollectType `json:"collect_web_type"`
 }
 
 func (c CollectWebBookCron) String() (string, error) {

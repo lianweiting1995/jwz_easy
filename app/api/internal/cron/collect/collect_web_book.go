@@ -53,14 +53,21 @@ func (c *collectWebBookCron) Exec(ctx context.Context) (err error) {
 				<-ch
 				wg.Done()
 			}()
+			payload := collect_web_book.CollectWebBookPayload{
+				CollectWebId: data.CollectWebId,
+				CollectType:  data.CollectWebType,
+			}
+			if data.CollectWebType == model.CollectSeparation {
+				payload.DescUrl = fmt.Sprintf(data.DescUrl, i)
+				payload.ChapterUrl = fmt.Sprintf(data.ChapterUrl, i)
+			} else {
+				payload.Url = fmt.Sprintf(data.TemplateUrl, i)
+			}
 
 			number := atomic.AddInt64(&index, 1)
 			err = q.SendDelayJob(context.Background(),
 				collect_web_book.CollectWebBookJobName,
-				collect_web_book.CollectWebBookPayload{
-					CollectWebId: data.CollectWebId,
-					Url:          fmt.Sprintf(data.TemplateUrl, i),
-				},
+				payload,
 				time.Duration(number)*time.Second)
 			if err != nil {
 				return
