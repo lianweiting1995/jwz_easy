@@ -59,10 +59,10 @@ func TestSCollect_Chapters2(t *testing.T) {
 	ctx := context.TODO()
 	result, err := s.AnalysisBookData(ctx, model.AnalysisBookInput{
 		Rules:         `{"encoded": "utf-8"}`,
-		CustomRules:   `{"browser":{"status":true,"element":"html"},"info":{"desc":{"index":19,"split":"","element":"div#content td","reg_replace":[{"reg":"(?s)^.*?简介：","value":""}],"split_index":-1},"cover":{"index":4,"split":"","element":"div#content td img","split_index":-1},"title":{"element":"div#content h1"},"author":{"index":4,"split":"：","element":"div#content td","split_index":1},"status":{"enums":[{"status":2,"content":"连载中"},{"status":1,"content":"已完成"}],"index":8,"split":"：","element":"div#content td","split_index":1},"update":{"index":7,"split":"：","element":"div#content td","split_index":1},"category":{"index":3,"split":"：","element":"div#content td","split_index":1},"font_size":{"index":6,"split":"：","element":"div#content td","replace":"字","split_index":1}},"meta":{"description":{"replace":[]},"update_format":""},"index":{"url":1,"title":2},"chapter":{"rule":"","element":".centent li a, .centent div.list","replace":""},"content":{"rule":"(?s)<br\\s*/><br\\s*/>(.*?)</div>","replace":[{"rule":"<br /><br />","content":"\n"},{"rule":"&nbsp;"},{"rule":"</div>"}]},"is_flar":false,"timeout":30,"is_all_prefix":true}`,
+		CustomRules:   `{"info":{"cover":{"index":4,"split":"：","element":"div#maininfo div#fmimg img","split_index":1},"last_Chapter":{"index":4,"split":"：","element":"div#maininfo div#info p","split_index":1},"update":{"index":5,"split":"：","element":"div#maininfo div#info p","split_index":1},"title":{"index":-1,"split":"","element":"div#maininfo div#info h1","split_index":-1},"author":{"index":0,"split":"：","element":"div#maininfo div#info p","split_index":1},"status":{"index":3,"split":"|","element":"div#maininfo div#info p","split_index":1,"enums":[{"content":"连载","status":2},{"content":"完本","status":1}]}},"index":{"url":1,"title":2},"chapter":{"page":{"element":"select#indexselect option"},"parent":{"element":"div#content_1","index":0},"index":1,"element":"div#content_1 a","replace":""},"content":{"page":{"value":"下一页","element":"#next_url"},"rule":"#content","replace":[{"rule":"</p>","content":"\n"},{"rule":"</p>"}]},"is_flar":false,"timeout":7,"is_all_prefix":false}`,
 		IsProxy:       true,
-		DescUrl:       "https://www.piaotia.com/bookinfo/0/135.html",
-		ChapterUrl:    "https://www.piaotia.com/html/0/135/",
+		DescUrl:       "https://xszj.org/b/133056",
+		ChapterUrl:    "https://xszj.org/b/133056/cs/1",
 		LastPageIndex: 0,
 		Proxy:         "http://192.168.0.1:7890",
 		CollectType:   model.CollectSeparation,
@@ -78,14 +78,17 @@ func TestSCollect_ClientRequest(t *testing.T) {
 	ctx := context.TODO()
 	start := 80031
 	wg := sync.WaitGroup{}
+	ch := make(chan int, 50)
 
-	for i := 0; i < 100; i++ {
+	for i := 6032; i < 7033; i++ {
 		wg.Add(1)
+		ch <- 1
 		go func(i int) {
 			defer func() {
+				<-ch
 				wg.Done()
 			}()
-			uri := fmt.Sprintf("https://www.qishuta.org/du/70/%d/", start+i)
+			uri := fmt.Sprintf("https://xszj.org/b/%d", start+i)
 			_, code, err := s.ClientRequest(ctx, uri, http.MethodGet)
 			fmt.Printf("[%s] request is %v, code is %d, err is %v \n", uri, err == nil, code, err)
 		}(i)

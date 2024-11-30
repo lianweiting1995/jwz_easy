@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"os"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -324,10 +325,14 @@ func collectSeparation(ctx context.Context, input model.AnalysisBookInput) (outp
 	}
 
 	m, err = getChapters(ctx, getChaptersInput{
-		CustomRule: customRule,
-		Url:        input.ChapterUrl,
-		Body:       chapterBody,
-		Analysis:   m,
+		CustomRule:    customRule,
+		Url:           input.ChapterUrl,
+		Body:          chapterBody,
+		Analysis:      m,
+		Rule:          rule,
+		LastPageIndex: input.LastPageIndex,
+		IsProxy:       input.IsProxy,
+		Proxy:         input.Proxy,
 	})
 	if err != nil {
 		return nil, err
@@ -601,7 +606,9 @@ func getChapters(ctx context.Context, input getChaptersInput) (model.AnalysisBoo
 		// 获取节点
 		doc.Find(customRule.Chapter.Page.Element).Each(func(i int, selection *goquery.Selection) {
 			if val, ok := selection.Attr("value"); ok {
-				chapterUrls = append(chapterUrls, val)
+				if !slices.Contains(chapterUrls, val) {
+					chapterUrls = append(chapterUrls, val)
+				}
 			}
 		})
 		// 获取下一页的章节数据
@@ -1184,6 +1191,8 @@ func getUpdate(customRule model.CollectWebCustomRule, docResult *goquery.Documen
 		timeLayouts := []string{
 			time.DateTime,
 			time.DateOnly,
+			"2006-01-02 15:04:05 -0700 MST",
+			"2006-01-02 15:04",
 		}
 		for _, timeLayout := range timeLayouts {
 			t, err := time.Parse(timeLayout, updateDate)
