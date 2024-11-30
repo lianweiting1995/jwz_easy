@@ -12,8 +12,8 @@ func TestControllerV1_BookSourceChapterDetail(t *testing.T) {
 	b := book.NewV1()
 	ctx := context.Background()
 	resp, err := b.BookSourceChapterDetail(ctx, &v1.BookSourceChapterDetailReq{
-		SourceId: 400,
-		Index:    2,
+		SourceId: 6983,
+		Index:    5,
 	})
 	if err != nil {
 		panic(err)

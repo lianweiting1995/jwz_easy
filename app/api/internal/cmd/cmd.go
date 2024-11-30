@@ -33,9 +33,6 @@ var (
 
 			register.GofundInit(ctx)
 
-			//// 注册事件
-			//registerListener()
-
 			// 队列任务
 			go register.InitQueueRun(ctx)
 			//go register.BeginAsynqAdmin(ctx)

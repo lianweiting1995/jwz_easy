@@ -23,11 +23,10 @@ func TestSCollect_GetContent(t *testing.T) {
 	ctx := context.TODO()
 
 	input := model.CollectContentInput{
-		//BookName: "诡异入侵，我反杀不过分吧？",
 		Rules:       `{"encoded": "utf-8"}`,
-		CustomRules: `{"info":{"desc":{"index":19,"split":"","element":"div#content td","reg_replace":[{"reg":"(?s)^.*?简介：","value":""}],"split_index":-1},"cover":{"index":4,"split":"","element":"div#content td img","split_index":-1},"title":{"element":"div#content h1"},"author":{"index":4,"split":"：","element":"div#content td","split_index":1},"status":{"enums":[{"status":2,"content":"连载中"},{"status":1,"content":"已完成"}],"index":8,"split":"：","element":"div#content td","split_index":1},"update":{"index":7,"split":"：","element":"div#content td","split_index":1},"category":{"index":3,"split":"：","element":"div#content td","split_index":1},"font_size":{"index":6,"split":"：","element":"div#content td","replace":"字","split_index":1}},"meta":{"description":{"replace":[]},"update_format":""},"index":{"url":1,"title":2},"browser":{"status":true,"element":"html"},"chapter":{"rule":"","element":".centent li a, .centent div.list","replace":""},"content":{"rule":"(?s)<br\\s*><br\\s*>(.*?)</div>","replace":[{"rule":"<br><br>","content":"\n"},{"rule":"&nbsp;"},{"rule":"</div>"}]},"is_flar":false,"timeout":30,"is_all_prefix":true}`,
+		CustomRules: `{"info":{"desc":{"index":19,"split":"","element":"div#content td","reg_replace":[{"reg":"(?s)^.*?简介：","value":""}],"split_index":-1},"cover":{"index":4,"split":"","element":"div#content td img","split_index":-1},"title":{"element":"div#content h1"},"author":{"index":4,"split":"：","element":"div#content td","split_index":1},"status":{"enums":[{"status":2,"content":"连载中"},{"status":1,"content":"已完成"}],"index":8,"split":"：","element":"div#content td","split_index":1},"update":{"index":7,"split":"：","element":"div#content td","split_index":1},"category":{"index":3,"split":"：","element":"div#content td","split_index":1},"font_size":{"index":6,"split":"：","element":"div#content td","replace":"字","split_index":1}},"meta":{"description":{"replace":[]},"update_format":""},"index":{"url":1,"title":2},"browser":{"status":true,"element":"html"},"chapter":{"rule":"","element":".centent li a, .centent div.list","replace":""},"content":{"rule":"(?s)</table>([\\n|\\t|\\s]*?)<br\\s*>(.*?)</div>","replace":[{"rule":"<br><br>","content":"\n"},{"rule":"<br>\n<br>"},{"rule":"&nbsp;"},{"rule":"</div>"},{"rule":"本書轉載文學網"}]},"is_flar":false,"timeout":30,"is_all_prefix":true}`,
 		IsProxy:     true,
-		Url:         "https://www.piaotia.com/html/13/13866/11372827.html",
+		Url:         "https://www.piaotia.com/html/6/6998/4004910.html",
 		Proxy:       g.Cfg().MustGet(gctx.GetInitCtx(), "proxy.url").String(),
 	}
 

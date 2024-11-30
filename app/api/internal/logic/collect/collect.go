@@ -907,9 +907,12 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 		// 解析章节数据
 		chaptersOutput, err := s.AnalysisBookData(ctx, model.AnalysisBookInput{
 			Url:         bookSourceUrl,
+			DescUrl:     bookSource.DescUrl,
+			ChapterUrl:  bookSource.Url,
 			Rules:       collectWeb.Rule,
 			CustomRules: collectWeb.CustomRules,
 			IsProxy:     collectWeb.IsUseProxy == collect_web.IsUseProxyTrue,
+			CollectType: model.CollectType(collectWeb.CollectType),
 		})
 
 		if err != nil {
