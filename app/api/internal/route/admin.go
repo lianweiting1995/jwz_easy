@@ -39,20 +39,18 @@ func AdminGroup(s *ghttp.Server) {
 			if err != nil {
 				return
 			}
-			time.Sleep(time.Second)
 			data, _ := json.Marshal(result)
 
 			return int(time.Now().Unix()), string(data), nil
-		})).GET("/queues_push", helper.SSE(func(ctx context.Context, r *ghttp.Request) (id int, msg string, err error) {
+		}, time.Second)).GET("/queues_push", helper.SSE(func(ctx context.Context, r *ghttp.Request) (id int, msg string, err error) {
 			result, err := asynq.NewV1().Queues(ctx, nil)
 			if err != nil {
 				return
 			}
-			time.Sleep(5 * time.Second)
 			data, _ := json.Marshal(result)
 
 			return int(time.Now().Unix()), string(data), nil
-		})).GET("/task_push/:queue/:state", helper.SSE(func(ctx context.Context, r *ghttp.Request) (id int, msg string, err error) {
+		}, 5*time.Second)).GET("/task_push/:queue/:state", helper.SSE(func(ctx context.Context, r *ghttp.Request) (id int, msg string, err error) {
 			var queue = r.Get("queue").String()
 			var state = r.Get("state").Int()
 			var page = r.GetQuery("page").Int()
@@ -68,9 +66,8 @@ func AdminGroup(s *ghttp.Server) {
 			}
 			data, _ := json.Marshal(result)
 
-			time.Sleep(5 * time.Second)
 			return int(time.Now().Unix()), string(data), nil
-		}))
+		}, 5*time.Second))
 	})
 
 	s.Group("/admin_api/v1", func(group *ghttp.RouterGroup) {

@@ -9,6 +9,9 @@ import (
 func MiddlewareAuth(r *ghttp.Request) {
 	if g.Cfg().MustGet(r.GetCtx(), "env").String() != "dev" {
 		token := r.GetHeader("x-access-token")
+		if token == "" {
+			token = r.GetQuery("token").String()
+		}
 		if token != "" {
 			claim := jwt.NewUserClaim()
 			_, err := claim.GetUid(r.GetCtx(), token)
