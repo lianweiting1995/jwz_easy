@@ -67,7 +67,7 @@ func AdminGroup(s *ghttp.Server) {
 			data, _ := json.Marshal(result)
 
 			return int(time.Now().Unix()), string(data), nil
-		}, 5*time.Second))
+		}, time.Second))
 	})
 
 	s.Group("/admin_api/v1", func(group *ghttp.RouterGroup) {
