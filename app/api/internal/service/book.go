@@ -67,6 +67,8 @@ type (
 		DelBookChapterContent(ctx context.Context, input model.DelBookChapterContentInput) error
 		// CleanBookChapterContent 删除书籍下的所有的章节
 		CleanBookChapterContent(ctx context.Context, input model.CleanBookChapterContentInput) error
+		// GetTmpChapterPath 获取章节的临时目录，文件
+		GetTmpChapterPath(ctx context.Context, sourceId int, index int, bookName string, chapterName string) (chapterDir string, chapterFile string, err error)
 	}
 )
 

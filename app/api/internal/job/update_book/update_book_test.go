@@ -2,14 +2,15 @@ package update_book_test
 
 import (
 	"encoding/json"
-	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
-	_ "github.com/gogf/gf/contrib/nosql/redis/v2"
-	"golang.org/x/net/context"
 	"jwz_easy/app/api/internal/job/update_book"
 	_ "jwz_easy/app/api/internal/logic"
 	"jwz_easy/app/api/internal/register"
 	"testing"
 	"time"
+
+	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
+	_ "github.com/gogf/gf/contrib/nosql/redis/v2"
+	"golang.org/x/net/context"
 )
 
 func TestUpdateBookJob_Batch_Handle(t *testing.T) {
@@ -37,11 +38,11 @@ func TestUpdateBookJob_Handle(t *testing.T) {
 
 	register.GofundInit(ctx)
 
-	var bookId uint = 79
+	var bookId uint = 201
 
 	payload := update_book.UpdateBookPayload{
 		BookId:       bookId,
-		CollectWebId: 88,
+		CollectWebId: 89,
 	}
 	data, _ := json.Marshal(payload)
 	job := update_book.NewIUpdateBookJob()

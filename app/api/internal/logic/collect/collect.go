@@ -575,14 +575,14 @@ func getChapters(ctx context.Context, input getChaptersInput) (model.AnalysisBoo
 						chapters = append(chapters, model.Chapter{
 							Url:   src,
 							Name:  content,
-							Index: uint(i),
+							Index: i,
 							Type:  model.CollectChapterTypeContent,
 						})
 					}
 				} else {
 					chapters = append(chapters, model.Chapter{
 						Name:  content,
-						Index: uint(i),
+						Index: i,
 						Type:  model.CollectChapterTypeTitle,
 					})
 				}
@@ -703,18 +703,10 @@ func getDetail(ctx context.Context, input detailInput) ([]byte, error) {
 
 // Content 获取章节内容
 func (s *sCollect) Content(ctx context.Context, input model.CollectContentInput) (*model.CollectContentOutput, error) {
-	// 获取保存章节的路径
-	chapterPathVar, err := g.Cfg().Get(ctx, "book.chapter_path")
+	chapterDir, chapterFile, err := service.BookChapter().GetTmpChapterPath(ctx, int(input.BookSourceId), int(input.Index), input.BookName, input.ChapterName)
 	if err != nil {
 		return nil, err
 	}
-	chapterPath := chapterPathVar.String()
-	if chapterPath == "" {
-		return nil, gerror.New("Save book path is not exists")
-	}
-	chapterPath = strings.TrimRight(chapterPath, "/")
-	chapterDir := fmt.Sprintf("%s/%d_%s", chapterPath, input.BookSourceId, input.BookName)
-	chapterFile := fmt.Sprintf("%s/%d_%s.txt", chapterDir, input.Index, input.ChapterName)
 	if _, err = os.Stat(chapterFile); err == nil && !input.ForceRefresh {
 		result, err := os.ReadFile(chapterFile)
 		if err != nil {
@@ -900,8 +892,7 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 	}
 
 	if len(chapters) == 0 ||
-		(book.IsFinish == book2.FinishLoading && bookSource.LastCollectAt.Sub(gtime.Now()) > time.Hour*24) ||
-		input.IsForceRefresh {
+		(book.IsFinish == book2.FinishLoading && bookSource.LastCollectAt.Sub(gtime.Now()) > time.Hour*24) {
 		// 处理请求链接
 		bookSourceUrl, err := s.handleRequestUrl(ctx, model.FormatRequestInput{
 			Url:          bookSource.Url,
@@ -978,7 +969,7 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 	lastIndex := input.Index - 1
 	if chapterLen >= lastIndex && int(lastIndex)-1 >= 0 {
 		lastChapter = &model.Chapter{
-			Index: uint(lastIndex),
+			Index: lastIndex,
 			Name:  chapters[lastIndex-1].Name,
 			Url:   chapters[lastIndex-1].Url,
 		}
@@ -987,7 +978,7 @@ func (s *sCollect) ContentWithSourceId(ctx context.Context, input model.CollectC
 	nextIndex := input.Index + 1
 	if chapterLen >= nextIndex {
 		NextChapter = &model.Chapter{
-			Index: uint(nextIndex),
+			Index: nextIndex,
 			Name:  chapters[nextIndex-1].Name,
 			Url:   chapters[nextIndex-1].Url,
 		}

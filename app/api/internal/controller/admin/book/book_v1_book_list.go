@@ -10,6 +10,7 @@ import (
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
+	"os"
 )
 
 type bookDetail struct {
@@ -323,6 +324,16 @@ func getSources(ctx context.Context, books []entity.Book, returnBook []*v1.Book)
 		var sources = []v1.Source{}
 		if bookSources, ok := sourceMap[v.ID]; ok {
 			for _, bookSource := range bookSources {
+				tmpDir, _, err := service.BookChapter().GetTmpChapterPath(ctx, int(bookSource.Id), 0, v.Title, "")
+				if err != nil {
+					continue
+				}
+				// 获取缓存路径
+				isCache := false
+				fp, err := os.Stat(tmpDir)
+				if err == nil && fp.IsDir() {
+					isCache = true
+				}
 				if cw, ok := cwMap[bookSource.CollectWebId]; ok {
 					sources = append(sources, v1.Source{
 						SourceId:   bookSource.Id,
@@ -330,6 +341,7 @@ func getSources(ctx context.Context, books []entity.Book, returnBook []*v1.Book)
 						RequestUrl: bookSource.Url,
 						WebId:      bookSource.CollectWebId,
 						Status:     cw.Status == collect_web.StatusTrue,
+						Cache:      isCache,
 					})
 				}
 			}

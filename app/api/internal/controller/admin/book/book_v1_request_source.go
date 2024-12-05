@@ -2,7 +2,7 @@ package book
 
 import (
 	"context"
-	"jwz_easy/app/api/admin/book/v1"
+	v1 "jwz_easy/app/api/admin/book/v1"
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model"
 )
@@ -18,18 +18,43 @@ func (c *ControllerV1) RequestSource(ctx context.Context, req *v1.RequestSourceR
 		result[item.Index] = item.Title
 	})
 
-	return &v1.RequestSourceRes{
-		LastUpdate: result.LastUpdate,
-		Chapter: helper.Iterate[model.Chapter, v1.SourceChapter](result.Chapters, func(chapter model.Chapter) v1.SourceChapter {
+	directories := []*v1.SourceChapter{}
+	var contents []*v1.SourceChapter
+	var curChapter *v1.SourceChapter
+
+	for _, chapter := range result.Chapters {
+		apiChapter := v1.SourceChapter{
+			Chapter:  chapter,
+			Children: []v1.SourceChapter{},
+		}
+		if chapter.Type == model.CollectChapterTypeTitle {
+			curChapter = &apiChapter
+			directories = append(directories, &apiChapter)
+			contents = []*v1.SourceChapter{}
+		} else {
 			isDown := false
-			if chapterTitle, ok := downChapterMap[int(chapter.Index)]; ok && chapterTitle == chapter.Name {
+			if chapterTitle, ok := downChapterMap[chapter.Index]; ok && chapterTitle == chapter.Name {
 				isDown = true
 			}
+			apiChapter.IsDownload = isDown
+		}
+		if curChapter != nil {
+			curChapter.Children = append(curChapter.Children, apiChapter)
+		} else {
+			contents = append(contents, &apiChapter)
+		}
+	}
 
-			return v1.SourceChapter{
-				Chapter:    chapter,
-				IsDownload: isDown,
-			}
-		}),
+	var reChapters []*v1.SourceChapter
+
+	if contents != nil {
+		reChapters = contents
+	} else {
+		reChapters = directories
+	}
+
+	return &v1.RequestSourceRes{
+		LastUpdate: result.LastUpdate,
+		Chapter:    reChapters,
 	}, nil
 }

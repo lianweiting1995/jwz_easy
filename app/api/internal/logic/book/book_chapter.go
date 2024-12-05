@@ -3,6 +3,7 @@ package book
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
@@ -275,4 +276,37 @@ func (s *sBookChapter) CleanBookChapterContent(ctx context.Context, input model.
 	})
 
 	return err
+}
+
+// GetTmpChapterPath 获取章节的临时目录，文件
+func (s *sBookChapter) GetTmpChapterPath(ctx context.Context, sourceId int, index int, bookName, chapterName string) (chapterDir, chapterFile string, err error) {
+	// 获取保存章节的路径
+	chapterPath := g.Cfg().MustGet(ctx, "book.chapter_path").String()
+	if chapterPath == "" {
+		err = gerror.New("Save book path is not exists")
+		return
+	}
+	chapterPath = strings.TrimRight(chapterPath, "/")
+	chapterDir = fmt.Sprintf("%s/%d_%s", chapterPath, sourceId, bookName)
+	chapterFile = fmt.Sprintf("%s/%d_%s.txt", chapterDir, index, chapterName)
+
+	return
+}
+
+// DelBookSourceTmpDir 删除临时文件
+func (s *sBookChapter) DelBookSourceTmpDir(ctx context.Context, sourceId int, bookName string) error {
+	bookDir, _, err := s.GetTmpChapterPath(ctx, sourceId, 0, bookName, "")
+	if err != nil {
+		return err
+	}
+	_, err = os.Stat(bookDir)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return nil
+		} else {
+			return err
+		}
+	}
+
+	return os.Remove(bookDir)
 }

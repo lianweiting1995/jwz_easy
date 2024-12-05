@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
-	"golang.org/x/net/context"
 	event2 "jwz_easy/app/api/internal/composer/event"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/dao"
@@ -15,6 +14,9 @@ import (
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
 	"time"
+
+	"github.com/gogf/gf/v2/frame/g"
+	"golang.org/x/net/context"
 )
 
 var CoverSourceChapterJobName = "job:cover_source_chapter"
@@ -65,6 +67,18 @@ func (c CoverSourceChapterJob) Exec(ctx context.Context, bytes []byte) error {
 	if err != nil {
 		return err
 	}
+
+	var descUri string
+	if source.DescUrl != "" {
+		descUri, err = service.CollectWeb().FormatRequestUrl(ctx, model.FormatRequestInput{
+			Url:        source.Url,
+			CollectWeb: &collectWeb,
+		})
+		if err != nil {
+			return err
+		}
+	}
+
 	// 格式化章节数据
 	var chapters []model.Chapter
 	if source.Chapters != "" {
@@ -76,8 +90,12 @@ func (c CoverSourceChapterJob) Exec(ctx context.Context, bytes []byte) error {
 
 	output, err := service.Collect().AnalysisBookData(ctx, model.AnalysisBookInput{
 		Url:           uri,
+		CollectType:   model.CollectType(collectWeb.CollectType),
+		DescUrl:       descUri,
+		ChapterUrl:    uri,
 		Body:          source.Content,
 		IsProxy:       collectWeb.IsUseProxy == collect_web.IsUseProxyTrue,
+		Proxy:         g.Cfg().MustGet(ctx, "proxy.url").String(),
 		LastPageIndex: source.ChapterLastIndex,
 		Rules:         collectWeb.Rule,
 		CustomRules:   collectWeb.CustomRules,

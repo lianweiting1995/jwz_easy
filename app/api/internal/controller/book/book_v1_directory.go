@@ -4,8 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/gogf/gf/v2/frame/g"
-	"github.com/gogf/gf/v2/os/gtime"
 	event2 "jwz_easy/app/api/internal/composer/event"
 	"jwz_easy/app/api/internal/event"
 	"jwz_easy/app/api/internal/global"
@@ -14,7 +12,10 @@ import (
 	"strings"
 	"time"
 
-	"jwz_easy/app/api/api/book/v1"
+	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/os/gtime"
+
+	v1 "jwz_easy/app/api/api/book/v1"
 )
 
 func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res *v1.DirectoryRes, err error) {
@@ -95,9 +96,13 @@ func (c *ControllerV1) Directory(ctx context.Context, req *v1.DirectoryReq) (res
 		}
 		contentResult, err := service.Collect().AnalysisBookData(ctx, model.AnalysisBookInput{
 			Url:           requestUrl,
+			ChapterUrl:    sourceResult.Url,
+			DescUrl:       sourceResult.DescUrl,
+			CollectType:   sourceResult.CollectType,
 			Rules:         sourceResult.Rule,
 			CustomRules:   sourceResult.CustomRule,
 			IsProxy:       sourceResult.IsProxy,
+			Proxy:         g.Cfg().MustGet(ctx, "proxy.url").String(),
 			LastPageIndex: sourceResult.LastPageIndex,
 		})
 		if err != nil {

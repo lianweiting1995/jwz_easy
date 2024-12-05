@@ -66,6 +66,7 @@ type Source struct {
 	RequestUrl string `json:"request_url"`
 	WebId      uint   `json:"web_id"`
 	Status     bool   `json:"status"`
+	Cache      bool   `json:"cache" description:"是否存在缓存"`
 }
 
 type BookDetailReq struct {

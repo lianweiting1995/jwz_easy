@@ -201,7 +201,7 @@ func (s *sBookSource) UniqueChapter(ctx context.Context, chapters []model.Chapte
 	})
 	slices.Reverse(allChapters)
 	for index, val := range allChapters {
-		val.Index = uint(index)
+		val.Index = index
 		allChapters[index] = val
 	}
 

@@ -1,9 +1,10 @@
 package model
 
 import (
-	"github.com/gogf/gf/v2/os/gtime"
 	"jwz_easy/app/api/internal/const/sex"
 	"time"
+
+	"github.com/gogf/gf/v2/os/gtime"
 
 	"jwz_easy/app/api/internal/model/entity"
 )
@@ -80,6 +81,7 @@ type BookChapterSourceOutput struct {
 	CustomRule    string
 	Rule          string
 	Url           string
+	DescUrl       string
 	Domain        string
 	BookId        uint
 	Content       []byte
@@ -95,6 +97,7 @@ type BookChapterSourceOutput struct {
 	Desc          string
 	Author        string
 	Book          entity.Book
+	CollectType   CollectType // 采集类型
 }
 
 type BookListTabInput struct {

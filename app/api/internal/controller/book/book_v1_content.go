@@ -74,14 +74,14 @@ func (c *ControllerV1) Content(ctx context.Context, req *v1.ContentReq) (res *v1
 	if result.LastChapter != nil {
 		last = &v1.Chapter{
 			Name:  result.LastChapter.Name,
-			Index: int(result.LastChapter.Index),
+			Index: result.LastChapter.Index,
 		}
 	}
 
 	if result.NextChapter != nil {
 		next = &v1.Chapter{
 			Name:  result.NextChapter.Name,
-			Index: int(result.NextChapter.Index),
+			Index: result.NextChapter.Index,
 		}
 	}
 

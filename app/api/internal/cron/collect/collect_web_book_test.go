@@ -17,7 +17,15 @@ func TestNewICollectWebBookCron(t *testing.T) {
 	c.SetParams(cron.CronParams{
 		Name:    "collect_web_book",
 		JobType: job.JobTypeCollectWebBook,
-		Params:  `{"collect_web_id": 72, "start_index": 10000, "end_index": 151000, "template_url": "https://www.qishuta.org/du/1/%d/"}`,
+		Params: `{
+    "desc_url": "https://xszj.org/b/%d/",
+    "end_index": 1961,
+    "chapter_url": "https://xszj.org/b/%d/cs/1",
+    "start_index": 1960,
+    "template_url": "",
+    "collect_web_id": 89,
+    "collect_web_type": 0
+}`,
 	})
 	err := c.Exec(ctx)
 	if err != nil {

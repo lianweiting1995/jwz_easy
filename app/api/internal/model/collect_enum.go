@@ -15,4 +15,4 @@ const CollectBookStatusBreak CollectBookStatusType = 3   // 断更
 type CollectChapterType int
 
 const CollectChapterTypeContent CollectChapterType = 0 // 正文
-const CollectChapterTypeTitle CollectChapterType = 1   // 标题
+const CollectChapterTypeTitle CollectChapterType = 1   // 小节

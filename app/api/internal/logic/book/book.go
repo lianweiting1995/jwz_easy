@@ -5,13 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/gogf/gf/v2/database/gdb"
-	"github.com/gogf/gf/v2/frame/g"
-	"github.com/gogf/gf/v2/os/gfile"
-	"github.com/gogf/gf/v2/os/gmlock"
-	"github.com/gogf/gf/v2/os/gtime"
-	model2 "github.com/sea-team/gofound/searcher/model"
-	"golang.org/x/net/context"
 	event2 "jwz_easy/app/api/internal/composer/event"
 	"jwz_easy/app/api/internal/composer/gofund"
 	"jwz_easy/app/api/internal/composer/queue"
@@ -35,6 +28,14 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/os/gfile"
+	"github.com/gogf/gf/v2/os/gmlock"
+	"github.com/gogf/gf/v2/os/gtime"
+	model2 "github.com/sea-team/gofound/searcher/model"
+	"golang.org/x/net/context"
 )
 
 func init() {
@@ -630,6 +631,8 @@ func (s *sBook) ChaptersSource(ctx context.Context, input model.BookChapterSourc
 		CustomRule:   webCollect.CustomRules,
 		Rule:         webCollect.Rule,
 		Url:          bookSource.Url,
+		CollectType:  model.CollectType(webCollect.CollectType),
+		DescUrl:      bookSource.DescUrl,
 		Domain:       fmt.Sprintf("%s://%s", webCollect.Scheme, webCollect.Domain),
 		BookId:       bookSource.BookId,
 		Content:      bookSource.Content,

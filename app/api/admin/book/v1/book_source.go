@@ -1,8 +1,9 @@
 package v1
 
 import (
-	"github.com/gogf/gf/v2/frame/g"
 	"jwz_easy/app/api/internal/model"
+
+	"github.com/gogf/gf/v2/frame/g"
 )
 
 type BookSourceDetailReq struct {
@@ -30,13 +31,14 @@ type RequestSourceReq struct {
 }
 
 type RequestSourceRes struct {
-	LastUpdate string          `json:"last_update"`
-	Chapter    []SourceChapter `json:"chapter"`
+	LastUpdate string           `json:"last_update"`
+	Chapter    []*SourceChapter `json:"chapter"`
 }
 
 type SourceChapter struct {
 	model.Chapter
-	IsDownload bool `json:"is_download"`
+	IsDownload bool            `json:"is_download"`
+	Children   []SourceChapter `json:"children"` // 下级章节
 }
 
 type UpdateBookSourceChaptersReq struct {

@@ -3,8 +3,7 @@ package book
 import (
 	"context"
 	"encoding/json"
-	"github.com/gogf/gf/v2/errors/gerror"
-	"jwz_easy/app/api/admin/book/v1"
+	v1 "jwz_easy/app/api/admin/book/v1"
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/dao"
@@ -15,6 +14,9 @@ import (
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
 	"time"
+
+	"github.com/gogf/gf/v2/errors/gerror"
+	"github.com/gogf/gf/v2/frame/g"
 )
 
 func (c *ControllerV1) DownloadChapter(ctx context.Context, req *v1.DownloadChapterReq) (res *v1.DownloadChapterRes, err error) {
@@ -112,10 +114,14 @@ func getChapters(ctx context.Context, sourceId int, isForce int) (*getChaptersRe
 		var contentResult *model.AnalysisBookOutput
 		contentResult, err = service.Collect().AnalysisBookData(ctx, model.AnalysisBookInput{
 			Url:           requestUrl,
+			DescUrl:       sourceResult.DescUrl,
+			ChapterUrl:    sourceResult.Url,
+			CollectType:   sourceResult.CollectType,
 			Rules:         sourceResult.Rule,
 			CustomRules:   sourceResult.CustomRule,
 			IsProxy:       sourceResult.IsProxy,
 			LastPageIndex: sourceResult.LastPageIndex,
+			Proxy:         g.Cfg().MustGet(ctx, "proxy.url").String(),
 		})
 		if err != nil {
 			return nil, err
@@ -168,7 +174,7 @@ func syncDownChapter(ctx context.Context, downMeta downChapter) error {
 		Rules:       cw.Rule,
 		CustomRules: cw.CustomRules,
 		IsProxy:     cw.IsUseProxy == collect_web.IsUseProxyTrue,
-		Index:       firstChapter.Index,
+		Index:       uint(firstChapter.Index),
 		Url:         firstChapter.Url,
 		ChapterName: firstChapter.Name,
 	})
@@ -192,11 +198,11 @@ func syncDownChapter(ctx context.Context, downMeta downChapter) error {
 		}
 		// 判断其中是否已存在下载的数据，存在则移除
 		if len(bookChapters) > 0 {
-			waitChapters := helper.Map(downMeta.Chapters, func(item model.Chapter, result map[uint]string) {
+			waitChapters := helper.Map(downMeta.Chapters, func(item model.Chapter, result map[int]string) {
 				result[item.Index] = item.Name
 			})
 			updateChapter := helper.Filter[model.BookChapter, model.BookChapter](bookChapters, func(index int, t model.BookChapter) bool {
-				title, ok := waitChapters[uint(t.Index)]
+				title, ok := waitChapters[t.Index]
 
 				return !(ok && title == t.Title)
 			}, func(index int, t model.BookChapter) model.BookChapter {
@@ -221,7 +227,7 @@ func syncDownChapter(ctx context.Context, downMeta downChapter) error {
 	return helper.MultiRun[model.Chapter](downMeta.Chapters, 20, func(index int, t model.Chapter) error {
 		return q.SendJob(ctx, download_content.DownloadContentName, download_content.DownloadContentPayload{
 			BookId:       downMeta.BookId,
-			Index:        t.Index,
+			Index:        uint(t.Index),
 			Url:          t.Url,
 			BookTitle:    downMeta.BookTitle,
 			ChapterName:  t.Name,

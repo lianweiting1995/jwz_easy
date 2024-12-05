@@ -102,7 +102,7 @@ type AnalysisBookOutput struct {
 type Chapter struct {
 	Url   string             `json:"url"`
 	Name  string             `json:"name"`
-	Index uint               `json:"index"` // 所在的位置
+	Index int                `json:"index"` // 所在的位置
 	Type  CollectChapterType `json:"type"`  // 类型：0=章节，1=章节标题
 }
 
