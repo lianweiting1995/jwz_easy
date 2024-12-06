@@ -433,13 +433,26 @@ func getDesc(ctx context.Context, input getDescInput) (model.AnalysisBookOutput,
 	if customRule.Info.Cover.Index >= 0 {
 		coverDoc = coverDoc.Eq(customRule.Info.Cover.Index)
 	}
-	cover, ok := coverDoc.Attr("src")
+	var (
+		cover string
+		ok bool
+	)
+	if customRule.Info.Cover.Attr != "" {
+		cover, ok = coverDoc.Attr(customRule.Info.Cover.Attr)
+	} else {
+		cover, ok = coverDoc.Attr("src")
+	}
 	if ok {
 		coverUriParse, err := url.Parse(cover)
 		if err != nil {
 			return m, err
 		}
-		m.Cover = fmt.Sprintf("%s://%s/%s", uriParse.Scheme, uriParse.Hostname(), strings.TrimLeft(coverUriParse.RequestURI(), "/"))
+		if coverUriParse.Scheme != "" {
+			m.Cover = fmt.Sprintf("%s://%s%s", coverUriParse.Scheme, coverUriParse.Hostname(), coverUriParse.Path)
+		} else {
+			m.Cover = fmt.Sprintf("%s://%s%s", uriParse.Scheme, uriParse.Hostname(), coverUriParse.Path)
+		}
+	
 	}
 
 	// 标题

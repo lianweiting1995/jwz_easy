@@ -34,3 +34,13 @@ gf-create:
 gf-update:
 	@make gf-clean
 	@make gf-create
+
+# 构建
+PHONY: build
+build:
+	# Linux
+	GOOS=linux GOARCH=amd64 go build -o ./build/jwz-linux-amd64 main.go
+	# macOS
+	GOOS=darwin GOARCH=amd64 go build -o ./build/jwz-darwin-amd64 main.go
+	# Windows
+	GOOS=windows GOARCH=amd64 go build -o ./build/jwz-windows-amd64.exe main.go

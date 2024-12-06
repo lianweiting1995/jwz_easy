@@ -110,6 +110,7 @@ type CustomRuleInfo struct {
 	SplitIndex int          `json:"split_index"` // 切割下标
 	Replace    string       `json:"replace"`     // 替换为空的数据
 	RegReplace []RegReplace `json:"reg_replace"` // 正则替换
+	Attr       string       `json:"attr"`        // 要获取的属性
 }
 
 // BookStatus 书籍状态

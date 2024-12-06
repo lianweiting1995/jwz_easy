@@ -60,10 +60,10 @@ func TestSCollect_Chapters2(t *testing.T) {
 	ctx := context.TODO()
 	result, err := s.AnalysisBookData(ctx, model.AnalysisBookInput{
 		Rules:         `{"encoded": "utf-8"}`,
-		CustomRules:   `{"info": {"cover": {"index": 4, "split": "：", "element": "div#maininfo div#fmimg img", "split_index": 1}, "title": {"index": -1, "split": "", "element": "div#maininfo div#info h1", "split_index": -1}, "author": {"index": 0, "split": "：", "element": "div#maininfo div#info p", "split_index": 1}, "status": {"enums": [{"status": 2, "content": "连载"}, {"status": 1, "content": "完本"}], "index": 3, "split": "|", "element": "div#maininfo div#info p", "split_index": 1}, "update": {"index": 5, "split": "：", "element": "div#maininfo div#info p", "split_index": 1}, "last_Chapter": {"index": 4, "split": "：", "element": "div#maininfo div#info p", "split_index": 1}}, "index": {"url": 1, "title": 2}, "chapter": {"page": {"element": "select#indexselect option"}, "index": 1, "parent": {"index": 0, "element": "div#content_1"}, "element": "div#content_1 a", "replace": ""}, "content": {"page": {"index": 2, "value": "下一页", "element": "div.bottem2 a"}, "rule": "#booktxt", "replace": [{"rule": "</p>", "content": "\n"}, {"rule": "<ins.*?></ins>"}, {"rule": "(?i)(?s)<script.*?>.*?</script>"}]}, "is_flar": false, "timeout": 30, "is_all_prefix": false}`,
+		CustomRules:   `{"info":{"cover":{"index":-1,"split":"","element":"div#fmimg img","split_index":-1,"attr":"data-original"},"title":{"index":-1,"split":"","element":"div#maininfo div#info h1","split_index":-1},"author":{"index":0,"split":"：","element":"div#maininfo div#info p","split_index":1},"status":{"enums":[{"status":2,"content":"连载"},{"status":1,"content":"完本"}],"index":3,"split":"|","element":"div#maininfo div#info p","split_index":1},"update":{"index":5,"split":"：","element":"div#maininfo div#info p","split_index":1},"last_Chapter":{"index":4,"split":"：","element":"div#maininfo div#info p","split_index":1}},"index":{"url":1,"title":2},"chapter":{"page":{"element":"select#indexselect option"},"index":1,"parent":{"index":0,"element":"div#content_1"},"element":"div#content_1 a","replace":""},"content":{"page":{"index":2,"value":"下一页","element":"div.bottem2 a"},"rule":"#booktxt","replace":[{"rule":"</p>","content":"\n"},{"rule":"<ins.*?></ins>"},{"rule":"(?i)(?s)<script.*?>.*?</script>"}]},"is_flar":false,"timeout":30,"is_all_prefix":false}`,
 		IsProxy:       false,
-		DescUrl:       "https://xszj.org/b/133056",
-		ChapterUrl:    "https://xszj.org/b/133056/cs/1",
+		DescUrl:       "https://xszj.org/b/19224",
+		ChapterUrl:    "https://xszj.org/b/19224/cs/1",
 		LastPageIndex: 0,
 		CollectType:   model.CollectSeparation,
 	})
