@@ -116,10 +116,12 @@ type CustomRuleInfo struct {
 // BookStatus 书籍状态
 type BookStatus struct {
 	CustomRuleInfo
-	Enums []struct {
-		Content string                `json:"content"` // 状态名称
-		Status  CollectBookStatusType `json:"status"`  // 状态值（完本/连载）
-	} `json:"enums"`
+	Enums []BookStatusEnumStruct `json:"enums"`
+}
+
+type BookStatusEnumStruct struct {
+	Content string                `json:"content"` // 状态名称
+	Status  CollectBookStatusType `json:"status"`  // 状态值（完本/连载）
 }
 
 type BrowserParams struct {

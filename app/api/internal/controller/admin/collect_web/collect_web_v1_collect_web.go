@@ -3,11 +3,12 @@ package collect_web
 import (
 	"context"
 	"encoding/json"
-	"jwz_easy/app/api/admin/collect_web/v1"
+	v1 "jwz_easy/app/api/admin/collect_web/v1"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/entity"
+	"slices"
 )
 
 func (c *ControllerV1) CollectWeb(ctx context.Context, req *v1.CollectWebReq) (res *v1.CollectWebRes, err error) {
@@ -38,6 +39,22 @@ func (c *ControllerV1) CollectWeb(ctx context.Context, req *v1.CollectWebReq) (r
 		return nil, err
 	}
 
+	var fillStatusFn = func(cw model.CollectWebCustomRule) model.CollectWebCustomRule {
+		alreadyStatus := helper.Iterate[model.BookStatusEnumStruct, model.CollectBookStatusType](cw.Info.Status.Enums, func(bses model.BookStatusEnumStruct) model.CollectBookStatusType {
+			return bses.Status
+		})
+		for _, s := range []model.CollectBookStatusType{model.CollectBookStatusFinish, model.CollectBookStatusLoading} {
+			if !slices.Contains(alreadyStatus, s) {
+				cw.Info.Status.Enums = append(cw.Info.Status.Enums, model.BookStatusEnumStruct{
+					Content: "",
+					Status:  s,
+				})
+			}
+		}
+
+		return cw
+	}
+
 	return &v1.CollectWebRes{
 		List: helper.Iterate[entity.CollectWeb, v1.CollectWeb](collectWebs, func(web entity.CollectWeb) v1.CollectWeb {
 			var (
@@ -46,6 +63,8 @@ func (c *ControllerV1) CollectWeb(ctx context.Context, req *v1.CollectWebReq) (r
 			)
 			_ = json.Unmarshal([]byte(web.Rule), &rule)
 			_ = json.Unmarshal([]byte(web.CustomRules), &customRule)
+
+			customRule = fillStatusFn(customRule)
 
 			return v1.CollectWeb{
 				Id:          web.Id,

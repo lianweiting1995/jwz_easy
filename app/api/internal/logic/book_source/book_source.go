@@ -3,8 +3,7 @@ package book_source
 import (
 	"encoding/json"
 	"errors"
-	"github.com/gogf/gf/v2/os/gtime"
-	"golang.org/x/net/context"
+	"fmt"
 	"jwz_easy/app/api/internal/const/collect_web"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/helper"
@@ -12,7 +11,12 @@ import (
 	"jwz_easy/app/api/internal/model/do"
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
+	"regexp"
 	"slices"
+	"strconv"
+
+	"github.com/gogf/gf/v2/os/gtime"
+	"golang.org/x/net/context"
 )
 
 type sBookSource struct {
@@ -201,6 +205,18 @@ func (s *sBookSource) UniqueChapter(ctx context.Context, chapters []model.Chapte
 	})
 	slices.Reverse(allChapters)
 	for index, val := range allChapters {
+		reg := regexp.MustCompile(`(第(.*?)章\s*)+(.*)`)
+		result := reg.FindStringSubmatch(val.Name)
+		l := len(result)
+		if l >= 4 {
+			i, err := strconv.Atoi(result[2])
+			if err == nil {
+				val.Name = fmt.Sprintf("第%d章 %s", i, result[l-1])
+			}
+		}
+		if index == 268 {
+			fmt.Println(2222)
+		}
 		val.Index = index
 		allChapters[index] = val
 	}
