@@ -2,13 +2,14 @@ package collect_web
 
 import (
 	"context"
-	"github.com/gogf/gf/v2/errors/gerror"
-	"jwz_easy/app/api/admin/collect_web/v1"
+	v1 "jwz_easy/app/api/admin/collect_web/v1"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/model/do"
 	"jwz_easy/app/api/internal/model/entity"
 	"jwz_easy/app/api/internal/service"
+
+	"github.com/gogf/gf/v2/errors/gerror"
 )
 
 func (c *ControllerV1) CollectWebSave(ctx context.Context, req *v1.CollectWebSaveReq) (res *v1.CollectWebSaveRes, err error) {
@@ -35,6 +36,7 @@ func (c *ControllerV1) CollectWebSave(ctx context.Context, req *v1.CollectWebSav
 		IsUseProxy:  req.IsUseProxy,
 		Scheme:      req.Scheme,
 		Weight:      req.Weight,
+		CollectType: req.CollectType,
 	})
 	if err == nil {
 		// 清理缓存

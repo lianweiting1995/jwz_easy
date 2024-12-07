@@ -2,11 +2,12 @@ package collect_web
 
 import (
 	"context"
-	"github.com/gogf/gf/v2/errors/gerror"
 	"jwz_easy/app/api/internal/dao"
 	"jwz_easy/app/api/internal/model/do"
 
-	"jwz_easy/app/api/admin/collect_web/v1"
+	"github.com/gogf/gf/v2/errors/gerror"
+
+	v1 "jwz_easy/app/api/admin/collect_web/v1"
 )
 
 func (c *ControllerV1) CollectWebCreate(ctx context.Context, req *v1.CollectWebCreateReq) (res *v1.CollectWebCreateRes, err error) {
@@ -27,6 +28,7 @@ func (c *ControllerV1) CollectWebCreate(ctx context.Context, req *v1.CollectWebC
 		IsUseProxy:  req.IsUseProxy,
 		Scheme:      req.Scheme,
 		Weight:      req.Weight,
+		CollectType: req.CollectType,
 	})
 
 	return nil, err

@@ -1,20 +1,22 @@
 package v1
 
 import (
-	"github.com/gogf/gf/v2/frame/g"
 	"jwz_easy/app/api/internal/model"
 	"time"
+
+	"github.com/gogf/gf/v2/frame/g"
 )
 
 type CollectWebReq struct {
-	g.Meta     `path:"/collect-web" method:"get" tags:"Admin,CollectWeb" summary:"获取站点列表"`
-	Name       string `p:"name"`
-	Scheme     string `p:"scheme"`
-	Status     int    `p:"status"`
-	Domain     string `p:"domain"`
-	IsUseProxy int    `p:"is_use_proxy"`
-	Page       int    `p:"page" v:"required"`
-	PageSize   int    `p:"page_size" v:"required|max:100"`
+	g.Meta      `path:"/collect-web" method:"get" tags:"Admin,CollectWeb" summary:"获取站点列表"`
+	Name        string            `p:"name"`
+	Scheme      string            `p:"scheme"`
+	Status      int               `p:"status"`
+	Domain      string            `p:"domain"`
+	IsUseProxy  int               `p:"is_use_proxy"`
+	Page        int               `p:"page" v:"required"`
+	PageSize    int               `p:"page_size" v:"required|max:100"`
+	CollectType model.CollectType `p:"collect_type" v:"in:1,2"`
 }
 
 type CollectWebCustomRuleReq struct {
@@ -41,6 +43,7 @@ type CollectWeb struct {
 	Weight      int                        `json:"weight" description:"分配的权重"`
 	CreatedAt   string                     `json:"created_at"`
 	UpdatedAt   string                     `json:"updated_at"`
+	CollectType model.CollectType          `json:"collect_type" description:"采集类型"`
 }
 
 type CollectWebCreateReq struct {
@@ -53,6 +56,7 @@ type CollectWebCreateReq struct {
 	IsUseProxy  int                        `p:"is_use_proxy" v:"required|in:1,2" description:"是否使用代理：1=使用,2=不使用"`
 	Scheme      string                     `p:"scheme" v:"required|in:http,https" description:"协议类型"`
 	Weight      int                        `p:"weight" description:"分配的权重"`
+	CollectType model.CollectType          `p:"collect_type" v:"required|in:1,2"`
 }
 
 type CollectWebCreateRes struct {
@@ -81,6 +85,7 @@ type CollectWebSaveReq struct {
 	IsUseProxy  int                        `p:"is_use_proxy" v:"required|in:1,2" description:"是否使用代理：1=使用,2=不使用"`
 	Scheme      string                     `p:"scheme" v:"required|in:http,https" description:"协议类型"`
 	Weight      int                        `p:"weight" description:"分配的权重"`
+	CollectType model.CollectType          `p:"collect_type" v:"required|in:1,2" description:"采集类型"`
 }
 
 type CollectWebSaveRes struct {
@@ -142,8 +147,14 @@ type TestContentRuleRes string
 
 type CollectWebImportBookReq struct {
 	g.Meta       `path:"/collect-web/import-book" method:"post" tags:"Admin,CollectWeb" summary:"导入数据"`
-	Urls         []string `p:"urls" v:"required" description:"导入的链接"`
-	CollectWebId int      `p:"collect_web_id" v:"required" description:"采集的站点ID"`
+	Urls         []CollectWebUrls  `p:"urls" v:"required" description:"导入的链接"`
+	CollectWebId int               `p:"collect_web_id" v:"required" description:"采集的站点ID"`
+	CollectType  model.CollectType `p:"collect_type" v:"required|in:1,2" descriptioin:"采集的类型"`
+}
+
+type CollectWebUrls struct {
+	Url     string `p:"url" v:"required" description:""`
+	DescUrl string `p:"desc_url"`
 }
 
 type CollectWebImportBookRes struct {

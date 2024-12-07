@@ -2,7 +2,7 @@ package collect_web
 
 import (
 	"context"
-	"jwz_easy/app/api/admin/collect_web/v1"
+	v1 "jwz_easy/app/api/admin/collect_web/v1"
 	"jwz_easy/app/api/internal/composer/queue"
 	"jwz_easy/app/api/internal/job/collect_web_book"
 	"time"
@@ -16,11 +16,12 @@ func (c *ControllerV1) CollectWebImportBook(ctx context.Context, req *v1.Collect
 			collect_web_book.CollectWebBookJobName,
 			collect_web_book.CollectWebBookPayload{
 				CollectWebId: req.CollectWebId,
-				Url:          url,
-			},
-			time.Duration(index)*time.Second)
+				Url:          url.Url,
+				DescUrl:      url.DescUrl,
+				ChapterUrl:   url.Url,
+				CollectType:  req.CollectType,
+			}, time.Duration(index)*time.Second)
 		if err != nil {
-			err = err
 			return
 		}
 	}

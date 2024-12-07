@@ -78,6 +78,7 @@ func (c *ControllerV1) CollectWeb(ctx context.Context, req *v1.CollectWebReq) (r
 				Weight:      web.Weight,
 				CreatedAt:   web.CreatedAt.String(),
 				UpdatedAt:   web.UpdatedAt.String(),
+				CollectType: model.CollectType(web.CollectType),
 			}
 		}),
 		Count: count,
