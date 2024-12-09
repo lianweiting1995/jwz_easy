@@ -435,7 +435,7 @@ func getDesc(ctx context.Context, input getDescInput) (model.AnalysisBookOutput,
 	}
 	var (
 		cover string
-		ok bool
+		ok    bool
 	)
 	if customRule.Info.Cover.Attr != "" {
 		cover, ok = coverDoc.Attr(customRule.Info.Cover.Attr)
@@ -452,7 +452,7 @@ func getDesc(ctx context.Context, input getDescInput) (model.AnalysisBookOutput,
 		} else {
 			m.Cover = fmt.Sprintf("%s://%s%s", uriParse.Scheme, uriParse.Hostname(), coverUriParse.Path)
 		}
-	
+
 	}
 
 	// 标题
