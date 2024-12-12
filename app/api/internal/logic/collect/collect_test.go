@@ -3,6 +3,7 @@ package collect_test
 import (
 	"fmt"
 	_ "jwz_easy/app/api/internal/logic"
+	"jwz_easy/app/api/internal/logic/book_source"
 	"jwz_easy/app/api/internal/logic/collect"
 	"jwz_easy/app/api/internal/model"
 	"jwz_easy/app/api/internal/register"
@@ -62,15 +63,17 @@ func TestSCollect_Chapters2(t *testing.T) {
 		Rules:         `{"encoded": "utf-8"}`,
 		CustomRules:   `{"info": {"cover": {"attr": "data-original", "index": -1, "split": "", "element": "div#fmimg img", "split_index": -1}, "title": {"index": -1, "split": "", "element": "div#maininfo div#info h1", "split_index": -1}, "author": {"index": 0, "split": "：", "element": "div#maininfo div#info p", "split_index": 1}, "status": {"enums": [{"status": 2, "content": "连载"}, {"status": 1, "content": "完本"}], "index": 3, "split": "|", "element": "div#maininfo div#info p", "split_index": 1}, "update": {"index": 5, "split": "：", "element": "div#maininfo div#info p", "split_index": 1}, "last_Chapter": {"index": 4, "split": "：", "element": "div#maininfo div#info p", "split_index": 1}}, "index": {"url": 1, "title": 2}, "chapter": {"page": {"element": "select#indexselect option"}, "index": 1, "parent": {"index": 0, "element": "div#content_1"}, "element": "div#content_1 a", "replace": ""}, "content": {"page": {"index": 2, "value": "下一页", "element": "div.bottem2 a"}, "rule": "#booktxt", "replace": [{"rule": "</p>", "content": "\n"}, {"rule": "<ins.*?></ins>"}, {"rule": "(?i)(?s)<script.*?>.*?</script>"}, {"rule": "(?i)(?s)\\(看完记得收藏书签方便下.*"}, {"rule": "(?i)(?s)\\小说之家为广大.*"}]}, "is_flar": false, "timeout": 30, "is_all_prefix": false}`,
 		IsProxy:       false,
-		DescUrl:       "https://xszj.org/b/19588",
-		ChapterUrl:    "https://xszj.org/b/19588/cs/1",
+		DescUrl:       "https://www.xszj.org/b/92153",
+		ChapterUrl:    "https://www.xszj.org/b/92153/cs/1",
 		LastPageIndex: 0,
 		CollectType:   model.CollectSeparation,
 	})
 	if err != nil {
 		panic(err)
 	}
-	fmt.Println(result)
+	s_chapter := book_source.New()
+	chapters := s_chapter.UniqueChapter(ctx, result.Chapters)
+	fmt.Println(chapters)
 }
 
 func TestSCollect_ClientRequest(t *testing.T) {

@@ -6,7 +6,7 @@ import (
 	"jwz_easy/app/api/internal/helper"
 	"jwz_easy/app/api/internal/model"
 
-	"jwz_easy/app/api/admin/job/v1"
+	v1 "jwz_easy/app/api/admin/job/v1"
 )
 
 type TypeItem struct {
@@ -18,9 +18,11 @@ type TypeItem struct {
 // typeItems 任务类型节点
 var typeItems = []TypeItem{
 	{
-		Type:   job.JobTypeCollectWebBook,
-		Name:   "采集指定站点数据",
-		Params: model.CollectWebBookCron{},
+		Type: job.JobTypeCollectWebBook,
+		Name: "采集指定站点数据",
+		Params: model.CollectWebBookCron{
+			CollectWebType: model.CollectAll,
+		},
 	},
 	{
 		Type:   job.JobTypeCollectSource,

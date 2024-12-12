@@ -118,3 +118,28 @@ type JobDelReq struct {
 type JobDelRes struct {
 	g.Meta `mime:"application/json"`
 }
+
+type CollectWebsReq struct {
+	g.Meta `path:"/job/collect_web" tags:"Admin,Job" method:"get" summary:"获取站点"`
+}
+
+type CollectWebsRes []CollectWeb
+
+type CollectWeb struct {
+	Name string `json:"name"`
+	ID   int    `json:"id"`
+}
+
+type BooksReq struct {
+	g.Meta  `path:"/job/book" tags:"Admin,Job" method:"get" summary:"获取书籍列表"`
+	Keyword string `p:"keyword"`
+	Ids     []uint `p:"ids"`
+}
+
+type BooksRes []Book
+
+type Book struct {
+	ID    uint   `json:"id"`
+	Title string `json:"name"`
+	Cover string `json:"cover"`
+}

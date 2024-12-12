@@ -10,10 +10,12 @@ import (
 func TestControllerV1_RequestSource(t *testing.T) {
 	c := book.ControllerV1{}
 	result, err := c.RequestSource(gctx.GetInitCtx(), &v1.RequestSourceReq{
-		ID: 202,
+		ID: 123924,
 	})
 	if err != nil {
 		panic(err)
 	}
-	fmt.Println(result)
+	for _, val := range result.Chapter {
+		fmt.Println(val.Chapter.Name)
+	}
 }

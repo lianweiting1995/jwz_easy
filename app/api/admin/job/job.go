@@ -19,5 +19,7 @@ type IJobV1 interface {
 	JobSave(ctx context.Context, req *v1.JobSaveReq) (res *v1.JobSaveRes, err error)
 	JobPush(ctx context.Context, req *v1.JobPushReq) (res *v1.JobPushRes, err error)
 	JobDel(ctx context.Context, req *v1.JobDelReq) (res *v1.JobDelRes, err error)
+	CollectWebs(ctx context.Context, req *v1.CollectWebsReq) (res *v1.CollectWebsRes, err error)
+	Books(ctx context.Context, req *v1.BooksReq) (res *v1.BooksRes, err error)
 	JobLog(ctx context.Context, req *v1.JobLogReq) (res *v1.JobLogRes, err error)
 }
