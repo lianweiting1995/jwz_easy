@@ -18,5 +18,6 @@ import (
 	_ "jwz_easy/app/api/internal/logic/search_history"
 	_ "jwz_easy/app/api/internal/logic/source"
 	_ "jwz_easy/app/api/internal/logic/system"
+	_ "jwz_easy/app/api/internal/logic/system_config"
 	_ "jwz_easy/app/api/internal/logic/user"
 )

@@ -13,4 +13,5 @@ type SystemConfig struct {
 	g.Meta `orm:"table:system_config, do:true"`
 	Key    interface{} // 键值
 	Value  interface{} // 值
+	Desc   interface{} // 简介
 }

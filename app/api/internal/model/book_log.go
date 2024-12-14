@@ -3,7 +3,7 @@ package model
 type BookLogInput struct {
 	BookId uint
 	Date   string
-	hour   string
+	Hour   string
 	Source int
 }
 

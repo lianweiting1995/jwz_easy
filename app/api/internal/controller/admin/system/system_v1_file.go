@@ -2,12 +2,13 @@ package system
 
 import (
 	"context"
+	v1 "jwz_easy/app/api/admin/system/v1"
+	"net/http"
+	"strings"
+
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/net/ghttp"
-	"jwz_easy/app/api/admin/system/v1"
-	"net/http"
-	"strings"
 )
 
 func (c *ControllerV1) File(ctx context.Context, req *v1.FileReq) (res *v1.FileRes, err error) {
@@ -17,6 +18,9 @@ func (c *ControllerV1) File(ctx context.Context, req *v1.FileReq) (res *v1.FileR
 	}
 
 	fp, err := f.Open()
+	if err != nil {
+		return nil, err
+	}
 	buffer := make([]byte, 52)
 	_, err = fp.Read(buffer)
 	if err != nil {

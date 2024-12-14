@@ -22,12 +22,14 @@ type SystemConfigDao struct {
 type SystemConfigColumns struct {
 	Key   string // 键值
 	Value string // 值
+	Desc  string // 简介
 }
 
 // systemConfigColumns holds the columns for table system_config.
 var systemConfigColumns = SystemConfigColumns{
 	Key:   "key",
 	Value: "value",
+	Desc:  "desc",
 }
 
 // NewSystemConfigDao creates and returns a new DAO object for table data access.
