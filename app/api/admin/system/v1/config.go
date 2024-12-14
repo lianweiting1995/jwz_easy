@@ -24,15 +24,15 @@ type SystemConfigRes struct {
 
 type SystemConfigSaveReq struct {
 	g.Meta     `path:"/system/config" method:"post" tag:"System,Config" description:"保存配置"`
-	Admin      model.AdminConfig   `p:"admin"`
-	File       model.FileConfig    `p:"file"`
-	Cron       model.CronConfig    `p:"cron"`
-	Book       model.BookConfig    `p:"book"`
-	CorsDoamin []string            `p:"cors_domains"`
-	AsynqCfg   model.AsynqCfg      `p:"asynq_cfg"`
-	TgRobot    model.TGRobotConfig `p:"tg_robot"`
-	Proxy      model.ProxyConfig   `p:"proxy"`
-	Email      model.EmailConfig   `p:"email"`
+	Admin      model.DetailItem[model.AdminConfig]   `p:"admin"`
+	File       model.DetailItem[model.FileConfig]    `p:"file"`
+	Cron       model.DetailItem[model.CronConfig]    `p:"cron"`
+	Book       model.DetailItem[model.BookConfig]    `p:"book"`
+	CorsDoamin model.DetailItem[[]string]            `p:"cors_domains"`
+	AsynqCfg   model.DetailItem[model.AsynqCfg]      `p:"asynq_cfg"`
+	TgRobot    model.DetailItem[model.TGRobotConfig] `p:"tg_robot"`
+	Proxy      model.DetailItem[model.ProxyConfig]   `p:"proxy"`
+	Email      model.DetailItem[model.EmailConfig]   `p:"email"`
 }
 
 type SystemConfigSaveRes struct{}

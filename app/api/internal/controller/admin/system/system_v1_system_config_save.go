@@ -14,40 +14,41 @@ import (
 	"jwz_easy/app/api/internal/model/entity"
 )
 
+
 func (c *ControllerV1) SystemConfigSave(ctx context.Context, req *v1.SystemConfigSaveReq) (res *v1.SystemConfigSaveRes, err error) {
-	adminData, err := json.Marshal(req.Admin)
+	adminData, err := json.Marshal(req.Admin.Params)
 	if err != nil {
 		return nil, err
 	}
-	fileData, err := json.Marshal(req.File)
+	fileData, err := json.Marshal(req.File.Params)
 	if err != nil {
 		return nil, err
 	}
-	cronData, err := json.Marshal(req.Cron)
+	cronData, err := json.Marshal(req.Cron.Params)
 	if err != nil {
 		return nil, err
 	}
-	bookData, err := json.Marshal(req.Book)
+	bookData, err := json.Marshal(req.Book.Params)
 	if err != nil {
 		return nil, err
 	}
-	corsDoaminData, err := json.Marshal(req.CorsDoamin)
+	corsDoaminData, err := json.Marshal(req.CorsDoamin.Params)
 	if err != nil {
 		return nil, err
 	}
-	asyqnCfgData, err := json.Marshal(req.AsynqCfg)
+	asyqnCfgData, err := json.Marshal(req.AsynqCfg.Params)
 	if err != nil {
 		return nil, err
 	}
-	tgRobotData, err := json.Marshal(req.TgRobot)
+	tgRobotData, err := json.Marshal(req.TgRobot.Params)
 	if err != nil {
 		return nil, err
 	}
-	proxyData, err := json.Marshal(req.Proxy)
+	proxyData, err := json.Marshal(req.Proxy.Params)
 	if err != nil {
 		return nil, err
 	}
-	emailData, err := json.Marshal(req.Email)
+	emailData, err := json.Marshal(req.Email.Params)
 	if err != nil {
 		return nil, err
 	}
